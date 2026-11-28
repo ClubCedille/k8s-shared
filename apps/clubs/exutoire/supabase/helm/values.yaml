@@ -100,6 +100,16 @@ secret:
       keyId: S3_ACCESS_KEY_ID
       accessKey: S3_SECRET_ACCESS_KEY
 
+  ## The chart renders AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY for the
+  ## storage pod from this secret. Point it at the Garage credentials so the
+  ## pod gets them without duplicate env entries (kustomize patches used to
+  ## append a second copy, which blocked ArgoCD's diff).
+  minio:
+    secretRef: "supabase-secret"
+    secretRefKey:
+      user: S3_ACCESS_KEY_ID
+      password: S3_SECRET_ACCESS_KEY
+
 deployment:
   analytics:
     enabled: true
@@ -368,9 +378,13 @@ image:
     pullSecrets: []
 
   kong:
-    repository: kong
+    ## Chart 0.8.x runs Kong through /entrypoint.sh, which only exists in
+    ## Kong >= 3. The 2.8.1 image kept from the 0.5.x values crashed the
+    ## container (exec: /entrypoint.sh: no such file or directory) and left
+    ## the supabase endpoint with no healthy upstream.
+    repository: kong/kong
     pullPolicy: IfNotPresent
-    tag: "2.8.1"
+    tag: "3.9.1"
     pullSecrets: []
 
   meta:
@@ -411,16 +425,10 @@ image:
 
 environment:
   analytics:
+    ## DB_* are already rendered by the chart 0.8.x template; duplicating
+    ## them breaks ArgoCD's strategic-merge diff (duplicate env names).
     - name: LOGFLARE_NODE_HOST
       value: "127.0.0.1"
-    - name: DB_USERNAME
-      value: "supabase_admin"
-    - name: DB_DATABASE
-      value: "_supabase"
-    - name: DB_PORT
-      value: "5432"
-    - name: DB_DRIVER
-      value: "postgresql"
     - name: DB_SCHEMA
       value: "_analytics"
     - name: POSTGRES_BACKEND_SCHEMA
@@ -433,15 +441,7 @@ environment:
       value: "multibackend=true"
 
   auth:
-    - name: DB_USER
-      value: "supabase_auth_admin"
-    - name: DB_PORT
-      value: "5432"
-    - name: DB_DRIVER
-      value: "postgres"
-    ## SSL mode options: disable, allow, prefer, require, verify-ca, verify-full
-    - name: DB_SSL
-      value: "disable"
+    ## DB_* are already rendered by the chart 0.8.x template.
     - name: API_EXTERNAL_URL
       value: "https://supabase.exutoire.etsmtl.club"
     - name: GOTRUE_API_HOST
@@ -521,15 +521,7 @@ environment:
     # POSTGRES_SSL_KEY: /path/to/ssl/server.key
 
   functions:
-    - name: DB_USERNAME
-      value: "postgres"
-    - name: DB_PORT
-      value: "5432"
-    - name: DB_DRIVER
-      value: "postgresql"
-    ## SSL mode options: disable, allow, prefer, require, verify-ca, verify-full
-    - name: DB_SSL
-      value: "disable"
+    ## DB_* are already rendered by the chart 0.8.x template.
     - name: VERIFY_JWT
       value: "false"
 
@@ -556,7 +548,9 @@ environment:
     - name: KONG_DNS_ORDER
       value: "LAST,A,CNAME"
     - name: KONG_PLUGINS
-      value: "request-transformer,cors,key-auth,acl,basic-auth"
+      ## post-function est utilise par la route storage-v1 du chart 0.8.x ;
+      ## sans lui Kong refuse de demarrer sur la config declarative.
+      value: "request-transformer,cors,key-auth,acl,basic-auth,post-function"
     - name: KONG_NGINX_PROXY_PROXY_BUFFER_SIZE
       value: "160k"
     - name: KONG_NGINX_PROXY_PROXY_BUFFERS
@@ -565,25 +559,16 @@ environment:
       value: "warn"
 
   meta:
-    - name: DB_USER
-      value: "supabase_admin"
-    - name: DB_PORT
-      value: "5432"
-    - name: DB_DRIVER
-      value: "postgres"
-    ## SSL mode options: disable, allow, prefer, require, verify-ca, verify-full
-    - name: DB_SSL
-      value: "disable"
+    ## DB_* are already rendered by the chart 0.8.x template.
     - name: PG_META_PORT
       value: "8080"
 
   minio: []
 
   realtime:
+    ## DB_PORT/DB_ENC_KEY are already rendered by the chart 0.8.x template.
     - name: DB_USER
       value: "supabase_admin"
-    - name: DB_PORT
-      value: "5432"
     ## Set to true to enforce TLS connections to Postgres
     - name: DB_SSL
       value: "false"
@@ -597,8 +582,6 @@ environment:
       value: "false"
     - name: DB_AFTER_CONNECT_QUERY
       value: "SET search_path TO _realtime"
-    - name: DB_ENC_KEY
-      value: "supabaserealtime"
     - name: ERL_AFLAGS
       value: "-proto_dist inet_tcp"
     - name: DNS_NODES
@@ -613,15 +596,7 @@ environment:
       value: "true"
 
   rest:
-    - name: DB_USER
-      value: "authenticator"
-    - name: DB_PORT
-      value: "5432"
-    - name: DB_DRIVER
-      value: "postgres"
-    ## SSL mode options: disable, allow, prefer, require, verify-ca, verify-full
-    - name: DB_SSL
-      value: "disable"
+    ## DB_* are already rendered by the chart 0.8.x template.
     - name: PGRST_DB_SCHEMAS
       value: "public,storage,graphql_public"
     - name: PGRST_DB_ANON_ROLE
@@ -640,15 +615,9 @@ environment:
       value: "Authorization, content-type, accept-profile, apikey, prefer, range, x-requested-with"
 
   storage:
-    - name: DB_USER
-      value: "supabase_storage_admin"
-    - name: DB_PORT
-      value: "5432"
-    - name: DB_DRIVER
-      value: "postgres"
-    ## SSL mode options: disable, allow, prefer, require, verify-ca, verify-full
-    - name: DB_SSL
-      value: "disable"
+    ## DB_* and STORAGE_BACKEND are already rendered by the chart 0.8.x
+    ## template. STORAGE_BACKEND is switched to "s3" by a strategic merge
+    ## patch in ../../kustomization.yaml (duplicating it breaks ArgoCD).
     - name: REQUEST_ALLOW_X_FORWARDED_PATH
       value: "true"
     # 200 MiB: les journaux étudiants dépassent parfois 50 MiB.
@@ -662,6 +631,14 @@ environment:
       value: "garage"
     - name: GLOBAL_S3_BUCKET
       value: "exutoire-media"
+    - name: GLOBAL_S3_ENDPOINT
+      value: "http://10.0.21.50:3900"
+    - name: GLOBAL_S3_PROTOCOL
+      value: "http"
+    - name: GLOBAL_S3_FORCE_PATH_STYLE
+      value: "true"
+    - name: AWS_DEFAULT_REGION
+      value: "garage"
     - name: ENABLE_IMAGE_TRANSFORMATION
       value: "true"
 
@@ -670,8 +647,6 @@ environment:
       value: "::"
     - name: STUDIO_PORT
       value: "3000"
-    - name: POSTGRES_PORT
-      value: "5432"
     - name: DEFAULT_ORGANIZATION_NAME
       value: "Default Organization"
     - name: DEFAULT_PROJECT_NAME
