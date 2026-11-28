@@ -1,0 +1,33 @@
+# Prototype — option 1 : supprimer les subPath sur le PVC CephFS partagé.
+#
+# Le chart nextcloud 9.4.5 code en dur 7 volumeMounts `nextcloud-main` avec
+# subPath (root, html, data, config, custom_apps, tmp, themes) dans
+# templates/deployment.yaml. Il n'existe aucune valeur Helm pour les desactiver.
+#
+# Ce patch JSON6902 retire ces 7 mounts (indices 0 a 6, verifie apres chaque
+# upgrade du chart) et les remplace par un montage unique du PVC a la racine
+# de /var/www/html. La migration du contenu du volume est documentee dans
+# docs/no-cephfs-subpath-runbook.md — NE PAS appliquer ce patch sans elle.
+#
+# Les subPath restants (nextcloud-config, nextcloud-phpconfig, job-files)
+# sont des ConfigMaps : ils sont locaux au kubelet et ne presentent pas ce
+# mode de defaillance.
+- op: remove
+  path: /spec/template/spec/containers/0/volumeMounts/6
+- op: remove
+  path: /spec/template/spec/containers/0/volumeMounts/5
+- op: remove
+  path: /spec/template/spec/containers/0/volumeMounts/4
+- op: remove
+  path: /spec/template/spec/containers/0/volumeMounts/3
+- op: remove
+  path: /spec/template/spec/containers/0/volumeMounts/2
+- op: remove
+  path: /spec/template/spec/containers/0/volumeMounts/1
+- op: remove
+  path: /spec/template/spec/containers/0/volumeMounts/0
+- op: add
+  path: /spec/template/spec/containers/0/volumeMounts/-
+  value:
+    name: nextcloud-main
+    mountPath: /var/www/html

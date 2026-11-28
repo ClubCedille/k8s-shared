@@ -227,10 +227,17 @@ nextcloud:
     - name: job-files
       mountPath: /tmp/clubs.yaml
       subPath: clubs.yaml
+    # Remplace l'ancien mount /var/www/tmp (subPath "tmp" du PVC). Le PVC est
+    # desormais monte une seule fois sur /var/www/html : un emptyDir local
+    # suffit pour les fichiers temporaires et ne peut pas devenir "stale".
+    - name: nc-tmp
+      mountPath: /var/www/tmp
   extraVolumes:
     - name: job-files
       configMap:
         name: nextcloud-setup-job
+    - name: nc-tmp
+      emptyDir: {}
 
 internalDatabase:
   enabled: false

@@ -27,6 +27,21 @@ patches:
               app.kubernetes.io/backup: velero
             annotations:
               backup.velero.io/backup-volumes: nextcloud-main
+  # Prototype option 1 : plus aucun subPath sur le PVC CephFS partagé.
+  # A couple avec la migration manuelle documentee dans
+  # docs/no-cephfs-subpath-runbook.md.
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: nextcloud
+    path: patches/no-cephfs-subpath-deployment.yaml
+  - target:
+      group: batch
+      version: v1
+      kind: CronJob
+      name: nextcloud-cron
+    path: patches/no-cephfs-subpath-cronjob.yaml
 
 helmCharts:
   - name: nextcloud

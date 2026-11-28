@@ -1,0 +1,23 @@
+# Meme patch que pour le Deployment, applique au CronJob nextcloud-cron :
+# le template du chart reutilise "nextcloud.volumeMounts" pour le cron container.
+# Le cron tourne en readOnlyRootFilesystem avec runAsUser 33 : le montage
+# unique du PVC reste accessible en ecriture (volume Rw, pas rootfs).
+- op: remove
+  path: /spec/jobTemplate/spec/template/spec/containers/0/volumeMounts/6
+- op: remove
+  path: /spec/jobTemplate/spec/template/spec/containers/0/volumeMounts/5
+- op: remove
+  path: /spec/jobTemplate/spec/template/spec/containers/0/volumeMounts/4
+- op: remove
+  path: /spec/jobTemplate/spec/template/spec/containers/0/volumeMounts/3
+- op: remove
+  path: /spec/jobTemplate/spec/template/spec/containers/0/volumeMounts/2
+- op: remove
+  path: /spec/jobTemplate/spec/template/spec/containers/0/volumeMounts/1
+- op: remove
+  path: /spec/jobTemplate/spec/template/spec/containers/0/volumeMounts/0
+- op: add
+  path: /spec/jobTemplate/spec/template/spec/containers/0/volumeMounts/-
+  value:
+    name: nextcloud-main
+    mountPath: /var/www/html
