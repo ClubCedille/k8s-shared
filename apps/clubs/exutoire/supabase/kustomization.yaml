@@ -6,25 +6,25 @@ resources:
   - resources/configMap.yaml
   - resources/bucket-limits.configMap.yaml
   - resources/bucket-limits.job.yaml
-helmGlobals:
-  chartHome: charts/supabase-0.8.0
 helmCharts:
   - name: supabase
     version: "0.8.0"
+    repo: "https://supabase-community.github.io/supabase-kubernetes"
     releaseName: "supabase"
     namespace: exutoire
     valuesFile: "helm/values.yaml"
 
 patches:
-  ## The supabase helm chart v0.5.0 renders the db StatefulSet without
-  ## serviceName; the "supabase" Service already selects (app.kubernetes.io/name: supabase-db).
+  ## The existing db StatefulSet was created with serviceName: "".
+  ## serviceName is immutable, so the chart's value would make every ArgoCD
+  ## sync fail. Remove it from the rendered manifest: the "supabase" Service
+  ## already selects the db pod via app.kubernetes.io/name: supabase-db.
   - target:
       kind: StatefulSet
       name: supabase-supabase-db
     patch: |-
-      - op: add
+      - op: remove
         path: /spec/serviceName
-        value: supabase
   ## Chart 0.8.x hardcodes STORAGE_BACKEND=file when minio is disabled.
   ## Use a strategic merge patch to replace that existing env entry instead of
   ## appending a second one: duplicate env names make ArgoCD's diff fail with
