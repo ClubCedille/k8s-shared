@@ -211,7 +211,7 @@ alerting:
                 datasourceUid: PAE45454D0EDB9216
                 model:
                   editorMode: code
-                  expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+                  expr: kube_node_status_condition{condition="Ready",status="true"} == bool 0
                   instant: true
                   range: false
                   intervalMs: 1000
@@ -331,7 +331,7 @@ alerting:
                 datasourceUid: PAE45454D0EDB9216
                 model:
                   editorMode: code
-                  expr: up{job=~"kube-state-metrics|coredns|loki|prometheus|prometheus-kube-prometheus-operator|garagehq|trivy-operator|policy-reporter"} == 0
+                  expr: up{job=~"kube-state-metrics|coredns|loki|prometheus|prometheus-kube-prometheus-operator|garagehq|trivy-operator|policy-reporter"} == bool 0
                   instant: true
                   range: false
                   intervalMs: 1000
@@ -560,6 +560,66 @@ alerting:
             labels:
               severity: warning
               component: workload
+          - uid: container-create-error
+            title: Container cannot be created
+            condition: C
+            data:
+              - refId: A
+                relativeTimeRange:
+                  from: 900
+                  to: 0
+                datasourceUid: PAE45454D0EDB9216
+                model:
+                  editorMode: code
+                  expr: kube_pod_container_status_waiting_reason{reason="CreateContainerError"} > 0
+                  instant: true
+                  range: false
+                  intervalMs: 1000
+                  maxDataPoints: 43200
+              - refId: B
+                datasourceUid: __expr__
+                model:
+                  datasource:
+                    type: __expr__
+                    uid: __expr__
+                  expression: A
+                  intervalMs: 1000
+                  maxDataPoints: 43200
+                  reducer: last
+                  refId: B
+                  type: reduce
+              - refId: C
+                datasourceUid: __expr__
+                model:
+                  conditions:
+                    - evaluator:
+                        params:
+                          - 0
+                        type: gt
+                      operator:
+                        type: and
+                      query:
+                        params:
+                          - C
+                      reducer:
+                        type: last
+                      type: query
+                  datasource:
+                    type: __expr__
+                    uid: __expr__
+                  expression: B
+                  intervalMs: 1000
+                  maxDataPoints: 43200
+                  refId: C
+                  type: threshold
+            noDataState: OK
+            execErrState: Error
+            for: 10m
+            annotations:
+              summary: A container has been unable to start (CreateContainerError) for more than 10 minutes.
+            labels:
+              severity: warning
+              component: workload
           - uid: statefulset-not-ready
             title: StatefulSet not fully ready
             condition: C
@@ -571,7 +631,7 @@ alerting:
                 datasourceUid: PAE45454D0EDB9216
                 model:
                   editorMode: code
-                  expr: kube_statefulset_status_replicas_ready < kube_statefulset_status_replicas
+                  expr: kube_statefulset_status_replicas_ready < bool kube_statefulset_status_replicas
                   instant: true
                   range: false
                   intervalMs: 1000
