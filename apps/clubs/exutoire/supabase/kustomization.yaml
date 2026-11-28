@@ -6,11 +6,10 @@ resources:
   - resources/configMap.yaml
   - resources/bucket-limits.configMap.yaml
   - resources/bucket-limits.job.yaml
-helmGlobals:
-  chartHome: charts/supabase-0.8.0
 helmCharts:
   - name: supabase
     version: "0.8.0"
+    repo: "https://supabase-community.github.io/supabase-kubernetes"
     releaseName: "supabase"
     namespace: exutoire
     valuesFile: "helm/values.yaml"
