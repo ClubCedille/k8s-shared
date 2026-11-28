@@ -56,14 +56,14 @@ spec:
                   drop: ["ALL"]
               resources:
                 # Le listing de millions d'objets (>8 To) a fait OOMKiller
-                # la limite precedente de 4Gi.
+                # les limites precedentes de 4Gi puis 12Gi.
                 requests:
                   cpu: 250m
-                  memory: 2Gi
+                  memory: 4Gi
                   ephemeral-storage: 1Gi
                 limits:
                   cpu: "2"
-                  memory: 12Gi
+                  memory: 24Gi
                   ephemeral-storage: 8Gi
               envFrom:
                 - configMapRef:
