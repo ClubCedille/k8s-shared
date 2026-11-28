@@ -50,8 +50,11 @@ spec:
             - -c
             - |
               set -eu
+              ## storage.buckets appartient à supabase_storage_admin ; le rôle
+              ## postgres n'est pas propriétaire et ne peut pas modifier le
+              ## DEFAULT de file_size_limit (erreur "must be owner of table").
               psql -v ON_ERROR_STOP=1 \
-                -h supabase-supabase-db -U postgres \
+                -h supabase-supabase-db -U supabase_storage_admin \
                 -f /sql/bucket-limits.sql
           volumeMounts:
             - name: sql
