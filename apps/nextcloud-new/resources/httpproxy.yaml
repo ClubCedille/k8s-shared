@@ -36,6 +36,10 @@ metadata:
   namespace: nextcloud-new
   annotations:
     external-dns.alpha.kubernetes.io/exclude: "true"
+    # external-dns v0.20 ignore `exclude` et ingressClassName sur les HTTPProxy :
+    # sans target explicite, le conflit avec le proxy public peut publier
+    # l'IP privée de contour-internal dans le DNS public.
+    external-dns.alpha.kubernetes.io/target: "142.137.247.75"
 spec:
   ingressClassName: contour-internal
   routes:
@@ -102,6 +106,9 @@ metadata:
   namespace: nextcloud-new
   annotations:
     external-dns.alpha.kubernetes.io/exclude: "true"
+    # Voir 0-nextcloud-internal : garde le A record public malgré le conflit
+    # de FQDN entre les HTTPProxy interne et public.
+    external-dns.alpha.kubernetes.io/target: "142.137.247.75"
 spec:
   ingressClassName: contour-internal
   routes:
