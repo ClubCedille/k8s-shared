@@ -1,0 +1,141 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: omniroute
+  annotations:
+    # SQLite single writer: no rolling update. ReadOnlyRootFilesystem is off
+    # because Next.js writes cache/temp files outside DATA_DIR.
+    kube-score/ignore: pod-networkpolicy,container-security-context-readonlyrootfilesystem,container-image-pull-policy,container-image-tag
+spec:
+  serviceName: omniroute
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: omniroute
+  template:
+    metadata:
+      labels:
+        app: omniroute
+    spec:
+      nodeSelector:
+        cedille.club/internal-service: omniroute
+      tolerations:
+        - key: cedille.club/internal-service
+          operator: Equal
+          value: omniroute
+          effect: NoSchedule
+        - key: gpu
+          operator: Exists
+          effect: NoSchedule
+        - key: amd.com/gpu
+          operator: Exists
+          effect: NoSchedule
+      terminationGracePeriodSeconds: 90
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      containers:
+        - name: omniroute
+          image: diegosouzapw/omniroute:3.8.53
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: DATA_DIR
+              value: /app/data
+            - name: REDIS_URL
+              value: redis://redis:6379
+            - name: REQUIRE_API_KEY
+              value: "true"
+            - name: OMNIROUTE_MEMORY_MB
+              value: "2048"
+            - name: NEXT_PUBLIC_BASE_URL
+              value: http://10.194.24.51:20128
+            - name: BASE_URL
+              value: http://omniroute:20128
+            - name: OMNIROUTE_WS_BRIDGE_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: omniroute-env-secret
+                  key: OMNIROUTE_WS_BRIDGE_SECRET
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: omniroute-env-secret
+                  key: JWT_SECRET
+            - name: API_KEY_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: omniroute-env-secret
+                  key: API_KEY_SECRET
+            - name: INITIAL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: omniroute-env-secret
+                  key: INITIAL_PASSWORD
+          ports:
+            - name: http
+              containerPort: 20128
+            - name: api
+              containerPort: 20129
+            - name: live-ws
+              containerPort: 20132
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 3
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 20
+            timeoutSeconds: 3
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sleep", "15"]
+          resources:
+            requests:
+              cpu: "500m"
+              memory: 1Gi
+              ephemeral-storage: 1Gi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+              ephemeral-storage: 4Gi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: false
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+            - name: tmp
+              mountPath: /tmp
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteMany"]
+        storageClassName: cephfs
+        resources:
+          requests:
+            storage: 5Gi
