@@ -5,6 +5,7 @@ resources:
   - omniroute-statefulset.yaml
   - omniroute-service.yaml
   - contour-loadbalancer.yaml
+  - dns-service.yaml
   - certificate.yaml
   - httpproxy.yaml
   - redis-deployment.yaml

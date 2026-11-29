@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: omniroute-dns
+  annotations:
+    # external-dns instances are filtered with --ingress-class=contour-external,
+    # so the contour-internal HTTPProxy is ignored. The service source is not
+    # filtered by ingress class: use it solely to publish the A record.
+    external-dns.alpha.kubernetes.io/hostname: omniroute.etsmtl.club
+    external-dns.alpha.kubernetes.io/target: "10.194.24.51"
+    external-dns.alpha.kubernetes.io/ttl: "300"
+spec:
+  # Regular ClusterIP (not headless): external-dns does not manage headless
+  # services without --enable-headless-services. No selector, no traffic.
+  type: ClusterIP
+  ports:
+    - name: https
+      port: 443
