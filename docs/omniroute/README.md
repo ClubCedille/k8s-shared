@@ -12,7 +12,7 @@ Outils IA des membres ── clé API ──► 10.194.24.51:20128/v1
                                         │  Service LoadBalancer (MetalLB)
                                         ▼
                                     OmniRoute ──► providers externes
-                                        │          └─► Ollama ROCm (gfx1201, 32 Go VRAM)
+                                        │          └─► hipfire / Qwen3.8 27B (gfx1201, 32 Go VRAM)
                                         └── Redis
 ```
 
@@ -83,19 +83,21 @@ d'OmniRoute peuvent faire bloquer Hermes (issue
 
 ## Modèles
 
-Ollama est enregistré dans OmniRoute comme provider OpenAI-compatible
-`http://ollama:11434/v1` avec le préfixe `ollama`. Le modèle initial est
-`qwen2.5:14b-instruct-q4_K_M`, chargé au démarrage du pod StatefulSet. Pour en
-ajouter un autre :
+Le moteur local est **hipfire** (Rust/HIP natif AMD, kernels précompilés pour
+gfx1201), pas Ollama : le format `mq4-xts` de Qwen3.8 n'est pas un GGUF. Il est
+enregistré dans OmniRoute comme provider OpenAI-compatible
+`http://hipfire:11435/v1` avec le préfixe `hipfire`. Le modèle initial est
+`qwen3.8:27b-mq4-xts` (~17,4 Go avec sidecars), téléchargé par l'initContainer
+dans `/var/lib/hipfire` sur le GPU worker, puis préchargé par `serve`.
 
-```bash
-kubectl exec -n omniroute ollama-0 -- ollama pull <modele>
-kubectl get pod -n omniroute -l app=ollama -o jsonpath='{.items[0].status.containerStatuses[0].state}' # /api/ps
-```
+Le dashboard d'OmniRoute doit enregistrer ce provider avec un coût de 0 et la
+stratégie `costPriority` pour privilégier le local ; les providers externes
+servent de fallback. Le modèle exposé aux clients est
+`hipfire/qwen3.8:27b-mq4-xts`.
 
-Vérifier l'offload GPU dans les logs : `offloaded N/N layers to GPU`.
-La stratégie OmniRoute `costPriority` privilégie le provider local (coût 0) ;
-les providers externes servent de fallback.
+⚠️ Qwen3.8 raisonne par défaut (`medium`). Pour une sortie JSON fiable, le
+client doit envoyer `chat_template_kwargs: {"enable_thinking": false}` ou
+prévoir un `max_tokens` plus large : le budget inclut le span `<think>`.
 
 ## Validation
 
@@ -105,7 +107,7 @@ curl http://10.194.24.51:20128/healthz
 curl -H "Authorization: Bearer <clé>" http://10.194.24.51:20128/v1/models
 curl -H "Authorization: Bearer <clé>" \
      -H 'Content-Type: application/json' \
-     -d '{"model":"ollama/qwen2.5:14b-instruct-q4_K_M","messages":[{"role":"user","content":"bonjour"}]}' \
+     -d '{"model":"hipfire/qwen3.8:27b-mq4-xts","messages":[{"role":"user","content":"bonjour"}],"chat_template_kwargs":{"enable_thinking":false}}' \
      http://10.194.24.51:20128/v1/chat/completions
 ```
 

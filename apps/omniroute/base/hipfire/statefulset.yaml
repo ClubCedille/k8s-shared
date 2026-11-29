@@ -1,0 +1,160 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: hipfire
+  annotations:
+    # hipfire is AMD-native (Rust/HIP) with prebuilt gfx1201 kernels. The
+    # /dev/kfd + /dev/dri hostPath devices need a privileged container; no
+    # AMD device plugin is installed on k8s-shared.
+    kube-score/ignore: pod-networkpolicy,container-security-context-privileged,container-security-context-readonlyrootfilesystem,container-image-pull-policy,container-image-tag,container-security-context-user-group-id
+spec:
+  serviceName: hipfire
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hipfire
+  template:
+    metadata:
+      labels:
+        app: hipfire
+    spec:
+      nodeSelector:
+        cedille.club/internal-service: omniroute
+      tolerations:
+        - key: cedille.club/internal-service
+          operator: Equal
+          value: omniroute
+          effect: NoSchedule
+        - key: gpu
+          operator: Exists
+          effect: NoSchedule
+        - key: amd.com/gpu
+          operator: Exists
+          effect: NoSchedule
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: models
+          hostPath:
+            path: /var/lib/hipfire
+            type: DirectoryOrCreate
+        - name: config
+          emptyDir: {}
+        - name: kernels
+          emptyDir: {}
+        - name: kfd
+          hostPath:
+            path: /dev/kfd
+            type: CharDevice
+        - name: dri
+          hostPath:
+            path: /dev/dri
+            type: Directory
+        - name: tmp
+          emptyDir: {}
+      initContainers:
+        # The official compose stack uses a one-shot `hipfire-init` service.
+        # In Kubernetes this is an initContainer: the pull is idempotent.
+        - name: hipfire-init
+          image: ghcr.io/warpfront/hipfire:0.4.8
+          imagePullPolicy: IfNotPresent
+          command:
+            - /usr/local/bin/hipfire
+            - pull
+            - --yes
+            - qwen3.8:27b-mq4-xts
+          env:
+            - name: HIPFIRE_MODEL
+              value: qwen3.8:27b-mq4-xts
+            - name: HIPFIRE_MODELS_PATH
+              value: /home/hipfire/.hipfire/models
+            - name: HOME
+              value: /home/hipfire
+          resources:
+            requests:
+              cpu: 500m
+              memory: 512Mi
+              ephemeral-storage: 1Gi
+            limits:
+              cpu: "2"
+              memory: 2Gi
+              ephemeral-storage: 20Gi
+          securityContext:
+            runAsUser: 0
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+          volumeMounts:
+            - name: models
+              mountPath: /home/hipfire/.hipfire/models
+            - name: config
+              mountPath: /home/hipfire/.hipfire
+            - name: kernels
+              mountPath: /var/cache/hipfire
+            - name: tmp
+              mountPath: /tmp
+      containers:
+        # Image ENTRYPOINT is hipfire-entrypoint, CMD is ["serve"]: do not
+        # override command/args, the entrypoint grants the device group GIDs
+        # before dropping to uid 1000.
+        - name: hipfire
+          image: ghcr.io/warpfront/hipfire:0.4.8
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: HIPFIRE_MODEL
+              value: qwen3.8:27b-mq4-xts
+            - name: HIPFIRE_PORT
+              value: "11435"
+            - name: HIPFIRE_HOST
+              value: 0.0.0.0
+            - name: HIPFIRE_SERVE_UI
+              value: "0"
+          ports:
+            - name: http
+              containerPort: 11435
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 90
+          readinessProbe:
+            httpGet:
+              path: /v1/models
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: "2"
+              memory: 4Gi
+              ephemeral-storage: 2Gi
+            limits:
+              cpu: "6"
+              memory: 7Gi
+              ephemeral-storage: 10Gi
+          securityContext:
+            privileged: true
+            allowPrivilegeEscalation: true
+            readOnlyRootFilesystem: false
+          volumeMounts:
+            - name: models
+              mountPath: /home/hipfire/.hipfire/models
+            - name: config
+              mountPath: /home/hipfire/.hipfire
+            - name: kernels
+              mountPath: /var/cache/hipfire
+            - name: kfd
+              mountPath: /dev/kfd
+            - name: dri
+              mountPath: /dev/dri
+            - name: tmp
+              mountPath: /tmp
