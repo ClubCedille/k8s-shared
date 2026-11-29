@@ -4,7 +4,9 @@ kind: Kustomization
 resources:
   - omniroute-statefulset.yaml
   - omniroute-service.yaml
-  - omniroute-loadbalancer.yaml
+  - contour-loadbalancer.yaml
+  - certificate.yaml
+  - httpproxy.yaml
   - redis-deployment.yaml
   - redis-service.yaml
   - networkpolicy.yaml

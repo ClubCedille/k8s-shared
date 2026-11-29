@@ -1,14 +1,14 @@
 # OmniRoute sur k8s-shared
 
 Gateway LLM compatible OpenAI exposé sur le VLAN 2206 à
-`http://10.194.24.51:20128/v1`. Les membres du club pointent leurs outils IA
+`https://omniroute.etsmtl.club/v1`. Les membres du club pointent leurs outils IA
 (Claude Code, Codex, OpenCode, Hermes, Cline…) vers cette URL avec une clé
 individuelle ; MarkETS utilise le même endpoint depuis son backend.
 
 ## Architecture
 
 ```
-Outils IA des membres ── clé API ──► 10.194.24.51:20128/v1
+Outils IA des membres ── clé API ──► https://omniroute.etsmtl.club/v1
                                         │  Service LoadBalancer (MetalLB)
                                         ▼
                                     OmniRoute ──► providers externes
@@ -57,13 +57,24 @@ ArgoCD n'a pas les droits sur les CRD MetalLB :
 kubectl apply -f system/metallb-extra/ip-pools.yaml
 ```
 
+## HTTPS
+
+Le gateway est exposé en TLS via le pattern standard de `k8s-shared` :
+
+- `Certificate` cert-manager `omniroute-tls` pour `omniroute.etsmtl.club`, émis par le `ClusterIssuer letsencrypt-etsmtl` (DNS-01 Cloudflare — aucune exposition publique requise pour le challenge) ;
+- `HTTPProxy` `omniroute` (`ingressClassName: contour-internal`) qui termine le TLS sur le secret `omniroute-tls` (TLS 1.3 minimum) et route vers le Service `omniroute:20128` ;
+- annotation `external-dns.alpha.kubernetes.io/target: "10.194.24.51"` pour écraser le wildcard `*.etsmtl.club` qui pointe sinon vers le Contour public ;
+- Service `contour-omniroute` (LoadBalancer `10.194.24.51`) qui Select les Envoy de `contour-internal`, afin que le port 443 soit le point d'entrée sur le VLAN. kube-proxy route ensuite vers les pods, qui n'ont pas besoin d'être sur le même nœud.
+
+`NEXT_PUBLIC_BASE_URL` d'OmniRoute est positionné à `https://omniroute.etsmtl.club` pour que les liens générés par le dashboard soient corrects.
+
 ## Configuration des outils membres
 
 Clé obtenue dans le dashboard OmniRoute (Settings → API Keys), jamais partagée.
 
 ```bash
 # Claude Code / Codex / OpenCode / Cline — variables standards
-export OPENAI_BASE_URL=http://10.194.24.51:20128/v1
+export OPENAI_BASE_URL=https://omniroute.etsmtl.club/v1
 export OPENAI_API_KEY=<clé-personnelle>
 ```
 
@@ -72,7 +83,7 @@ Hermes Agent (`~/.hermes/config.yaml`) :
 ```yaml
 model:
   provider: custom
-  base_url: http://10.194.24.51:20128/v1
+  base_url: https://omniroute.etsmtl.club/v1
   default: <model-id>
 ```
 
@@ -102,13 +113,13 @@ prévoir un `max_tokens` plus large : le budget inclut le span `<think>`.
 ## Validation
 
 ```bash
-kubectl get svc -n omniroute                         # EXTERNAL-IP = 10.194.24.51
-curl http://10.194.24.51:20128/healthz
-curl -H "Authorization: Bearer <clé>" http://10.194.24.51:20128/v1/models
+kubectl get svc -n omniroute contour-omniroute       # EXTERNAL-IP = 10.194.24.51
+curl https://omniroute.etsmtl.club/healthz
+curl -H "Authorization: Bearer <clé>" https://omniroute.etsmtl.club/v1/models
 curl -H "Authorization: Bearer <clé>" \
      -H 'Content-Type: application/json' \
      -d '{"model":"hipfire/qwen3.8:27b-mq4-xts","messages":[{"role":"user","content":"bonjour"}],"chat_template_kwargs":{"enable_thinking":false}}' \
-     http://10.194.24.51:20128/v1/chat/completions
+     https://omniroute.etsmtl.club/v1/chat/completions
 ```
 
 ## Exploitation
