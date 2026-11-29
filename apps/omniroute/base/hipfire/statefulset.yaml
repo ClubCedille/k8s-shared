@@ -111,6 +111,11 @@ spec:
               value: 0.0.0.0
             - name: HIPFIRE_SERVE_UI
               value: "0"
+            # Keep Qwen3.8 resident: an idle unload forces a reload whose JIT
+            # compile worker needs ~1.5 GiB of host RAM that this 8 GiB node
+            # cannot spare while OmniRoute is co-located.
+            - name: HIPFIRE_SERVE_ARGS
+              value: --idle-timeout 0
           ports:
             - name: http
               containerPort: 11435
