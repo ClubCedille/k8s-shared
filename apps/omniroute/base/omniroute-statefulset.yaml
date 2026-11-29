@@ -64,7 +64,7 @@ spec:
             - name: OMNIROUTE_MEMORY_MB
               value: "1024"
             - name: NEXT_PUBLIC_BASE_URL
-              value: http://10.194.24.51:20128
+              value: https://omniroute.etsmtl.club
             - name: BASE_URL
               value: http://omniroute:20128
             - name: OMNIROUTE_WS_BRIDGE_SECRET
