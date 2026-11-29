@@ -1,0 +1,21 @@
+---
+# Application dédiée car le Service cible des pods dans contour-internal,
+# alors que l'Application `omniroute` déploie dans le namespace omniroute.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: omniroute-contour-lb
+  namespace: argocd
+spec:
+  project: k8s-shared
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: contour-internal
+  source:
+    repoURL: https://github.com/ClubCedille/k8s-shared.git
+    path: apps/omniroute-contour-lb
+    targetRevision: HEAD
+  syncPolicy:
+    automated:
+      selfHeal: true
+      prune: true

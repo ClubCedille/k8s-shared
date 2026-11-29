@@ -83,6 +83,10 @@ metadata:
   name: gpu-2206-ip
   namespace: metallb-system
 spec:
+  # Réservé aux Services qui demandent explicitement ce pool via
+  # metallb.io/address-pool : sans cela, MetalLB auto-assigne .70/.71 à des
+  # Services sans rapport (contour-internal-envoy, chatwoot).
+  autoAssign: false
   addresses:
     - 10.194.24.70-10.194.24.79
 ---
