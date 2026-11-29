@@ -15,6 +15,6 @@ images:
     newTag: 3.8.53
     digest: sha256:b52a17661a1aff42ffb78f349f423e986dfc55b57274f28559f8387622ef8ee4
   - name: redis
-    newTag: 8.6.5-alpine
+    newTag: 8.12.0-alpine
   - name: ghcr.io/warpfront/hipfire
     newTag: 0.4.8
