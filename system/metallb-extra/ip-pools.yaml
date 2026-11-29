@@ -71,3 +71,31 @@ spec:
   nodeSelectors:
     - matchLabels:
         cedille.club/internal-service: omniroute
+---
+# Pool VLAN 2206 (réseau ETS 10.194.24.0/24) — worker GPU k8s-shared-gpu-worker-0.
+# La policy routing Talos (table 220, src 10.194.24.0/24) garantit que les
+# réponses sortent par ens19. Les Services doivent utiliser
+# externalTrafficPolicy: Local : sinon kube-proxy SNATe la source vers 10.5.9.99
+# et la règle source ne s'applique plus (flux asymétrique).
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: gpu-2206-ip
+  namespace: metallb-system
+spec:
+  addresses:
+    - 10.194.24.70-10.194.24.79
+---
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: gpu-2206
+  namespace: metallb-system
+spec:
+  ipAddressPools:
+    - gpu-2206-ip
+  nodeSelectors:
+    - matchLabels:
+        etsmtl.club/vlan2206: "true"
+  interfaces:
+    - ens19
