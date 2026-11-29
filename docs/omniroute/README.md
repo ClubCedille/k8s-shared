@@ -63,7 +63,7 @@ Le gateway est exposé en TLS via le pattern standard de `k8s-shared` :
 
 - `Certificate` cert-manager `omniroute-tls` pour `omniroute.etsmtl.club`, émis par le `ClusterIssuer letsencrypt-etsmtl` (DNS-01 Cloudflare — aucune exposition publique requise pour le challenge) ;
 - `HTTPProxy` `omniroute` (`ingressClassName: contour-internal`) qui termine le TLS sur le secret `omniroute-tls` (TLS 1.3 minimum) et route vers le Service `omniroute:20128` ;
-- annotation `external-dns.alpha.kubernetes.io/target: "10.194.24.51"` pour écraser le wildcard `*.etsmtl.club` qui pointe sinon vers le Contour public ;
+- annotation `external-dns.alpha.kubernetes.io/target: "10.194.24.51"` sur le HTTPProxy **et** sur le Service `omniroute-dns` : les instances external-dns sont lancées avec `--ingress-class=contour-external`, donc le HTTPProxy `contour-internal` est ignoré. Le Service (source `service`, non filtrée par ingress-class) porte l'enregistrement A `omniroute.etsmtl.club → 10.194.24.51` et écrase le wildcard `*.etsmtl.club` qui pointe sinon vers le Contour public ;
 - Service `contour-omniroute` (LoadBalancer `10.194.24.51`) qui Select les Envoy de `contour-internal`, afin que le port 443 soit le point d'entrée sur le VLAN. kube-proxy route ensuite vers les pods, qui n'ont pas besoin d'être sur le même nœud.
 
 `NEXT_PUBLIC_BASE_URL` d'OmniRoute est positionné à `https://omniroute.etsmtl.club` pour que les liens générés par le dashboard soient corrects.
