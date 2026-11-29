@@ -7,8 +7,8 @@ metadata:
 spec:
   type: LoadBalancer
   loadBalancerIP: 10.194.24.51
-  loadBalancerSourceRanges:
-    - 10.194.24.0/24
+  # No source-range filter: club tools run on several campus networks, and
+  # /v1 is already protected by per-member OmniRoute API keys (REQUIRE_API_KEY).
   selector:
     app: omniroute
   ports:
