@@ -12,7 +12,12 @@ spec:
       owner: inventree
   storage:
     storageClass: ceph-rbd
-    size: 10Gi
+    # 20 Gi : l'instance 2 a été fencée par CNPG pour « not enough disk space »
+    # alors que le volume approchait de sa limite. Les PVC ont été agrandis
+    # en ligne (ceph-rbd allowVolumeExpansion=true), le manifeste doit suivre
+    # sous peine de « cannot decrease storage requirement » et de réconciliation
+    # bloquée (impossible de recréer la 3e instance).
+    size: 20Gi
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       isWALArchiver: true
