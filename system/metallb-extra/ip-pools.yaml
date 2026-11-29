@@ -47,3 +47,27 @@ spec:
   nodeSelectors:
     - matchLabels:
         etsmtl.club/external-network: "true"
+---
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: omniroute-ip
+  namespace: metallb-system
+spec:
+  addresses:
+    - 10.194.24.51/32
+  serviceAllocation:
+    namespaces:
+      - omniroute
+---
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: omniroute-internal
+  namespace: metallb-system
+spec:
+  ipAddressPools:
+    - omniroute-ip
+  nodeSelectors:
+    - matchLabels:
+        cedille.club/internal-service: omniroute

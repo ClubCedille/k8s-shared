@@ -1,0 +1,51 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: omniroute-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app: omniroute
+  policyTypes:
+    - Ingress
+  ingress:
+    - ports:
+        - port: 20128
+        - port: 20129
+        - port: 20132
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: omniroute-redis-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app: omniroute-redis
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: omniroute
+      ports:
+        - port: 6379
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: omniroute-ollama-ingress
+spec:
+  podSelector:
+    matchLabels:
+      app: ollama
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: omniroute
+      ports:
+        - port: 11434
