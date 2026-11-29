@@ -104,8 +104,11 @@ cronjob:
 # ---------------------------------------------------------------------------
 
 # -- Deployment update strategy
+# Le PVC /output est en ReadWriteOnce (ceph-rbd) et le controller est
+# mono-replica : Recreate evite que le pod de remplacement attende un volume
+# encore attache au noeud de l'ancien pod.
 strategy:
-  type: RollingUpdate
+  type: Recreate
 
 # ---------------------------------------------------------------------------
 # Pod and container configuration
