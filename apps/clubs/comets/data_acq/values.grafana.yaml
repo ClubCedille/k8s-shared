@@ -74,8 +74,12 @@ podDisruptionBudget: {}
 
 ## See `kubectl explain deployment.spec.strategy` for more
 ## ref: https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy
+## Le PVC grafana est en ReadWriteOnce (cephfs). Avec RollingUpdate, le pod
+## de remplacement demarre sur un autre noeud avant que l'ancien ne relache le
+## volume : le rollout se bloque (ProgressDeadlineExceeded). Recreate libere le
+## volume avant de recreer le pod.
 deploymentStrategy:
-  type: RollingUpdate
+  type: Recreate
 
 readinessProbe:
   httpGet:
