@@ -35,11 +35,11 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: omniroute-ollama-ingress
+  name: omniroute-hipfire-ingress
 spec:
   podSelector:
     matchLabels:
-      app: ollama
+      app: hipfire
   policyTypes:
     - Ingress
   ingress:
@@ -48,4 +48,4 @@ spec:
             matchLabels:
               app: omniroute
       ports:
-        - port: 11434
+        - port: 11435

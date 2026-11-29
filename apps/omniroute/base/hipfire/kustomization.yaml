@@ -4,3 +4,7 @@ kind: Kustomization
 resources:
   - statefulset.yaml
   - service.yaml
+
+images:
+  - name: ghcr.io/warpfront/hipfire
+    newTag: 0.4.8
