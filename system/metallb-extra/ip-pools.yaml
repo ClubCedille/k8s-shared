@@ -103,3 +103,29 @@ spec:
         etsmtl.club/vlan2206: "true"
   interfaces:
     - ens19
+---
+# Pool pour les LoadBalancer internes préexistants qui utilisaient le pool
+# GPU par auto-assignment (contour-internal-envoy, chatwoot). Plage vérifiée
+# libre sur le VLAN 2206 le 2026-11-29. serviceAllocation empêche les Services
+# GPU d'en bénéficier par erreur.
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: internal-lb-ip
+  namespace: metallb-system
+spec:
+  addresses:
+    - 10.194.24.80-10.194.24.89
+  serviceAllocation:
+    namespaces:
+      - chatwoot
+      - contour-internal
+---
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: internal-lb
+  namespace: metallb-system
+spec:
+  ipAddressPools:
+    - internal-lb-ip
