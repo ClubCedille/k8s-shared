@@ -21,11 +21,12 @@ variable "AUTHENTIK_API_TOKEN" {
 }
 
 provider "authentik" {
-  url   = "https://auth.etsmtl.club"
+  url   = local.authentik_url
   token = var.AUTHENTIK_API_TOKEN
 }
 
 locals {
+  authentik_url = "https://auth.etsmtl.club"
   formulemaster_groups = [
     "formulemaster-capitaines",
     "formulemaster-gestionnaires-beton",
