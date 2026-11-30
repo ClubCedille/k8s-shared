@@ -17,8 +17,9 @@ with the outliers called out and a target layout to converge on.
 > l'état courant :
 > - les six `*.argoapp.yaml` cités en §4.2 existent désormais dans le repo ;
 > - la question « quelle copie Nextcloud est autoritative » (§4.7, §7.4) est
->   tranchée : `apps/nextcloud-new` sert `nextcloud.etsmtl.club` et
->   `apps/nextcloud` sert `old-nextcloud.etsmtl.club` depuis #719 (2026-11-23) ;
+>   tranchée : `apps/nextcloud-new` sert `nextcloud.etsmtl.club` depuis #719
+>   (2026-11-23). L'ancienne instance (`apps/nextcloud`,
+>   `old-nextcloud.etsmtl.club`) a été décommissionnée le 2026-11-29 ;
 > - la conversion Ingress → HTTPProxy décrite en §6 est désormais commitée ;
 > - voir `docs/nextcloud-migration-2026-09/README.md` pour l'état détaillé.
 
@@ -84,8 +85,8 @@ apps/<app>/kustomization.yaml            helmCharts: {...}
 apps/<app>/helm/values.yaml
 apps/<app>/kustomization.yaml            helmCharts: {repoURL, ...}
 ```
-`grafana`, `loki`, `mimir`, `netbox`, `alloy-logs`, `nextcloud`,
-`nextcloud-new`, `crd-schema-publisher`, `system/argocd`, `forgejo`.
+`grafana`, `loki`, `mimir`, `netbox`, `alloy-logs`, `nextcloud-new`,
+`crd-schema-publisher`, `system/argocd`, `forgejo`.
 Identical to A minus the vendored chart — a legitimate variant, but it means
 "where is the chart version pinned?" has two different answers.
 
@@ -145,7 +146,6 @@ Registered in ArgoCD, with real namespaces serving traffic, but no
 | `authentik` | `apps/authentik` | `authentik` |
 | `matomo` | `apps/matomo` | `matomo` |
 | `netbox` | `apps/netbox` | `netbox` |
-| `k8s-shared-nextcloud` | `apps/nextcloud` | `nextcloud` |
 | `k8s-shared-nextcloud-new` | `apps/nextcloud-new` | `nextcloud-new` |
 | `k8s-shared-velero-backup` | `system/backups` | `velero` |
 
@@ -153,8 +153,9 @@ These are unreproducible: a fresh ArgoCD, or a rebuild from the repo alone,
 would not bring them back. This is the highest-severity finding in the audit.
 
 > **Résolu depuis l'audit :** les six fichiers `.argoapp.yaml` sont maintenant
-> présents dans le repo, y compris `apps/nextcloud/nextcloud.argoapp.yml` et
-> `apps/nextcloud-new/nextcloud-new.argoapp.yml`.
+> présents dans le repo, y compris `apps/nextcloud-new/nextcloud-new.argoapp.yml`.
+> Celui de l'ancienne instance a été retiré avec `apps/nextcloud/` le
+> 2026-11-29.
 
 ### 4.3 Application name suffix `-shared` applied to 30 of 72 apps
 `markets-shared`, `trema-shared`, `esports-shared`… versus `littlelink`,
@@ -190,8 +191,8 @@ they have a reason). Everything else goes through kustomize.
   `system/backups` likewise (`velero-backup` exists only in-cluster, see §4.2).
 - `apps/nextcloud` et `apps/nextcloud-new` were both live with no marker of which
   was authoritative. **Résolu le 2026-11-23 (#719) :** `apps/nextcloud-new` est
-  l'instance autoritative (`nextcloud.etsmtl.club`) ; `apps/nextcloud` est
-  l'ancienne instance, conservée sur `old-nextcloud.etsmtl.club`. Voir
+  l'instance autoritative (`nextcloud.etsmtl.club`) ; `apps/nextcloud` a été
+  décommissionnée le 2026-11-29. Voir
   `docs/nextcloud-migration-2026-09/README.md`.
 
 ### 4.8 `etsmtl.ca` is not covered by any external-dns instance
@@ -268,8 +269,8 @@ and `outlinewiki`.
    segments. Mechanical `git mv`, one PR per repo, no manifest edits.
 3. **Rename the misleading `ingress.yaml` files** (§4.5). Trivial.
 4. **Collapse the Helm shapes** (§3) onto Shape A. Largest change; do it app by
-   app. La question Nextcloud n'est plus ouverte : conserver `apps/nextcloud-new`
-   comme copie autoritative et traiter `apps/nextcloud` comme legacy (voir
+   app. La question Nextcloud est close : `apps/nextcloud-new` est la seule
+   instance, `apps/nextcloud` ayant été supprimée le 2026-11-29 (voir
    `docs/nextcloud-migration-2026-09/README.md`).
 5. **Normalise ArgoCD projects and drop `-shared`** (§4.3, §4.4).
 6. **Decide `etsmtl.ca`** (§4.8): add an external-dns instance for the zone, or
