@@ -165,6 +165,10 @@ deployment:
   functions:
     enabled: true
     replicaCount: 1
+    # PVC RWO : le chart partage supabase-functions avec studio. Recreate
+    # evite le Multi-Attach au moment d'un rollout.
+    strategy:
+      type: Recreate
     nameOverride: ""
     fullnameOverride: ""
     livenessProbe: {}
@@ -315,6 +319,10 @@ deployment:
   studio:
     enabled: true
     replicaCount: 1
+    # ReadWriteOnce sur supabase-snippets / supabase-functions : voir l'avis
+    # du chart 0.8.x, RollingUpdate provoque une erreur Multi-Attach.
+    strategy:
+      type: Recreate
     nameOverride: ""
     fullnameOverride: ""
     livenessProbe: {}
