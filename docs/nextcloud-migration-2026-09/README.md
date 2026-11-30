@@ -1,49 +1,56 @@
-# Nextcloud 2026 — état de la migration et index documentaire
+# Nextcloud 2026 — migration terminée, instance unique
 
-**Mis à jour le 2026-11-23.** Ce fichier est la source de vérité pour l'état des
+**Mis à jour le 2026-11-29.** Ce fichier est la source de vérité pour l'état des
 projets Nextcloud 2026. Les autres documents de ce dossier et d'ailleurs dans le
 repo sont soit opérationnels, soit historiques : leurs dates ne doivent pas être
 lues comme l'état actuel.
 
 ## État autoritatif
 
-La source de vérité reste les manifests GitOps (`resources/httpproxy.yaml`,
-`resources/certificate.yaml`, `helm/*-values.yaml`, `resources/nextcloud-setup.bash`
-de chaque app). Résumé au 2026-11-23 :
+Depuis le 2026-11-29, une seule instance Nextcloud est déployée. La source de
+vérité reste les manifests GitOps de `apps/nextcloud-new`
+(`resources/httpproxy.yaml`, `resources/certificate.yaml`,
+`helm/*-values.yaml`, `resources/nextcloud-setup.bash`).
 
-| | Instance historique | Instance actuelle |
-|---|---|---|
-| Application ArgoCD | `k8s-shared-nextcloud` | `k8s-shared-nextcloud-new` |
-| Namespace | `nextcloud` | `nextcloud-new` |
-| Domaine Nextcloud | `old-nextcloud.etsmtl.club` | `nextcloud.etsmtl.club` |
-| Domaine Collabora | `old-collabora-nextcloud.etsmtl.club` | `collabora-nextcloud.etsmtl.club` |
-| Image Nextcloud | `33.0.10-apache` | `35.0.3-apache` |
-| Image Collabora | `24.04.13.3.1` (chart `1.3.8`) | `26.04.6.2.1` (chart `1.3.9`) |
-| Schedule Velero | `nextcloud-velero-schedule` (jusqu'au 2026-12-01) | **`nextcloud-new-velero-schedule`** |
-| Archive B2 (CNPG) | `.../postgresql-nextcloud` | `.../postgresql-nextcloud-new` |
-| Backup fichiers (Garage) | données dans le PVC 30 Ti (CephFS, dans Velero) | **`nextcloud-data-backup`** : rclone → B2, quotidien, rétention 7 j |
-| Rôle | rollback jusqu'au 2026-11-30, décommission le 2026-12-01 | **autoritative** |
+| | Instance autoritative (`nextcloud-new`) |
+|---|---|
+| Application ArgoCD | `k8s-shared-nextcloud-new` |
+| Namespace | `nextcloud-new` |
+| Domaine Nextcloud | `nextcloud.etsmtl.club` |
+| Domaine Collabora | `collabora-nextcloud.etsmtl.club` |
+| Image Nextcloud | `35.0.3-apache` |
+| Image Collabora | `26.04.6.2.1` (chart `1.3.9`) |
+| Schedule Velero | **`nextcloud-new-velero-schedule`**, quotidien 06:35, TTL 7 j |
+| Archive B2 (CNPG) | `s3://k8s-shared-bucket/postgresql-nextcloud-new` |
+| Backup fichiers (Garage) | `nextcloud-data-backup` : rclone → B2, quotidien 06:30, rétention 7 j |
 
-> **À propos de l'« adoption » des backups :** les backups Velero existants
-> restent liés à leur schedule et à leur namespace d'origine — on ne peut pas
-> transférer leur historique à la nouvelle instance. Ce qui est adopté, c'est
-> la **couverture** : un schedule dédié `nextcloud-new-velero-schedule`, une
-> archive CNPG distincte et un CronJob `rclone` pour le bucket Garage (Velero ne
-> sait pas sauvegarder un S3 externe). Restaurer l'ancien PVC dans `nextcloud-new`
-> serait contre-productif (config.php 33.x, données CephFS alors que la nouvelle
+L'ancienne instance (`k8s-shared-nextcloud`, namespace `nextcloud`,
+`old-nextcloud.etsmtl.club`) a été décommissionnée le 2026-11-29 : Application
+ArgoCD, manifests, runbook, patch et schedule Velero supprimés du repo. Son
+archive B2 `postgresql-nextcloud` est conservée en attendant une décision de
+rétention ; les objets `Backup` Velero existants sont à supprimer en live (voir
+« Actions live restantes »).
+
+> **À propos de l'« adoption » des backups :** les backups Velero de l'ancienne
+> instance n'ont pas été transférés à la nouvelle — un schedule et ses backups
+> restent liés à leur namespace d'origine. Ce qui a été adopté, c'est la
+> **couverture** : un schedule dédié `nextcloud-new-velero-schedule`, une archive
+> CNPG distincte et un CronJob `rclone` pour le bucket Garage (Velero ne sait pas
+> sauvegarder un S3 externe). Restaurer l'ancien PVC dans `nextcloud-new` aurait
+> été contre-productif (config.php 33.x, données CephFS alors que la nouvelle
 > instance lit ses fichiers dans Garage).
 
 Le basculement a été effectué dans #719 (2026-11-23) : l'ancienne instance a
 pris `old-nextcloud.*` / `old-collabora-nextcloud.*`, la nouvelle a repris
-`nextcloud.*` / `collabora-nextcloud.*`. Les deux instances restent déployées
-jusqu'au 2026-12-01 ; entre-temps, seule `nextcloud-new` doit être considérée
-comme le service de production.
+`nextcloud.*` / `collabora-nextcloud.*`. La fenêtre de rollback a été close
+par avance le 2026-11-29, sans rollback : `nextcloud-new` est le « new normal ».
 
-> Les anciens noms `new-nextcloud.etsmtl.club` et `new-collabora-nextcloud.etsmtl.club`
-> n'existent plus dans les manifests. Le seul endroit où `new-nextcloud` subsiste
-> est le commentaire `trustedDomains` de `apps/nextcloud-new/helm/nextcloud-values.yaml`,
-> qui documente une entrée encore présente dans `config.php` sur le PVC pendant la
-> fenêtre de rollback. À retirer le 2026-11-30 (voir ci-dessous).
+> Les anciens noms `new-nextcloud.etsmtl.club` et
+> `new-collabora-nextcloud.etsmtl.club` n'existent plus dans les manifests ; le
+> commentaire `trustedDomains` de `apps/nextcloud-new/helm/nextcloud-values.yaml`
+> qui les documentait a été retiré. La suppression de l'entrée résiduelle
+> `new-nextcloud.etsmtl.club` du `config.php` sur le PVC reste à confirmer en
+> live (voir « Actions live restantes »).
 
 ## Chronologie
 
@@ -66,7 +73,8 @@ comme le service de production.
   — Nextcloud refuse un saut direct 33 → 35.
 - **2026-11-23 (backup).** Ajout d'un schedule Velero dédié à `nextcloud-new`
   (`system/backups/nextcloud-new.yaml`) et d'un runbook de restore pour
-  l'instance autoritative. Les deux schedules coexistent jusqu'au 2026-12-01.
+  l'instance autoritative. Les deux schedules ont coexisté pendant la fenêtre
+  de rollback, puis celui de l'ancienne instance a été retiré le 2026-11-29.
 - **2026-11-23 (bucket S3).** Velero ne pouvant pas couvrir un bucket externe,
   ajout d'un CronJob `rclone` quotidien répliquant `nextcloud-data` (Garage) vers
   B2, avec une rétention de 7 jours alignée sur Velero, et d'un Job de
@@ -75,6 +83,11 @@ comme le service de production.
   un clone de l'ancienne instance, dimensionné à 30 Ti alors que le manifeste
   demande 20 Gi — ArgoCD bouclait sur un patch de réduction interdit. Le volume
   a été sauvegardé puis supprimé/recréé à 20 Gi. Voir la section dédiée ci-dessous.
+- **2026-11-29 (décommissionnement).** Fenêtre de rollback close sans
+  bascule arrière : suppression de l'Application ArgoCD, des manifests et du
+  runbook de l'ancienne instance, retrait de son schedule Velero, et mise à
+  jour de ce document pour une instance unique. L'archive B2
+  `postgresql-nextcloud` est conservée tant que sa rétention n'est pas décidée.
 
 ## Incident du 2026-11-24 — recréation du PVC `nextcloud-new`
 
@@ -92,7 +105,7 @@ est dans `/var/www/config/` (monté à `/var/www/html/config` dans le pod
 Nextcloud), **pas** dans `/var/www/html/config/` (qui est un répertoire vide
 hérité du clone). La première archive ne contenait que `html/` et `tmp/` et a
 donc manqué `config.php` et `custom_apps`. Ils ont été récupérés sur l'ancienne
-instance (encore en service jusqu'au 2026-12-01) avant sa suppression :
+instance (encore en service à ce moment-là) avant sa suppression :
 `instanceid` identique (`ocxmn448j6gf`), donc les chemins S3 restent valides.
 
 **Actions réalisées.**
@@ -115,53 +128,62 @@ instance (encore en service jusqu'au 2026-12-01) avant sa suppression :
 barman absent du pod jusqu'au rolling restart du 24/11) ; le premier backup
 réussi est attendu le 24/11 à 06:40 UTC.
 
-## Fenêtre de rollback — ferme le 2026-11-30
+## Fenêtre de rollback — fermée le 2026-11-29
 
-Les utilisateurs ont une semaine pour valider la nouvelle plateforme. Passé le
-2026-11-30, le rollback n'est plus proposé.
+La fenêtre ouverte après le switchover du 2026-11-23 a été close de façon
+anticipée le 2026-11-29, aucun rollback n'ayant été demandé. La procédure de
+rollback (`git revert a5bdc4c`, réappropriation des domaines par l'ancienne
+instance, vérification des `trusted_domains` et `wopi_url`) n'est plus
+applicable : l'ancienne instance n'existe plus. Elle reste consultable dans
+l'historique Git de ce fichier.
 
-### Procédure de rollback (uniquement avant le 2026-11-30)
+## Décommissionnement de l'ancienne instance — effectué le 2026-11-29
 
-1. Faire un `git revert a5bdc4c` (le switchover de domaines) sur une branche,
-   ouvrir une PR, puis laisser ArgoCD synchroniser. Les commits #720 et #721
-   (montée 34 → 35) **ne sont pas à annuler** : il s'agit d'une bascule de
-   domaines, pas d'une régression de version.
-2. Vérifier les `HTTPProxy` / `Certificate` des deux apps : l'ancienne reprend
-   `nextcloud.etsmtl.club` / `collabora-nextcloud.etsmtl.club`, la nouvelle
-   repasse sur `new-nextcloud.etsmtl.club` / `new-collabora-nextcloud.etsmtl.club`.
-3. Vérifier `trusted_domains` dans le `config.php` des deux PVC et `wopi_url`
-   des deux instances : les entrées historiques survivent aux restores et aux
-   changements de values.
-4. external-dns est en `policy: upsert-only` : les enregistrements sont mis à
-   jour mais rien n'est supprimé. Confirmer la résolution DNS après sync.
-5. Si le rollback est utilisé, documenter le retour en arrière ici avant le
-   2026-12-01 ; sinon, appliquer le nettoyage ci-dessous.
-
-### Nettoyage le 2026-11-30 (fenêtre fermée, pas de rollback)
-
-- [ ] Retirer `new-nextcloud.etsmtl.club` du `config.php` sur le PVC de
-      `nextcloud-new` (`occ config:system:get trusted_domains`, puis
-      `occ config:system:delete trusted_domains <index>`), et nettoyer le
-      commentaire dans `helm/nextcloud-values.yaml`.
-
-## Décommissionnement de l'ancienne instance — 2026-12-01
-
-À condition qu'aucun problème n'ait été remonté pendant la fenêtre de rollback.
-
-- [ ] Supprimer l'Application ArgoCD `k8s-shared-nextcloud` et le répertoire
-      `apps/nextcloud/` (y compris son runbook et ses patches).
-- [ ] Supprimer `system/backups/nextcloud.yaml` et sa référence dans
-      `system/backups/kustomization.yaml` ; vérifier au préalable que
-      `nextcloud-new-velero-schedule` a bien produit ses derniers backups.
+- [x] Supprimer l'Application ArgoCD `k8s-shared-nextcloud` et le répertoire
+      `apps/nextcloud/` (y compris son runbook et son patch) du repo.
+- [x] Supprimer `system/backups/nextcloud.yaml` et sa référence dans
+      `system/backups/kustomization.yaml` — après vérification que
+      `nextcloud-new-velero-schedule` a bien produit son backup du 2026-11-29
+      à 06:35 UTC (schedule `Enabled`).
+- [x] Mettre à jour ce fichier pour refléter une instance unique.
+- [ ] Supprimer en live les 8 objets `Backup` Velero restants de
+      `nextcloud-velero-schedule` (voir « Actions live restantes »). Le merge
+      retire le schedule ; les objets `Backup` déjà créés survivent au TTL.
 - [ ] Décider de la rétention de l'archive B2
-      `s3://k8s-shared-bucket/postgresql-nextcloud` (ancienne instance) avant
-      de la supprimer.
+      `s3://k8s-shared-bucket/postgresql-nextcloud` (ancienne instance). Elle
+      est **conservée** pour l'instant ; aucun CR CNPG ne la référence plus.
 - [ ] Nettoyer manuellement les enregistrements DNS
       `old-nextcloud.etsmtl.club` / `old-collabora-nextcloud.etsmtl.club` :
       external-dns est `upsert-only` et ne les supprimera pas.
-- [ ] Vérifier qu'aucune configuration ne pointe encore vers `old-nextcloud`
-      (CSP `frame-ancestors`, clients, documentation).
-- [ ] Mettre à jour ce fichier pour refléter une instance unique.
+- [ ] Retirer `new-nextcloud.etsmtl.club` du `config.php` de `nextcloud-new`
+      (`occ config:system:get trusted_domains`, puis
+      `occ config:system:delete trusted_domains <index>`). Le commentaire
+      correspondant dans `helm/nextcloud-values.yaml` a déjà été retiré.
+- [ ] Vérifier qu'aucune configuration externe ne pointe encore vers
+      `old-nextcloud` (CSP `frame-ancestors`, clients de synchronisation).
+      Le repo ne contient plus de référence.
+
+### Actions live restantes
+
+À exécuter **après** le merge : avant, ArgoCD recréerait les objets supprimés
+depuis les manifests encore présents sur `main`.
+
+```bash
+# Les 8 objets Backup de l'ancien schedule (TTL 7 j) :
+kubectl -n velero get backups.velero.io -l velero.io/schedule-name=nextcloud-velero-schedule
+kubectl -n velero delete backups.velero.io -l velero.io/schedule-name=nextcloud-velero-schedule
+
+# Si le label n'est pas posé, filtrer sur le préfixe de nom :
+kubectl -n velero get backups.velero.io --no-headers | grep '^nextcloud-velero-schedule-' \
+  | awk '{print $1}' | xargs -r kubectl -n velero delete backups.velero.io
+```
+
+> **PVC :** l'Application `k8s-shared-nextcloud` est en `prune: true` et son
+> manifeste `resources/pvc.yaml` est supprimé avec le reste du répertoire. Le
+> merge supprime donc aussi les 8 PVC du namespace `nextcloud`, dont
+> `nextcloud-pvc` (30 Ti, cephfs). Si l'un d'eux doit être conservé, ajouter
+> `argocd.argoproj.io/sync-options: Prune=false` sur le PVC live **avant le
+> merge** et désactiver le `selfHeal` de l'Application le temps de l'opération.
 
 ## Index des documents
 
@@ -171,15 +193,15 @@ Les utilisateurs ont une semaine pour valider la nouvelle plateforme. Passé le
 | `apps/nextcloud-new/restore-runbook/README.md` | restore de l'instance autoritative | **courant** |
 | `docs/nextcloud-migration-2026-09/analyse-tiering-ceph-garage.md` | analyse de faisabilité du tiering (2026-09-04) | **historique**, solution non retenue |
 | `apps/nextcloud-new/docs/rgw-tiering-runbook.md` | expérimentation de tiering RGW/Garage | **historique / clos** — ne pas appliquer |
-| `apps/nextcloud/restore-runbook/README.md` | restore de l'ancienne instance | valable jusqu'au 2026-12-01 |
+| `apps/nextcloud/restore-runbook/README.md` | restore de l'ancienne instance | **supprimé** le 2026-11-29 avec l'ancienne app (consultable dans l'historique Git) |
 | `docs/deployment-structure/README.md` | audit de structure des repos (2026-09-30) | instantané daté ; voir sa note de mise à jour |
 | `apps/maintenance/README.md` | procédure de maintenance PHP | modèle ; patches actuellement retirés de `nextcloud-new` |
 | `apps/distro-mirror/docs/lifecycle-runbook.md` | storage class `GARAGE_COLD` (partagée) | courant |
 
-## Sauvegarde des fichiers utilisateurs — vérification initiale
+## Sauvegarde incrémentale des fichiers utilisateurs — validation
 
 Le bucket Garage `nextcloud-data` (10.0.21.50:3900), hors Velero et hors CNPG,
-est désormais répliqué chaque nuit vers B2 par le CronJob `nextcloud-data-backup`
+est répliqué chaque nuit vers B2 par le CronJob `nextcloud-data-backup`
 (`apps/nextcloud-new/resources/nextcloud-data-backup-cronjob.yaml`, 06:30,
 rétention 7 j alignée sur Velero). Le miroir courant est dans
 `s3://k8s-shared-bucket/nextcloud-data-backup/`, les versions supprimées ou
@@ -187,14 +209,34 @@ remplacées dans `.../nextcloud-data-backup-changes/<date>/`. La configuration
 non secrète est dans `resources/nextcloud-data-backup-config.yaml` et les
 credentials viennent des secrets déjà présents dans le namespace.
 
-- [ ] Après la première exécution, confirmer le succès du Job :
-      `kubectl -n nextcloud-new get jobs -l app=nextcloud-data-backup` et
-      `kubectl -n nextcloud-new logs job/nextcloud-data-backup-<suffixe>`.
-- [ ] Vérifier que le miroir B2 contient bien les préfixes attendus
-      (`rclone lsd b2:k8s-shared-bucket/nextcloud-data-backup`).
-- [ ] Le Job de restauration manuel est
+Validation du 2026-11-29 (instance déclarée « new normal ») :
+
+- [x] CronJob actif : `30 6 * * *`, `concurrencyPolicy: Forbid`,
+      `activeDeadlineSeconds: 86400`, `startingDeadlineSeconds: 3600` ;
+      `ConfigMap nextcloud-data-backup-config` bien appliquée dans
+      `nextcloud-new` (endpoint Garage/B2, préfixes, `RETENTION_DAYS=7`).
+- [x] Dernier Job `nextcloud-data-backup-29932230` (2026-11-29 06:30 UTC)
+      **Complete** en 86 min ; log : `rclone sync exit code: 0 (404 orphelins
+      ignores)` puis purge des jeux de changements antérieurs au 2026-11-22.
+- [x] Incrémentalité confirmée par le manifeste : `rclone sync` avec
+      `--backup-dir .../nextcloud-data-backup-changes/<date>`, donc les objets
+      supprimés ou remplacés restent récupérables 7 jours pendant que le miroir
+      courant suit la source.
+- [x] Velero `nextcloud-new-velero-schedule` (PVC config/apps) et le
+      `ScheduledBackup` CNPG (base) ont tous deux produit leur backup du
+      2026-11-29 06:35 / 06:40 UTC. Les 6 backups CNPG du 18→23/11 ont échoué
+      (plugin barman absent) ; ceux du 24→29/11 sont `completed`.
+- [x] Le Job de restauration manuel est
       `apps/nextcloud-new/restore-runbook/restore-job.yaml` (non appliqué par
-      ArgoCD).
+      ArgoCD), avec un `rclone copy` non destructif.
+- [ ] À confirmer en live : présence des préfixes B2 attendus
+      (`rclone lsd b2:k8s-shared-bucket/nextcloud-data-backup`) et taille finale
+      du miroir après la charge initiale de 15,69 To.
+
+> Trois Jobs précédents ont échoué pendant la copie initiale (le deadline de
+> 24 h était insuffisant pour ~50 h de transfert, d'où la PR #811). Le deadline
+> reste à 24 h : #811 est fermée, la charge courante étant incrémentale
+> (86 min pour le dernier Job).
 
 ### Volumes mesurés (2026-11-25, `rclone size --json`)
 
@@ -208,3 +250,7 @@ Reste donc ~9,64 To (434 453 objets) à miroir lors de la mesure. Au tarif B2 de
 6,95 $ US/To/mois, le stockage complet représente **~109 $ US/mois** (hors
 préfixe `changes`, dépendant du churn quotidien) — le cap de 15 $/jour (~450 $/mois)
 laisse une marge confortable. Les appels API et l'egress restent gratuits.
+
+Ces chiffres datent de la copie initiale, encore en cours à ce moment-là. Le
+Job du 2026-11-29 s'est terminé avec succès : le miroir est désormais censé
+être complet ; un `rclone size --json` de contrôle reste à faire en live.

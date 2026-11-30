@@ -1,7 +1,5 @@
-# Backup du PVC config/apps de l'instance Nextcloud autoritative.
-# Schedule dédié (calqué sur nextcloud.yaml) pour garder des restores non
-# ambigus pendant la fenêtre de rollback. À conserver après le 2026-12-01 ;
-# c'est nextcloud.yaml (ancienne instance) qui sera alors supprimé.
+# Backup du PVC config/apps de l'instance Nextcloud autoritative (unique
+# depuis le décommissionnement de l'ancienne instance le 2026-11-29).
 # Les fichiers utilisateurs ne sont PAS ici : ils vivent dans le bucket Garage
 # `nextcloud-data` (voir apps/nextcloud-new/helm/nextcloud-values.yaml).
 apiVersion: velero.io/v1

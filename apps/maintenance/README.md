@@ -10,9 +10,9 @@ PHP.
 > le redirect, ni les replicas à 0, ni les crons suspendus, ni le setup job
 > no-op ne sont présents dans le repo. Cette section décrit donc un **modèle de
 > procédure à réappliquer** lors d'une fenêtre de maintenance, pas l'état
-> courant. Elle s'applique aux deux instances Nextcloud (`nextcloud` =
-> `old-nextcloud.etsmtl.club` et `nextcloud-new` = `nextcloud.etsmtl.club`) en
-> adaptant le namespace.
+> courant. Elle s'applique à l'unique instance Nextcloud (namespace
+> `nextcloud-new`, `nextcloud.etsmtl.club`) ; l'ancienne instance a été
+> décommissionnée le 2026-11-29.
 
 For a PHP security maintenance, the PHP site overlays:
 
