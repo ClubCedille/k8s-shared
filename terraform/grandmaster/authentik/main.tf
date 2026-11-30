@@ -2,7 +2,7 @@ terraform {
   required_version = ">=1.14"
 
   backend "kubernetes" {
-    secret_suffix = "state-formulemaster-authentik"
+    secret_suffix = "state-grandmaster-authentik"
     namespace     = "terraform"
     config_path   = "~/.kube/config"
   }
@@ -26,10 +26,10 @@ provider "authentik" {
 }
 
 locals {
-  formulemaster_groups = [
-    "formulemaster-capitaines",
-    "formulemaster-gestionnaires-beton",
-    "formulemaster-users",
+  grandmaster_groups = [
+    "grandmaster-capitaines",
+    "grandmaster-gestionnaires-beton",
+    "grandmaster-users",
   ]
   grandmaster_sphere_groups = [
     "grandmaster-gestionnaires-conception",
@@ -44,8 +44,8 @@ locals {
   ]
 }
 
-data "authentik_group" "formulemaster" {
-  for_each = toset(local.formulemaster_groups)
+data "authentik_group" "grandmaster" {
+  for_each = toset(local.grandmaster_groups)
   name     = each.key
 }
 
@@ -54,58 +54,58 @@ resource "authentik_group" "grandmaster_sphere" {
   name     = each.key
 }
 
-data "authentik_flow" "formulemaster_authorization" {
+data "authentik_flow" "grandmaster_authorization" {
   slug = "default-provider-authorization-implicit-consent"
 }
 
-data "authentik_flow" "formulemaster_invalidation" {
+data "authentik_flow" "grandmaster_invalidation" {
   slug = "default-provider-invalidation-flow"
 }
 
-data "authentik_outpost" "formulemaster_embedded" {
+data "authentik_outpost" "grandmaster_embedded" {
   name = "authentik Embedded Outpost"
 }
 
-resource "authentik_provider_proxy" "formulemaster" {
-  name                  = "FormuleMaster"
+resource "authentik_provider_proxy" "grandmaster" {
+  name                  = "GrandMaster"
   mode                  = "proxy"
-  external_host         = "https://formule.canoe.etsmtl.club"
-  internal_host         = "http://formulemaster.formulemaster.svc.cluster.local:3000"
-  authorization_flow    = data.authentik_flow.formulemaster_authorization.id
-  invalidation_flow     = data.authentik_flow.formulemaster_invalidation.id
+  external_host         = "https://grandmaster.etsmtl.club"
+  internal_host         = "http://grandmaster.grandmaster.svc.cluster.local:3000"
+  authorization_flow    = data.authentik_flow.grandmaster_authorization.id
+  invalidation_flow     = data.authentik_flow.grandmaster_invalidation.id
   intercept_header_auth = false
 }
 
-resource "authentik_application" "formulemaster" {
-  name               = "FormuleMaster"
-  slug               = "formulemaster"
-  protocol_provider  = authentik_provider_proxy.formulemaster.id
+resource "authentik_application" "grandmaster" {
+  name               = "GrandMaster"
+  slug               = "grandmaster"
+  protocol_provider  = authentik_provider_proxy.grandmaster.id
   policy_engine_mode = "any"
 }
 
-resource "authentik_policy_binding" "formulemaster" {
-  for_each = data.authentik_group.formulemaster
+resource "authentik_policy_binding" "grandmaster" {
+  for_each = data.authentik_group.grandmaster
 
-  target = authentik_application.formulemaster.uuid
+  target = authentik_application.grandmaster.uuid
   group  = each.value.id
-  order  = index(local.formulemaster_groups, each.key)
+  order  = index(local.grandmaster_groups, each.key)
 }
 
 resource "authentik_policy_binding" "grandmaster_sphere" {
   for_each = authentik_group.grandmaster_sphere
 
-  target = authentik_application.formulemaster.uuid
+  target = authentik_application.grandmaster.uuid
   group  = each.value.id
-  order  = length(local.formulemaster_groups) + index(local.grandmaster_sphere_groups, each.key)
+  order  = length(local.grandmaster_groups) + index(local.grandmaster_sphere_groups, each.key)
 }
 
-resource "authentik_outpost_provider_attachment" "formulemaster" {
-  outpost           = data.authentik_outpost.formulemaster_embedded.id
-  protocol_provider = authentik_provider_proxy.formulemaster.id
+resource "authentik_outpost_provider_attachment" "grandmaster" {
+  outpost           = data.authentik_outpost.grandmaster_embedded.id
+  protocol_provider = authentik_provider_proxy.grandmaster.id
 
   # Le proxy n'accepte les requêtes qu'après la configuration des groupes autorisés.
   depends_on = [
-    authentik_policy_binding.formulemaster,
+    authentik_policy_binding.grandmaster,
     authentik_policy_binding.grandmaster_sphere,
   ]
 }
