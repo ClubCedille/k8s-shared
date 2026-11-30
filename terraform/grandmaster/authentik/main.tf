@@ -2,7 +2,8 @@ terraform {
   required_version = ">=1.14"
 
   backend "kubernetes" {
-    secret_suffix = "state-grandmaster-authentik"
+    # Réutiliser l’état existant pendant le renommage des ressources.
+    secret_suffix = "state-formulemaster-authentik"
     namespace     = "terraform"
     config_path   = "~/.kube/config"
   }
@@ -42,11 +43,22 @@ locals {
     "grandmaster-gestionnaires-evenementiel",
     "grandmaster-gestionnaires-multimedia",
   ]
+
+  legacy_group_names = {
+    for name in local.grandmaster_groups : name => replace(name, "grandmaster-", "formulemaster-")
+  }
+  grandmaster_group_matches = {
+    for name, legacy_name in local.legacy_group_names : name => concat(
+      data.authentik_groups.grandmaster[name].groups,
+      data.authentik_groups.grandmaster[legacy_name].groups,
+    )
+  }
 }
 
-data "authentik_group" "grandmaster" {
-  for_each = toset(local.grandmaster_groups)
-  name     = each.key
+data "authentik_groups" "grandmaster" {
+  for_each      = toset(concat(local.grandmaster_groups, values(local.legacy_group_names)))
+  name          = each.key
+  include_users = false
 }
 
 resource "authentik_group" "grandmaster_sphere" {
@@ -84,11 +96,18 @@ resource "authentik_application" "grandmaster" {
 }
 
 resource "authentik_policy_binding" "grandmaster" {
-  for_each = data.authentik_group.grandmaster
+  for_each = local.grandmaster_group_matches
 
   target = authentik_application.grandmaster.uuid
-  group  = each.value.id
+  group  = try(one(each.value).pk, null)
   order  = index(local.grandmaster_groups, each.key)
+
+  lifecycle {
+    precondition {
+      condition     = length(each.value) == 1
+      error_message = "Authentik doit contenir exactement un groupe nommé ${each.key} ou ${local.legacy_group_names[each.key]}."
+    }
+  }
 }
 
 resource "authentik_policy_binding" "grandmaster_sphere" {
