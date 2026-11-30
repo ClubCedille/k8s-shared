@@ -23,6 +23,16 @@ extraConfig:
   rc_delayed_event_mgmt:
     per_second: 1
     burst_count: 20
+  rc_login:
+    address:
+      per_second: 0.1
+      burst_count: 10
+    account:
+      per_second: 0.1
+      burst_count: 10
+    failed_attempts:
+      per_second: 0.003
+      burst_count: 5
 
   app_service_config_files:
     - /synapse/config/conf.d/lk-jwt-registration.yaml
