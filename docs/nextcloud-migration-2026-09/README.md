@@ -1,6 +1,6 @@
 # Nextcloud 2026 — migration terminée, instance unique
 
-**Mis à jour le 2026-11-29.** Ce fichier est la source de vérité pour l'état des
+**Mis à jour le 2026-11-30.** Ce fichier est la source de vérité pour l'état des
 projets Nextcloud 2026. Les autres documents de ce dossier et d'ailleurs dans le
 repo sont soit opérationnels, soit historiques : leurs dates ne doivent pas être
 lues comme l'état actuel.
@@ -26,10 +26,9 @@ vérité reste les manifests GitOps de `apps/nextcloud-new`
 
 L'ancienne instance (`k8s-shared-nextcloud`, namespace `nextcloud`,
 `old-nextcloud.etsmtl.club`) a été décommissionnée le 2026-11-29 : Application
-ArgoCD, manifests, runbook, patch et schedule Velero supprimés du repo. Son
-archive B2 `postgresql-nextcloud` est conservée en attendant une décision de
-rétention ; les objets `Backup` Velero existants sont à supprimer en live (voir
-« Actions live restantes »).
+ArgoCD, manifests, runbook, patch et schedule Velero supprimés du repo. Le
+nettoyage live a suivi le 2026-11-30 (voir « Suivi post-merge »). Son archive B2
+`postgresql-nextcloud` est conservée en attendant une décision de rétention.
 
 > **À propos de l'« adoption » des backups :** les backups Velero de l'ancienne
 > instance n'ont pas été transférés à la nouvelle — un schedule et ses backups
@@ -146,9 +145,10 @@ l'historique Git de ce fichier.
       `nextcloud-new-velero-schedule` a bien produit son backup du 2026-11-29
       à 06:35 UTC (schedule `Enabled`).
 - [x] Mettre à jour ce fichier pour refléter une instance unique.
-- [ ] Supprimer en live les 8 objets `Backup` Velero restants de
-      `nextcloud-velero-schedule` (voir « Actions live restantes »). Le merge
-      retire le schedule ; les objets `Backup` déjà créés survivent au TTL.
+- [x] Supprimer en live le schedule Velero `nextcloud-velero-schedule` et ses
+      8 objets `Backup` (2026-11-30).
+- [x] Supprimer le namespace `nextcloud` et ses ressources orphanées, y compris
+      les 8 PVC (dont `nextcloud-pvc`, 30 Ti) — 2026-11-30.
 - [ ] Décider de la rétention de l'archive B2
       `s3://k8s-shared-bucket/postgresql-nextcloud` (ancienne instance). Elle
       est **conservée** pour l'instant ; aucun CR CNPG ne la référence plus.
@@ -163,27 +163,30 @@ l'historique Git de ce fichier.
       `old-nextcloud` (CSP `frame-ancestors`, clients de synchronisation).
       Le repo ne contient plus de référence.
 
-### Actions live restantes
+### Suivi post-merge (2026-11-30)
 
-À exécuter **après** le merge : avant, ArgoCD recréerait les objets supprimés
-depuis les manifests encore présents sur `main`.
+Le merge (#854, commit `c7fa647`) a été suivi d'une réconciliation ArgoCD :
+`k8s-shared-nextcloud` a disparu, `k8s-shared-velero-backup` est `Synced` sur
+`c7fa647` et `k8s-shared-nextcloud-new` reste `Synced / Healthy` (3/3 pods).
+
+ArgoCD a toutefois **orphané** les ressources live de l'ancienne Application
+et du schedule Velero (aucun prune automatique) : nettoyage manuel effectué :
 
 ```bash
-# Les 8 objets Backup de l'ancien schedule (TTL 7 j) :
-kubectl -n velero get backups.velero.io -l velero.io/schedule-name=nextcloud-velero-schedule
+kubectl -n velero delete schedule.velero.io nextcloud-velero-schedule
 kubectl -n velero delete backups.velero.io -l velero.io/schedule-name=nextcloud-velero-schedule
-
-# Si le label n'est pas posé, filtrer sur le préfixe de nom :
-kubectl -n velero get backups.velero.io --no-headers | grep '^nextcloud-velero-schedule-' \
-  | awk '{print $1}' | xargs -r kubectl -n velero delete backups.velero.io
+kubectl delete ns nextcloud
 ```
 
-> **PVC :** l'Application `k8s-shared-nextcloud` est en `prune: true` et son
-> manifeste `resources/pvc.yaml` est supprimé avec le reste du répertoire. Le
-> merge supprime donc aussi les 8 PVC du namespace `nextcloud`, dont
-> `nextcloud-pvc` (30 Ti, cephfs). Si l'un d'eux doit être conservé, ajouter
-> `argocd.argoproj.io/sync-options: Prune=false` sur le PVC live **avant le
-> merge** et désactiver le `selfHeal` de l'Application le temps de l'opération.
+Vérification : plus de schedule ni de backup `nextcloud-velero-schedule-*`,
+namespace `nextcloud` supprimé (donc PVC inclus), et les backups de
+`nextcloud-new` (Velero 06:35, CNPG 06:40, rclone 06:30) toujours produits.
+
+> **Actions encore externes à GitOps :** DNS `old-nextcloud.*` /
+> `old-collabora-nextcloud.*` (external-dns `upsert-only`), retrait de
+> l'entrée résiduelle `new-nextcloud.etsmtl.club` du `config.php` sur le PVC de
+> `nextcloud-new`, et décision de rétention de l'archive B2
+> `postgresql-nextcloud`.
 
 ## Index des documents
 
