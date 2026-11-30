@@ -1,0 +1,33 @@
+---
+# Service LoadBalancer pour les Envoy de contour-internal.
+# Ce Service DOIT vivre dans le namespace contour-internal : un Service ne
+# sélectionne que des pods de son propre namespace. Le HTTPProxy et le
+# Certificate restent dans omniroute (ils sont dans le même namespace que le
+# Service `omniroute:20128` qu'ils ciblent).
+apiVersion: v1
+kind: Service
+metadata:
+  name: contour-omniroute
+  namespace: contour-internal
+  annotations:
+    metallb.io/address-pool: omniroute-ip
+spec:
+  type: LoadBalancer
+  loadBalancerIP: 10.194.24.51
+  # Les endpoints Envoy sont répartis sur plusieurs nœuds : garder Cluster
+  # (le service contour-internal-envoy historique est en Local, mais il n'a
+  # pas d'Envoy sur le nœud qui annonce le VIP).
+  externalTrafficPolicy: Cluster
+  selector:
+    app.kubernetes.io/component: envoy
+    app.kubernetes.io/instance: contour-internal
+    app.kubernetes.io/name: contour
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+    - name: https
+      port: 443
+      targetPort: https
+      protocol: TCP
