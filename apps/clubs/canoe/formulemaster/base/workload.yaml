@@ -39,6 +39,12 @@ spec:
           env:
             - name: PUBLIC_ORIGIN
               value: https://formule.canoe.etsmtl.club
+            - name: GRANDMASTER_CAPTAIN_GROUP
+              value: formulemaster-capitaines
+            - name: GRANDMASTER_CONCRETE_MANAGER_GROUP
+              value: formulemaster-gestionnaires-beton
+            - name: GRANDMASTER_USER_GROUP
+              value: formulemaster-users
           ports:
             - name: http
               containerPort: 3000
