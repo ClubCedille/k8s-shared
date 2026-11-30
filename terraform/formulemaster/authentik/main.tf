@@ -31,10 +31,26 @@ locals {
     "formulemaster-gestionnaires-beton",
     "formulemaster-users",
   ]
+  grandmaster_sphere_groups = [
+    "grandmaster-gestionnaires-conception",
+    "grandmaster-gestionnaires-fabrication",
+    "grandmaster-gestionnaires-esthetique",
+    "grandmaster-gestionnaires-controle-qualite",
+    "grandmaster-gestionnaires-pagayage",
+    "grandmaster-gestionnaires-academique",
+    "grandmaster-gestionnaires-tresorerie",
+    "grandmaster-gestionnaires-evenementiel",
+    "grandmaster-gestionnaires-multimedia",
+  ]
 }
 
 data "authentik_group" "formulemaster" {
   for_each = toset(local.formulemaster_groups)
+  name     = each.key
+}
+
+resource "authentik_group" "grandmaster_sphere" {
+  for_each = toset(local.grandmaster_sphere_groups)
   name     = each.key
 }
 
@@ -75,10 +91,21 @@ resource "authentik_policy_binding" "formulemaster" {
   order  = index(local.formulemaster_groups, each.key)
 }
 
+resource "authentik_policy_binding" "grandmaster_sphere" {
+  for_each = authentik_group.grandmaster_sphere
+
+  target = authentik_application.formulemaster.uuid
+  group  = each.value.id
+  order  = length(local.formulemaster_groups) + index(local.grandmaster_sphere_groups, each.key)
+}
+
 resource "authentik_outpost_provider_attachment" "formulemaster" {
   outpost           = data.authentik_outpost.formulemaster_embedded.id
   protocol_provider = authentik_provider_proxy.formulemaster.id
 
   # Le proxy n'accepte les requêtes qu'après la configuration des groupes autorisés.
-  depends_on = [authentik_policy_binding.formulemaster]
+  depends_on = [
+    authentik_policy_binding.formulemaster,
+    authentik_policy_binding.grandmaster_sphere,
+  ]
 }

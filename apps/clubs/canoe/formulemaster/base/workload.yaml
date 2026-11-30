@@ -34,11 +34,17 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: formulemaster
-          image: ghcr.io/canoe-beton-ets/formulemaster@sha256:d8a62b3058171f2ebe340c1a52e08ff29f75e07b5f6a33996969d182a78cb433
+          image: ghcr.io/canoe-beton-ets/grandmaster@sha256:5ba1219b342c312496d52bbe4a37ea76fa5a57e609c14f9a7a4d0ea4605d9ea7
           imagePullPolicy: Always
           env:
             - name: PUBLIC_ORIGIN
               value: https://formule.canoe.etsmtl.club
+            - name: GRANDMASTER_CAPTAIN_GROUP
+              value: formulemaster-capitaines
+            - name: GRANDMASTER_CONCRETE_MANAGER_GROUP
+              value: formulemaster-gestionnaires-beton
+            - name: GRANDMASTER_USER_GROUP
+              value: formulemaster-users
           ports:
             - name: http
               containerPort: 3000
