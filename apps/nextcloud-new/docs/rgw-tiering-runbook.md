@@ -9,8 +9,8 @@
 >
 > Pour l'état courant, voir `docs/nextcloud-migration-2026-09/README.md`.
 > Depuis le 2026-11-23 (#719), cette instance (`nextcloud-new`) est l'instance
-> autoritative, servie sur `nextcloud.etsmtl.club` ; l'ancienne instance est sur
-> `old-nextcloud.etsmtl.club`.
+> autoritative, servie sur `nextcloud.etsmtl.club` ; l'ancienne instance
+> (`old-nextcloud.etsmtl.club`) a été décommissionnée le 2026-11-29.
 
 ## Ce qui avait été prévu (abandonné)
 
