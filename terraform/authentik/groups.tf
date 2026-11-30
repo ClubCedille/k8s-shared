@@ -104,14 +104,29 @@ resource "authentik_group" "summercamp" {
   name = "summercamp"
 }
 
-resource "authentik_group" "formulemaster_capitaines" {
-  name = "formulemaster-capitaines"
+resource "authentik_group" "grandmaster_capitaines" {
+  name = "grandmaster-capitaines"
 }
 
-resource "authentik_group" "formulemaster_gestionnaires_beton" {
-  name = "formulemaster-gestionnaires-beton"
+resource "authentik_group" "grandmaster_gestionnaires_beton" {
+  name = "grandmaster-gestionnaires-beton"
 }
 
-resource "authentik_group" "formulemaster_users" {
-  name = "formulemaster-users"
+resource "authentik_group" "grandmaster_users" {
+  name = "grandmaster-users"
+}
+
+moved {
+  from = authentik_group.formulemaster_capitaines
+  to   = authentik_group.grandmaster_capitaines
+}
+
+moved {
+  from = authentik_group.formulemaster_gestionnaires_beton
+  to   = authentik_group.grandmaster_gestionnaires_beton
+}
+
+moved {
+  from = authentik_group.formulemaster_users
+  to   = authentik_group.grandmaster_users
 }
