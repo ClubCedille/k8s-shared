@@ -55,9 +55,7 @@ nextcloud:
     # Avoid a full recursive chown of the CephFS RWX volume on every pod
     # (re)start - only fix ownership if the root dir doesn't already match.
     fsGroupChangePolicy: OnRootMismatch
-  # Official hostname after the switchover. The legacy
-  # new-nextcloud.etsmtl.club entry remains in config.php on the PVC during
-  # the rollback window.
+  # Official hostname (rollback window closed 2026-11-29).
   trustedDomains:
     - nextcloud.etsmtl.club
 

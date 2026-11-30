@@ -1,9 +1,10 @@
 # Disaster Recovery — instance Nextcloud autoritative (`nextcloud-new`)
 
 Depuis le 2026-11-23 (#719), c'est cette instance qui sert
-`nextcloud.etsmtl.club` (Collabora : `collabora-nextcloud.etsmtl.club`). Le
-runbook de l'ancienne instance est dans `apps/nextcloud/restore-runbook/` et
-doit être ignoré après son décommissionnement prévu le 2026-12-01.
+`nextcloud.etsmtl.club` (Collabora : `collabora-nextcloud.etsmtl.club`). Elle
+est la seule instance déployée depuis le décommissionnement de l'ancienne le
+2026-11-29 ; son runbook (`apps/nextcloud/restore-runbook/`) a été supprimé du
+repo avec le reste de l'ancienne application.
 Pour l'état global des migrations : `docs/nextcloud-migration-2026-09/README.md`.
 
 ## Périmètre des backups
@@ -109,7 +110,8 @@ dans `nextcloud-data` :
     La taille ci-dessus est celle d'un cluster de test ; pour remplacer la
     production, reprendre 105 Gi et `walStorage: 20Gi` de
     `apps/nextcloud-new/resources/postgresql.yaml`. Ne **jamais** réutiliser le
-    chemin B2 `.../postgresql-nextcloud` (celui de l'ancienne instance).
+    chemin B2 `.../postgresql-nextcloud` (ancienne instance décommissionnée,
+    archive conservée mais plus référencée).
 
 4. **Vérifier `trusted_domains`** après restauration — le `config.php` du PVC
    sauvegardé peut contenir des entrées historiques :
@@ -118,10 +120,10 @@ dans `nextcloud-data` :
     kubectl -n nextcloud-new exec $(kubectl get pod -n nextcloud-new -l app.kubernetes.io/name=nextcloud -o jsonpath="{.items[0].metadata.name}") -- php occ config:system:get trusted_domains
     ```
 
-    La liste doit contenir `nextcloud.etsmtl.club` et, jusqu'au 2026-11-30,
-    peut encore contenir `new-nextcloud.etsmtl.club`. Passé cette date, retirer
-    cette dernière (`occ config:system:delete trusted_domains <index>`), puis
-    nettoyer le commentaire dans `helm/nextcloud-values.yaml`. Ne pas ajouter
+    La liste doit contenir `nextcloud.etsmtl.club`. Si l'entrée historique
+    `new-nextcloud.etsmtl.club` est présente (fenêtre de rollback fermée le
+    2026-11-29), la retirer avec
+    `occ config:system:delete trusted_domains <index>`. Ne pas ajouter
     `old-nextcloud.etsmtl.club` à l'instance autoritative.
 
 5. **Fingerprint et scan** (le scan peut être long : les fichiers sont sur S3) :
