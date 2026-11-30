@@ -67,3 +67,29 @@ patches:
             secretKeyRef:
               name: supabase-secret
               key: S3_SECRET_ACCESS_KEY
+
+  ## Le chart 0.8.x n'expose pas de valeur `strategy` pour storage et imgproxy,
+  ## pourtant mono-replica avec un PVC ReadWriteOnce. Sans Recreate, le pod de
+  ## remplacement ne peut pas attacher le volume tant que l'ancien le detient.
+  - target:
+      kind: Deployment
+      name: supabase-supabase-storage
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: supabase-supabase-storage
+      spec:
+        strategy:
+          type: Recreate
+  - target:
+      kind: Deployment
+      name: supabase-supabase-imgproxy
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: supabase-supabase-imgproxy
+      spec:
+        strategy:
+          type: Recreate
