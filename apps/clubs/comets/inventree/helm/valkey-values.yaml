@@ -1,6 +1,13 @@
 # Cache partagé par le serveur InvenTree et son worker.
 replicaCount: 1
 
+# Le PVC est en ReadWriteOnce (ceph-rbd). Avec RollingUpdate, le nouveau pod
+# demarre avant la suppression de l'ancien : s'il tombe sur un autre noeud, le
+# kubelet ne peut pas attacher le volume (context deadline exceeded) et le
+# rollout reste bloque jusqu'a ProgressDeadlineExceeded. Recreate libere le
+# volume avant de demarrer le nouveau pod.
+deploymentStrategy: Recreate
+
 serviceAccount:
   create: true
   automount: false
