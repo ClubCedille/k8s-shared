@@ -116,12 +116,12 @@ resource "authentik_group" "grandmaster_capitaine_technique" {
   name = "grandmaster-capitaine-technique"
 }
 
-resource "authentik_group" "grandmaster_gestionnaires_beton" {
-  name = "grandmaster-gestionnaires-beton"
+resource "authentik_group" "grandmaster_gestionnaire_beton" {
+  name = "grandmaster-gestionnaire-beton"
 }
 
-resource "authentik_group" "grandmaster_users" {
-  name = "grandmaster-users"
+resource "authentik_group" "grandmaster_user" {
+  name = "grandmaster-user"
 }
 
 moved {
@@ -137,4 +137,14 @@ moved {
 moved {
   from = authentik_group.formulemaster_users
   to   = authentik_group.grandmaster_users
+}
+
+moved {
+  from = authentik_group.grandmaster_gestionnaires_beton
+  to   = authentik_group.grandmaster_gestionnaire_beton
+}
+
+moved {
+  from = authentik_group.grandmaster_users
+  to   = authentik_group.grandmaster_user
 }
