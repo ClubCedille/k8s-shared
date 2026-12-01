@@ -115,7 +115,7 @@ prévoir un `max_tokens` plus large : le budget inclut le span `<think>`.
 ## Validation
 
 ```bash
-kubectl get svc -n omniroute contour-omniroute       # EXTERNAL-IP = 10.194.24.51
+kubectl get svc -n contour-internal contour-omniroute  # EXTERNAL-IP = 10.194.24.51
 curl https://omniroute.etsmtl.club/healthz
 curl -H "Authorization: Bearer <clé>" https://omniroute.etsmtl.club/v1/models
 curl -H "Authorization: Bearer <clé>" \
