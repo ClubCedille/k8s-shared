@@ -1,13 +1,13 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-namespace: formulemaster
+namespace: grandmaster
 resources:
   - ../base
   - vault-secret.yaml
 patches:
   - target:
       kind: NetworkPolicy
-      name: formulemaster
+      name: grandmaster
     patch: |-
       - op: replace
         path: /spec/ingress

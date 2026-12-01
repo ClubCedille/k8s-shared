@@ -1,26 +1,26 @@
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: formulemaster-tls
+  name: grandmaster-tls
   namespace: authentik
 spec:
-  secretName: formulemaster-tls
+  secretName: grandmaster-tls
   issuerRef:
     name: letsencrypt-etsmtl
     kind: ClusterIssuer
   dnsNames:
-    - formule.canoe.etsmtl.club
+    - grandmaster.etsmtl.club
 ---
 apiVersion: projectcontour.io/v1
 kind: HTTPProxy
 metadata:
-  name: formulemaster
+  name: grandmaster
   namespace: authentik
 spec:
   virtualhost:
-    fqdn: formule.canoe.etsmtl.club
+    fqdn: grandmaster.etsmtl.club
     tls:
-      secretName: formulemaster-tls
+      secretName: grandmaster-tls
       minimumProtocolVersion: "1.3"
   routes:
     - conditions:
