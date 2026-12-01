@@ -54,11 +54,18 @@ metadata:
   name: omniroute-ip
   namespace: metallb-system
 spec:
+  # Le Service contour-omniroute demande ce pool explicitement via
+  # metallb.io/address-pool. autoAssign: false empêche un autre Service de
+  # consommer l'IP; il reste éligible car il demande le pool par annotation.
+  autoAssign: false
   addresses:
     - 10.194.24.51/32
   serviceAllocation:
     namespaces:
-      - omniroute
+      # Depuis #845 le Service vit dans contour-internal (il sélectionne les
+      # pods Envoy de ce namespace). Laisser "omniroute" ici empêchait MetalLB
+      # d'allouer 10.194.24.51 (AllocationFailed: pool not compatible).
+      - contour-internal
 ---
 apiVersion: metallb.io/v1beta1
 kind: L2Advertisement
