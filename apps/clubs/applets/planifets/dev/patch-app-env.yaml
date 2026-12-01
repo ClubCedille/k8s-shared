@@ -9,4 +9,6 @@ spec:
         - name: planifets-backend
           env:
             - name: APP_ENV
-              value: development
+              value: dev
+            - name: CHATBOT_ENABLED
+              value: "true"
