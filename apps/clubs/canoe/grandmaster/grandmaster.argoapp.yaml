@@ -3,6 +3,11 @@ kind: Application
 metadata:
   name: grandmaster
   namespace: argocd
+  annotations:
+    argocd-image-updater.argoproj.io/image-list: grandmaster=ghcr.io/canoe-beton-ets/grandmaster:production
+    argocd-image-updater.argoproj.io/grandmaster.update-strategy: digest
+    argocd-image-updater.argoproj.io/grandmaster.pull-secret: pullsecret:argocd/ghcr-clubcedille-secret
+    argocd-image-updater.argoproj.io/write-back-method: argocd
 spec:
   project: k8s-shared
   destination:
