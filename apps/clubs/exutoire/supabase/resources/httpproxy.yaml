@@ -1,0 +1,18 @@
+apiVersion: projectcontour.io/v1
+kind: HTTPProxy
+metadata:
+  name: supabase
+  namespace: exutoire
+spec:
+  virtualhost:
+    fqdn: supabase.exutoire.etsmtl.club
+    tls:
+      secretName: supabase-tls
+  routes:
+    # Le chart Helm génère un Ingress pour ce FQDN, mais l'Application ArgoCD
+    # (prune: true) supprime l'HTTPProxy généré par Contour car il n'est pas
+    # dans le dépôt. On le déclare donc explicitement ici.
+    - enableWebsockets: true
+      services:
+        - name: supabase-supabase-kong
+          port: 8000

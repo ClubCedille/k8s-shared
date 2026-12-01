@@ -1,0 +1,12 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: gdg-cert-tls
+spec:
+  secretName: gdg-cert-tls
+  issuerRef:
+    name: letsencrypt-http
+    kind: ClusterIssuer
+  commonName: gdg.etsmtl.club
+  dnsNames:
+    - gdg.etsmtl.club

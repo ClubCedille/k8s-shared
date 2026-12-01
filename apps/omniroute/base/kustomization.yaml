@@ -1,0 +1,22 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - omniroute-statefulset.yaml
+  - omniroute-service.yaml
+  - dns-service.yaml
+  - certificate.yaml
+  - httpproxy.yaml
+  - redis-deployment.yaml
+  - redis-service.yaml
+  - networkpolicy.yaml
+  - hipfire
+
+images:
+  - name: diegosouzapw/omniroute
+    newTag: 3.8.53
+    digest: sha256:b52a17661a1aff42ffb78f349f423e986dfc55b57274f28559f8387622ef8ee4
+  - name: redis
+    newTag: 8.6.5-alpine
+  - name: ghcr.io/warpfront/hipfire
+    newTag: 0.4.8

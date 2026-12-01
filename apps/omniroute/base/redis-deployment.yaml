@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis
+  annotations:
+    kube-score/ignore: pod-networkpolicy,container-image-pull-policy,container-image-tag
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: omniroute-redis
+  template:
+    metadata:
+      labels:
+        app: omniroute-redis
+    spec:
+      nodeSelector:
+        cedille.club/internal-service: omniroute
+      tolerations:
+        - key: cedille.club/internal-service
+          operator: Equal
+          value: omniroute
+          effect: NoSchedule
+        - key: gpu
+          operator: Exists
+          effect: NoSchedule
+        - key: amd.com/gpu
+          operator: Exists
+          effect: NoSchedule
+      securityContext:
+        fsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: data
+          emptyDir: {}
+      containers:
+        - name: redis
+          image: redis:8.6.5-alpine
+          imagePullPolicy: IfNotPresent
+          command: ["redis-server", "--save", "60", "1", "--loglevel", "warning"]
+          ports:
+            - name: redis
+              containerPort: 6379
+          readinessProbe:
+            tcpSocket:
+              port: redis
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: redis
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+            runAsGroup: 999
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - name: data
+              mountPath: /data

@@ -23,6 +23,18 @@ spec:
       - byzantium-helm
 ---
 apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: matrix-rtc-ip
+  namespace: metallb-system
+spec:
+  addresses:
+    - 142.137.247.72/32
+  serviceAllocation:
+    namespaces:
+      - matrix
+---
+apiVersion: metallb.io/v1beta1
 kind: L2Advertisement
 metadata:
   name: extra-ips
@@ -31,6 +43,89 @@ spec:
   ipAddressPools:
     - forgejo-ip
     - byzantium-ip
+    - matrix-rtc-ip
   nodeSelectors:
     - matchLabels:
         etsmtl.club/external-network: "true"
+---
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: omniroute-ip
+  namespace: metallb-system
+spec:
+  addresses:
+    - 10.194.24.51/32
+  serviceAllocation:
+    namespaces:
+      - omniroute
+---
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: omniroute-internal
+  namespace: metallb-system
+spec:
+  ipAddressPools:
+    - omniroute-ip
+  nodeSelectors:
+    - matchLabels:
+        cedille.club/internal-service: omniroute
+---
+# Pool VLAN 2206 (réseau ETS 10.194.24.0/24) — worker GPU k8s-shared-gpu-worker-0.
+# La policy routing Talos (table 220, src 10.194.24.0/24) garantit que les
+# réponses sortent par ens19. Les Services doivent utiliser
+# externalTrafficPolicy: Local : sinon kube-proxy SNATe la source vers 10.5.9.99
+# et la règle source ne s'applique plus (flux asymétrique).
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: gpu-2206-ip
+  namespace: metallb-system
+spec:
+  # Réservé aux Services qui demandent explicitement ce pool via
+  # metallb.io/address-pool : sans cela, MetalLB auto-assigne .70/.71 à des
+  # Services sans rapport (contour-internal-envoy, chatwoot).
+  autoAssign: false
+  addresses:
+    - 10.194.24.70-10.194.24.79
+---
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: gpu-2206
+  namespace: metallb-system
+spec:
+  ipAddressPools:
+    - gpu-2206-ip
+  nodeSelectors:
+    - matchLabels:
+        etsmtl.club/vlan2206: "true"
+  interfaces:
+    - ens19
+---
+# Pool pour les LoadBalancer internes préexistants qui utilisaient le pool
+# GPU par auto-assignment (contour-internal-envoy, chatwoot). Plage vérifiée
+# libre sur le VLAN 2206 le 2026-11-29. serviceAllocation empêche les Services
+# GPU d'en bénéficier par erreur.
+apiVersion: metallb.io/v1beta1
+kind: IPAddressPool
+metadata:
+  name: internal-lb-ip
+  namespace: metallb-system
+spec:
+  addresses:
+    - 10.194.24.80-10.194.24.89
+  serviceAllocation:
+    namespaces:
+      - chatwoot
+      - contour-internal
+---
+apiVersion: metallb.io/v1beta1
+kind: L2Advertisement
+metadata:
+  name: internal-lb
+  namespace: metallb-system
+spec:
+  ipAddressPools:
+    - internal-lb-ip

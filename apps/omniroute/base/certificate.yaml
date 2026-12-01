@@ -1,0 +1,14 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: omniroute-tls
+spec:
+  secretName: omniroute-tls
+  # DNS-01 via Cloudflare token for etsmtl.club: works for an internal IP,
+  # no public reachability required (standard k8s-shared pattern).
+  issuerRef:
+    name: letsencrypt-etsmtl
+    kind: ClusterIssuer
+  commonName: omniroute.etsmtl.club
+  dnsNames:
+    - omniroute.etsmtl.club

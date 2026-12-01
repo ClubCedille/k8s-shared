@@ -1,0 +1,81 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-alerting-templates
+data:
+  templates.yaml: |
+    apiVersion: 1
+    templates:
+      - orgId: 1
+        name: k8s-alerts
+        template: |
+          {{ define "k8s.title" -}}
+          {{ if eq .Status "firing" }}ALERTE {{ else }}RÉSOLUE {{ end -}}
+          · {{ if .CommonLabels.cluster }}{{ .CommonLabels.cluster }}{{ else }}cluster inconnu{{ end }}
+          {{- end -}}
+
+          {{ define "k8s.message" -}}
+          {{- range $i, $alert := .Alerts -}}
+          {{- if $i }}
+
+          {{ end -}}
+          **{{ $alert.Annotations.summary }}**
+
+          - **cluster** `{{ if $alert.Labels.cluster }}{{ $alert.Labels.cluster }}{{ else }}—{{ end }}`
+          - **namespace** `{{ if $alert.Labels.namespace }}{{ $alert.Labels.namespace }}{{ else }}—{{ end }}`
+          {{- with $alert.Labels.deployment }}
+          - **déploiement** `{{ . }}`
+          {{- end }}
+          {{- with $alert.Labels.statefulset }}
+          - **statefulset** `{{ . }}`
+          {{- end }}
+          {{- with $alert.Labels.job_name }}
+          - **job** `{{ . }}`
+          {{- end }}
+          {{- with $alert.Labels.cronjob }}
+          - **cronjob** `{{ . }}`
+          {{- end }}
+          - **sévérité** `{{ if $alert.Labels.severity }}{{ $alert.Labels.severity }}{{ else }}—{{ end }}`
+          - **depuis** `{{ $alert.StartsAt | tz "America/Toronto" | date "02/01 15:04" }}` (Montréal){{ if eq $alert.Status "resolved" }} · **terminée** `{{ $alert.EndsAt | tz "America/Toronto" | date "02/01 15:04" }}`{{ end }}
+
+          {{ template "k8s.links" $alert -}}
+          {{- end -}}
+          {{- end -}}
+
+          {{ define "k8s.links" -}}
+          {{- /* .SilenceURL contient un matcher par label : Discord ne rend pas
+                 un lien markdown dont la destination est trop longue. On ne
+                 garde que le premier matcher (__alert_rule_uid__), suffisant
+                 pour silencer la règle entière. */ -}}
+          {{- $silence := reReplaceAll "^([^?]*\\?[^&]*&matcher=[^&]*).*" "$1" .SilenceURL -}}
+          {{ if .DashboardURL }}[Voir le dashboard]({{ .DashboardURL }}){{ else }}[Voir la règle]({{ .GeneratorURL }}){{ end }} · [Ignorer]({{ $silence }}){{ with .Annotations.runbook_url }} · [Runbook]({{ . }}){{ end }}{{ template "k8s.logs" . }}
+          {{- end -}}
+
+          {{ define "k8s.logs" -}}
+          {{- $expr := "{" -}}
+          {{- $sep := "" -}}
+          {{- $workload := "" -}}
+          {{- with .Labels.namespace }}{{ $expr = printf "%s%snamespace=%q" $expr $sep . }}{{ $sep = "," }}{{ end -}}
+          {{- /* Les labels pod/container des regles kube-state-metrics sont ceux du
+                 scrapeur, pas de la charge en faute. On cible donc les pods dont le
+                 nom commence par celui du workload. */ -}}
+          {{- with .Labels.deployment }}{{ $expr = printf "%s%spod=~%q" $expr $sep (printf "%s.*" .) }}{{ $sep = "," }}{{ $workload = "1" }}{{ end -}}
+          {{- with .Labels.statefulset }}{{ $expr = printf "%s%spod=~%q" $expr $sep (printf "%s.*" .) }}{{ $sep = "," }}{{ $workload = "1" }}{{ end -}}
+          {{- with .Labels.job_name }}{{ $expr = printf "%s%spod=~%q" $expr $sep (printf "%s.*" .) }}{{ $sep = "," }}{{ $workload = "1" }}{{ end -}}
+          {{- with .Labels.cronjob }}{{ $expr = printf "%s%spod=~%q" $expr $sep (printf "%s.*" .) }}{{ $sep = "," }}{{ $workload = "1" }}{{ end -}}
+          {{- if not $workload -}}
+          {{- with .Labels.pod }}{{ $expr = printf "%s%spod=%q" $expr $sep . }}{{ $sep = "," }}{{ end -}}
+          {{- with .Labels.container }}{{ $expr = printf "%s%scontainer=%q" $expr $sep . }}{{ end -}}
+          {{- end -}}
+          {{- $expr = printf "%s}" $expr -}}
+          {{- if ne $expr "{}" -}}
+          {{- $from := (.StartsAt.Add -3600000000000).UnixMilli -}}
+          {{- $to := .StartsAt.UnixMilli -}}
+          {{- if eq .Status "resolved" }}{{ $to = .EndsAt.UnixMilli }}{{ end -}}
+          {{- /* Explore v1 : schemaVersion=1 obligatoire pour que Grafana 13
+                 lise 'panes' ; l'id du pane doit faire 3 caracteres ; from/to
+                 doivent etre des chaines (epoch ms). */ -}}
+          {{- $panes := printf "{\"p11\":{\"datasource\":\"P8E80F9AEF21F6940\",\"queries\":[{\"refId\":\"A\",\"expr\":%q,\"queryType\":\"range\"}],\"range\":{\"from\":\"%d\",\"to\":\"%d\"}}}" $expr $from $to -}}
+          {{ printf " · [Logs](https://grafana.etsmtl.club/explore?orgId=1&schemaVersion=1&panes=%s)" (urlquery $panes) }}
+          {{- end -}}
+          {{- end -}}

@@ -4,70 +4,48 @@ kind: Kustomization
 resources:
   - resources/namespace.yaml
   - resources/configMap.yaml
+  - resources/bucket-limits.configMap.yaml
+  - resources/bucket-limits.job.yaml
+  - resources/httpproxy.yaml
 helmCharts:
   - name: supabase
-    version: "0.5.0"
+    version: "0.8.0"
     repo: "https://supabase-community.github.io/supabase-kubernetes"
     releaseName: "supabase"
     namespace: exutoire
     valuesFile: "helm/values.yaml"
 
 patches:
-  ## The supabase helm chart v0.5.0 renders the db StatefulSet without
-  ## serviceName; the "supabase" Service already selects (app.kubernetes.io/name: supabase-db).
+  ## The existing db StatefulSet was created with serviceName: "".
+  ## serviceName is immutable, so the chart's value would make every ArgoCD
+  ## sync fail. Remove it from the rendered manifest: the "supabase" Service
+  ## already selects the db pod via app.kubernetes.io/name: supabase-db.
   - target:
       kind: StatefulSet
       name: supabase-supabase-db
     patch: |-
-      - op: add
+      - op: remove
         path: /spec/serviceName
-        value: supabase
-  ## Override STORAGE_BACKEND to s3 and inject AWS credentials for render path
+  ## Chart 0.8.x hardcodes STORAGE_BACKEND=file when minio is disabled.
+  ## Use a strategic merge patch to replace that existing env entry instead of
+  ## appending a second one: duplicate env names make ArgoCD's diff fail with
+  ## a "$setElementOrder" strategic-merge error and block every sync.
   - target:
       kind: Deployment
       name: supabase-supabase-storage
-    patch: |
-      - op: add
-        path: /spec/template/spec/containers/0/env/-
-        value:
-          name: STORAGE_BACKEND
-          value: "s3"
-      - op: add
-        path: /spec/template/spec/containers/0/env/-
-        value:
-          name: GLOBAL_S3_ENDPOINT
-          value: "http://10.0.21.50:3900"
-      - op: add
-        path: /spec/template/spec/containers/0/env/-
-        value:
-          name: GLOBAL_S3_PROTOCOL
-          value: "http"
-      - op: add
-        path: /spec/template/spec/containers/0/env/-
-        value:
-          name: GLOBAL_S3_FORCE_PATH_STYLE
-          value: "true"
-      - op: add
-        path: /spec/template/spec/containers/0/env/-
-        value:
-          name: AWS_DEFAULT_REGION
-          value: "garage"
-      - op: add
-        path: /spec/template/spec/containers/0/env/-
-        value:
-          name: AWS_ACCESS_KEY_ID
-          valueFrom:
-            secretKeyRef:
-              name: supabase-secret
-              key: S3_ACCESS_KEY_ID
-      - op: add
-        path: /spec/template/spec/containers/0/env/-
-        value:
-          name: AWS_SECRET_ACCESS_KEY
-          valueFrom:
-            secretKeyRef:
-              name: supabase-secret
-              key: S3_SECRET_ACCESS_KEY
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: supabase-supabase-storage
+      spec:
+        template:
+          spec:
+            containers:
+              - name: supabase-storage
+                env:
+                  - name: STORAGE_BACKEND
+                    value: s3
   ## Inject S3 credentials into imgproxy for direct S3 access
   - target:
       kind: Deployment
@@ -89,3 +67,29 @@ patches:
             secretKeyRef:
               name: supabase-secret
               key: S3_SECRET_ACCESS_KEY
+
+  ## Le chart 0.8.x n'expose pas de valeur `strategy` pour storage et imgproxy,
+  ## pourtant mono-replica avec un PVC ReadWriteOnce. Sans Recreate, le pod de
+  ## remplacement ne peut pas attacher le volume tant que l'ancien le detient.
+  - target:
+      kind: Deployment
+      name: supabase-supabase-storage
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: supabase-supabase-storage
+      spec:
+        strategy:
+          type: Recreate
+  - target:
+      kind: Deployment
+      name: supabase-supabase-imgproxy
+    patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata:
+        name: supabase-supabase-imgproxy
+      spec:
+        strategy:
+          type: Recreate
