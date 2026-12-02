@@ -3,16 +3,22 @@ kind: HTTPProxy
 metadata:
   name: supabase
   namespace: exutoire
+  annotations:
+    gatus.cedille/protocol: "tcp"
 spec:
   virtualhost:
     fqdn: supabase.exutoire.etsmtl.club
     tls:
       secretName: supabase-tls
+      minimumProtocolVersion: "1.3"
+
   routes:
     # Le chart Helm génère un Ingress pour ce FQDN, mais l'Application ArgoCD
     # (prune: true) supprime l'HTTPProxy généré par Contour car il n'est pas
     # dans le dépôt. On le déclare donc explicitement ici.
-    - enableWebsockets: true
+    - conditions:
+        - prefix: /
+      enableWebsockets: true
       services:
         - name: supabase-supabase-kong
           port: 8000
