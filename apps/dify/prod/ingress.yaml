@@ -1,0 +1,58 @@
+# HTTPProxy Contour (pas Ingress) pour rester coherent avec les autres apps
+# k8s-shared et gerer les timeouts longs des workflows Dify.
+apiVersion: projectcontour.io/v1
+kind: HTTPProxy
+metadata:
+  name: dify
+  namespace: dify
+spec:
+  virtualhost:
+    fqdn: dify.etsmtl.club
+    tls:
+      secretName: dify-tls
+      minimumProtocolVersion: "1.3"
+  # Prefixes are plain string matches (longest wins), hence /e/ and not /e,
+  # which would also catch web pages like /explore
+  routes:
+    - conditions:
+        - prefix: /console/api
+      services:
+        - name: dify-api-svc
+          port: 5001
+      timeoutPolicy:
+        response: 600s
+    - conditions:
+        - prefix: /api
+      services:
+        - name: dify-api-svc
+          port: 5001
+      timeoutPolicy:
+        response: 600s
+    - conditions:
+        - prefix: /v1
+      services:
+        - name: dify-api-svc
+          port: 5001
+      timeoutPolicy:
+        response: 600s
+    - conditions:
+        - prefix: /files
+      services:
+        - name: dify-api-svc
+          port: 5001
+      timeoutPolicy:
+        response: 600s
+    - conditions:
+        - prefix: /e/
+      services:
+        - name: dify-plugin-daemon-svc
+          port: 5002
+      timeoutPolicy:
+        response: 600s
+    - conditions:
+        - prefix: /
+      services:
+        - name: dify-web-svc
+          port: 3000
+      timeoutPolicy:
+        response: 600s
