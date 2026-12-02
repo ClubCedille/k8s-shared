@@ -1,0 +1,24 @@
+# Dify migre du cluster sandbox vers le cluster shared.
+# Source : ClubCedille/k8s-cedille-sandbox/apps/dify (meme chart, meme layout).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: dify
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: k8s-shared
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: dify
+  source:
+    path: apps/dify
+    repoURL: https://github.com/ClubCedille/k8s-shared.git
+    targetRevision: HEAD
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

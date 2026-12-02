@@ -17,8 +17,10 @@ metadata:
   name: algoets-website-staging-etsmtl-tls
 spec:
   secretName: algoets-website-staging-etsmtl-tls
+  # DNS-01 : le HTTPProxy est invalide tant que ce secret n'existe pas, donc
+  # HTTP-01 ne peut pas completer le challenge (404 sur /.well-known/...).
   issuerRef:
-    name: letsencrypt-http
+    name: letsencrypt-etsmtl
     kind: ClusterIssuer
   commonName: algoets.staging.etsmtl.club
   dnsNames:

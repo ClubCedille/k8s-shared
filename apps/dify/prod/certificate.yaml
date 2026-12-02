@@ -1,0 +1,13 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: dify-tls
+  namespace: dify
+spec:
+  secretName: dify-tls
+  issuerRef:
+    name: letsencrypt-etsmtl
+    kind: ClusterIssuer
+  commonName: dify.etsmtl.club
+  dnsNames:
+    - dify.etsmtl.club
