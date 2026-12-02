@@ -6,6 +6,10 @@ metadata:
     kube-score/ignore: pod-networkpolicy, pod-probes-identical
 spec:
   replicas: 1
+  # mongo ne peut pas partager /data/db entre deux pods : un RollingUpdate
+  # laisse l'ancien pod tenir mongod.lock et le nouveau meurt en DBPathInUse.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: mongo
