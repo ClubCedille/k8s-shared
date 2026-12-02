@@ -20,6 +20,6 @@ spec:
   issuerRef:
     name: letsencrypt-http
     kind: ClusterIssuer
-  commonName: algoets.staging.etsmtl.ca
+  commonName: algoets.staging.etsmtl.club
   dnsNames:
-    - algoets.staging.etsmtl.ca
+    - algoets.staging.etsmtl.club

@@ -21,7 +21,7 @@ metadata:
   name: algoets-website-staging-etsmtl
 spec:
   virtualhost:
-    fqdn: algoets.staging.etsmtl.ca
+    fqdn: algoets.staging.etsmtl.club
     tls:
       secretName: algoets-website-staging-etsmtl-tls
       minimumProtocolVersion: "1.3"
