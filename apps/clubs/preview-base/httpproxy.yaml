@@ -21,8 +21,10 @@ metadata:
   name: preview-tls
 spec:
   secretName: preview-tls
+  # DNS-01 : les HTTPProxy de preview sont invalides tant que le secret TLS
+  # n'existe pas, donc HTTP-01 ne peut jamais completer le challenge.
   issuerRef:
-    name: letsencrypt-http
+    name: letsencrypt-prod
     kind: ClusterIssuer
   commonName: preview.cedille.club
   dnsNames:
