@@ -21,6 +21,8 @@ with the outliers called out and a target layout to converge on.
 >   (2026-11-23). L'ancienne instance (`apps/nextcloud`,
 >   `old-nextcloud.etsmtl.club`) a été décommissionnée le 2026-11-29 ;
 > - la conversion Ingress → HTTPProxy décrite en §6 est désormais commitée ;
+> - §4.6 est résolu : `apps/clubs/comets/data_acq` est maintenant une
+>   kustomization (Helm + ressources) au lieu d'un path brut ;
 > - voir `docs/nextcloud-migration-2026-09/README.md` pour l'état détaillé.
 
 ---
