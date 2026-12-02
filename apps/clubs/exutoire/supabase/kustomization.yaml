@@ -1,11 +1,11 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
-
 resources:
   - resources/namespace.yaml
   - resources/configMap.yaml
   - resources/bucket-limits.configMap.yaml
   - resources/bucket-limits.job.yaml
+  - resources/certificate.yaml
   - resources/httpproxy.yaml
 helmCharts:
   - name: supabase
@@ -14,7 +14,6 @@ helmCharts:
     releaseName: "supabase"
     namespace: exutoire
     valuesFile: "helm/values.yaml"
-
 patches:
   ## The existing db StatefulSet was created with serviceName: "".
   ## serviceName is immutable, so the chart's value would make every ArgoCD
@@ -50,7 +49,7 @@ patches:
   - target:
       kind: Deployment
       name: supabase-supabase-imgproxy
-    patch: |
+    patch: |-
       - op: add
         path: /spec/template/spec/containers/0/env/-
         value:
@@ -93,3 +92,10 @@ patches:
       spec:
         strategy:
           type: Recreate
+labels:
+  - pairs:
+      k8s.cedille.club/club: exutoire
+    includeSelectors: false
+    includeTemplates: true
+commonAnnotations:
+  k8s.cedille.club/club: exutoire
