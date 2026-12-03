@@ -30,6 +30,10 @@ spec:
               cpu: "500m"
               ephemeral-storage: 1Gi
           env:
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
             - name: MONGO_INITDB_ROOT_USERNAME
               value: "trema"
             - name: MONGO_INITDB_ROOT_PASSWORD
@@ -42,6 +46,16 @@ spec:
           volumeMounts:
             - name: storage
               mountPath: /data/db
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -ec
+                # The temporary init server listens on loopback only.
+                - >-
+                  exec mongosh --quiet --host "$POD_IP" --port 27017
+                  --eval 'db.adminCommand({ ping: 1 })'
+            timeoutSeconds: 5
           livenessProbe:
             tcpSocket:
               port: 27017
