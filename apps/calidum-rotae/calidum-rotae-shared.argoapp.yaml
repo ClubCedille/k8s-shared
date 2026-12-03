@@ -5,6 +5,13 @@ metadata:
   namespace: argocd
   annotations:
     argocd.argoproj.io/sync-wave: "2"
+    notice.argocd.argoproj.io/content:   "Ongoing updates"
+    notice.argocd.argoproj.io/severity:  "info"
+    notice.argocd.argoproj.io/url:       "https://github.com/clubcedille/calidum-rotae"
+    notice.argocd.argoproj.io/permanent: "false"
+    notice.argocd.argoproj.io/scope:    "icon"
+    notice.argocd.argoproj.io/icon:     "fa-life-ring"
+
 spec:
   project: k8s-shared
   destination:
