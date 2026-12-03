@@ -19,7 +19,11 @@ spec:
         - name: argocd-server
           port: 80
           protocol: h2c
-    - services:
+    # The web terminal (exec.enabled) opens a WebSocket to /terminal. Without
+    # enableWebsockets Contour/Envoy rejects the upgrade with 403, so the
+    # terminal tab opens but never connects.
+    - enableWebsockets: true
+      services:
         - name: argocd-server
           port: 80
 ---
