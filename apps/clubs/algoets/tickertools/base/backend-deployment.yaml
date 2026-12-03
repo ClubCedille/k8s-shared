@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: backend
-          image: ghcr.io/clubcedille/tickertools-backend:latest
+          image: ghcr.io/clubcedille/tickertools-backend:sha-1aeafa4
           imagePullPolicy: Always
           ports:
             - containerPort: 8000
