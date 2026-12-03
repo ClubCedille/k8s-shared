@@ -6,9 +6,9 @@ metadata:
   annotations:
     k8s.cedille.club/club: "algoets"
     argocd.argoproj.io/sync-wave: "2"
-    argocd-image-updater.argoproj.io/image-list: backend=ghcr.io/algoets/ticker-backend:latest
+    argocd-image-updater.argoproj.io/image-list: backend=ghcr.io/clubcedille/tickertools-backend:latest
     argocd-image-updater.argoproj.io/backend.update-strategy: digest
-    argocd-image-updater.argoproj.io/backend.pull-secret: pullsecret:argocd/ghcr-ticker-secret
+    argocd-image-updater.argoproj.io/backend.pull-secret: pullsecret:argocd/ghcr-clubcedille-secret
   labels:
     k8s.cedille.club/club: algoets
 spec:
