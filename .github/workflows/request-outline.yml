@@ -164,15 +164,14 @@ jobs:
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@v5
         with:
-          branch: outlinewiki/${{ env.CLUB }}
+          branch: club/${{ env.CLUB }}/outlinewiki
           # team-reviewers: |
           #   deploiement
           labels: |
             automated
             app:outline
             workflow:outlinewiki
-            ${{ inputs.id && format('userid:{0}', inputs.id) || '' }}
-            ${{ env.CLUB }}
+            club:${{ env.CLUB }}
           title: "Créer un wiki Outline pour ${{ env.CLUB }}"
           body: |
             PR automatisée pour la création d'un Wiki Outline.
