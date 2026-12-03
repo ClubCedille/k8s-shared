@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: exec-cedille-outlinewiki
+  namespace: argocd
+  labels:
+    k8s.cedille.club/club: "exec-cedille"
+    k8s.cedille.club/id: "1628e560f30ac5c8995e012607f706d73c3230db"
+  annotations:
+    k8s.cedille.club/id: "1628e560f30ac5c8995e012607f706d73c3230db"
+    k8s.cedille.club/club: "exec-cedille"
+spec:
+  destination:
+    namespace: exec-cedille-outlinewiki
+    server: https://kubernetes.default.svc
+  project: k8s-shared
+  source:
+    path: apps/clubs/exec-cedille/outlinewiki/prod
+    repoURL: https://github.com/ClubCedille/k8s-shared
+    targetRevision: HEAD
+  syncPolicy:
+    managedNamespaceMetadata:
+      labels:
+        k8s.cedille.club/club: "exec-cedille"
+        k8s.cedille.club/id: "1628e560f30ac5c8995e012607f706d73c3230db"
+      annotations:
+        k8s.cedille.club/id: "1628e560f30ac5c8995e012607f706d73c3230db"
+        k8s.cedille.club/club: "exec-cedille"
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
