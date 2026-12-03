@@ -72,9 +72,11 @@ spec:
     - 'https://github.com/ClubCedille/k8s-shared'
     - 'https://github.com/ClubCedille/k8s-shared.git'
   destinations:
-    - namespace: markets
+    - namespace: 'markets'
       server: 'https://kubernetes.default.svc'
-    - namespace: markets-dev
+    - namespace: 'markets-dev'
+      server: 'https://kubernetes.default.svc'
+    - namespace: 'algoets-*'
       server: 'https://kubernetes.default.svc'
   clusterResourceWhitelist:
     - group: '*'
