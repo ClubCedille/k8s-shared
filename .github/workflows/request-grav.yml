@@ -141,15 +141,14 @@ jobs:
         uses: peter-evans/create-pull-request@v5
         with:
           title: "Créer un site web GRAV pour ${{ env.CLUB }}"
-          branch: grav/${{ inputs.nom_club }}
+          branch: club/${{ inputs.nom_club }}/grav
           # team-reviewers: |
           #   deploiement
           labels: |
             automated
             app:grav
-            ${{ env.CLUB }}
             workflow:grav
-            ${{ inputs.id && format('userid:{0}', inputs.id) || '' }}
+            club:${{ env.CLUB }}
           body: |
             PR automatisée pour la création d'un site web GRAV.
 
