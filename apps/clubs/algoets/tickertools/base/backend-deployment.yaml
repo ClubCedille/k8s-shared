@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ticker-backend
+  annotations:
+    kube-score/ignore: pod-networkpolicy, container-image-pull-policy,container-image-tag, container-security-context-user-group-id, container-security-context-privileged, container-security-context-readonlyrootfilesystem
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ticker-backend
+  template:
+    metadata:
+      labels:
+        app: ticker-backend
+    spec:
+      containers:
+        - name: backend
+          image: ghcr.io/algoets/tickertools-backend:4c9c76005079187c9399a13cabaafc9a2028df5e
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - secretRef:
+                name: ticker-env-secret
+          env:
+            - name: GITHUB_BUG_REPORT_LABELS
+              valueFrom:
+                configMapKeyRef:
+                  name: ticker-configmap
+                  key: GITHUB_BUG_REPORT_LABELS
+            - name: RISK_FREE_RATE
+              value: "4.0"
+
+          # volumeMounts:
+          #   - name: logs-temp
+          #     mountPath: /app/ticker/logs
+          #   - name: migrations-temp
+          #     mountPath: /app/ticker/trading_system/migrations
+          resources:
+            requests:
+              cpu: "400m"
+              memory: "512Mi"
+            limits:
+              cpu: "1600m"
+              memory: "2Gi"
+              ephemeral-storage: 1Gi
+          readinessProbe:
+            tcpSocket:
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 3
+          # securityContext:
+          #   runAsUser: 10001
+          #   runAsGroup: 10001
+          #   allowPrivilegeEscalation: true
+          #   readOnlyRootFilesystem: false
+          #   capabilities:
+          #     drop:
+          #       - ALL
+          #   seccompProfile:
+          #     type: RuntimeDefault
+      imagePullSecrets:
+        - name: ghcr-ticker-secret
+      # volumes:
+      #   - name: logs-temp
+      #     emptyDir: {}
+      #   - name: migrations-temp
+      #     emptyDir: {}
