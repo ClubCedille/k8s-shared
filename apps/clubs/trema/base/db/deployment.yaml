@@ -4,7 +4,8 @@ kind: StatefulSet
 metadata:
   name: mongo
   annotations:
-    kube-score/ignore: pod-networkpolicy
+    # Keep the image's UID/GID 999 for the existing data files; kube-score requires 10000.
+    kube-score/ignore: pod-networkpolicy, container-security-context-user-group-id
 spec:
   serviceName: mongo
   selector:
@@ -16,10 +17,18 @@ spec:
       labels:
         app: mongo
     spec:
+      securityContext:
+        fsGroup: 999
+        fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: mongo
           image: mongo:8.0.0
           imagePullPolicy: Always
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+            runAsGroup: 999
+            readOnlyRootFilesystem: true
           resources:
             requests:
               memory: "128Mi"
@@ -30,6 +39,8 @@ spec:
               cpu: "500m"
               ephemeral-storage: 1Gi
           env:
+            - name: HOME
+              value: /tmp
             - name: POD_IP
               valueFrom:
                 fieldRef:
@@ -46,6 +57,8 @@ spec:
           volumeMounts:
             - name: storage
               mountPath: /data/db
+            - name: tmp
+              mountPath: /tmp
           readinessProbe:
             exec:
               command:
@@ -67,3 +80,5 @@ spec:
         - name: storage
           persistentVolumeClaim:
             claimName: mongo-pvc
+        - name: tmp
+          emptyDir: {}
