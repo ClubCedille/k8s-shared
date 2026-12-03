@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: ticker-shared
+  namespace: argocd
+  annotations:
+    k8s.cedille.club/club: "algoets"
+    argocd.argoproj.io/sync-wave: "2"
+    argocd-image-updater.argoproj.io/image-list: backend=ghcr.io/algoets/ticker-backend:latest
+    argocd-image-updater.argoproj.io/backend.update-strategy: digest
+    argocd-image-updater.argoproj.io/backend.pull-secret: pullsecret:argocd/ghcr-ticker-secret
+  labels:
+    k8s.cedille.club/club: algoets
+spec:
+  project: algoets
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: ticker
+  source:
+    repoURL: https://github.com/ClubCedille/k8s-shared
+    path: apps/clubs/algoets/ticker/prod
+    targetRevision: HEAD
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+    automated:
+      selfHeal: true
+      prune: true
+    managedNamespaceMetadata:
+      labels:
+        k8s.cedille.club/club: algoets
+      annotations:
+        k8s.cedille.club/club: algoets
