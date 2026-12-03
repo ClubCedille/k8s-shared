@@ -386,6 +386,7 @@ configs:
       p, role:algoets, applications, *, algoets/*, allow
       p, role:algoets, logs, *, algoets/*, allow
       p, role:algoets, certificates, *, algoets/*, allow
+      p, role:algoets, exec, create, algoets/*, allow
 
       # lanets
       g, club-lanets, role:lanets-readonly
@@ -1212,7 +1213,10 @@ dex:
 
   readinessProbe:
     # -- Enable Kubernetes readiness probe for Dex >= 2.28.0
-    enabled: false
+    ## Keeps the pod out of the Service endpoints until Dex actually listens.
+    ## Without it a rollout briefly routes argocd-server to a Dex that is not
+    ## yet listening, which surfaces as "connection refused" on SSO login.
+    enabled: true
     # -- Http path to use for the readiness probe
     httpPath: /healthz/ready
     # -- Http port to use for the readiness probe
