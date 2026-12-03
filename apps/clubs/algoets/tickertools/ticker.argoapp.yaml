@@ -18,7 +18,7 @@ spec:
     namespace: algoets-ticker
   source:
     repoURL: https://github.com/ClubCedille/k8s-shared
-    path: apps/clubs/algoets/ticker/prod
+    path: apps/clubs/algoets/tickertools/prod
     targetRevision: HEAD
   syncPolicy:
     syncOptions:
