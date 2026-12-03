@@ -15,7 +15,7 @@ spec:
   project: algoets
   destination:
     server: https://kubernetes.default.svc
-    namespace: ticker
+    namespace: algoets-ticker
   source:
     repoURL: https://github.com/ClubCedille/k8s-shared
     path: apps/clubs/algoets/ticker/prod
