@@ -1,0 +1,83 @@
+# Weekly belt-and-suspenders re-apply of the public-read media policy applied
+# by the ArgoCD PostSync hook (bucket-policy-job.yaml). RGW has silently lost
+# bucket policies before (see apps/distro-mirror/resources/
+# bucket-policy-reconcile-cronjob.yaml), and with no sync happening nothing
+# would re-apply it, breaking every image served from s3.algoets.etsmtl.club.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: algoets-s3-bucket-policy-reconcile
+spec:
+  schedule: "0 3 * * 1"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  startingDeadlineSeconds: 3600
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      template:
+        metadata:
+          labels:
+            app: algoets-s3-bucket-policy-reconcile
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: bucket-policy-reconcile
+              image: amazon/aws-cli:2.24.11
+              imagePullPolicy: Always
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+                  ephemeral-storage: 64Mi
+                limits:
+                  cpu: 100m
+                  memory: 128Mi
+                  ephemeral-storage: 64Mi
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+              envFrom:
+                - configMapRef:
+                    name: algoets-s3-bucket
+                - secretRef:
+                    name: algoets-s3-bucket
+              env:
+                - name: AWS_DEFAULT_REGION
+                  value: us-east-1
+              command:
+                - sh
+                - -c
+                - |
+                  set -eu
+                  cat > /tmp/policy.json <<EOF
+                  {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Effect": "Allow",
+                        "Principal": "*",
+                        "Action": "s3:GetObject",
+                        "Resource": "arn:aws:s3:::${BUCKET_NAME}/media/*"
+                      }
+                    ]
+                  }
+                  EOF
+                  aws --endpoint-url "http://${BUCKET_HOST}:${BUCKET_PORT}" \
+                    s3api put-bucket-policy --bucket "${BUCKET_NAME}" --policy file:///tmp/policy.json
+          volumes:
+            - name: tmp
+              emptyDir: {}

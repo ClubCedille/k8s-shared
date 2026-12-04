@@ -1,5 +1,7 @@
-# Bucket dedie au staging : le site ecrit son contenu et les messages de
-# contact dans S3. Ne pas partager le bucket de production.
+# Bucket dedie au staging : le site ecrit son contenu, ses messages de contact
+# et ses nouveaux medias dans S3. Ne pas partager le bucket de production.
+# Exception assumee : les medias de seed historiques sont servis depuis le
+# bucket de production (le contenu stocke pointe vers ses URLs absolues).
 apiVersion: objectbucket.io/v1alpha1
 kind: ObjectBucketClaim
 metadata:
