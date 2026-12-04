@@ -8,4 +8,3 @@ resources:
   - warn-default-namespace.yaml
   - deny-ingress.yaml
   - validate-issuer-domain.yaml
-  - cleanup-preview-namespaces.yaml
