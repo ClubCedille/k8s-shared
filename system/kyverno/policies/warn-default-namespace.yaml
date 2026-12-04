@@ -1,0 +1,56 @@
+# Warn when workloads are created or updated in the default namespace.
+# This is intentionally non-blocking: existing default-namespace resources keep
+# working, but users get a warning to move to a dedicated namespace.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: warn-default-namespace
+  annotations:
+    policies.kyverno.io/title: Warn on default namespace deployments
+    policies.kyverno.io/category: Best practices
+    policies.kyverno.io/severity: medium
+    policies.kyverno.io/description: >-
+      Warns when workloads are created or updated in the default namespace.
+spec:
+  validationActions:
+    - Warn
+  failurePolicy: Ignore
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["apps"]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["deployments", "statefulsets", "daemonsets", "replicasets"]
+        scope: Namespaced
+      - apiGroups: [""]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE"]
+        resources:
+          - pods
+          - services
+          - configmaps
+          - persistentvolumeclaims
+        scope: Namespaced
+      - apiGroups: ["batch"]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["jobs", "cronjobs"]
+        scope: Namespaced
+      - apiGroups: ["networking.k8s.io"]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["ingresses"]
+        scope: Namespaced
+      - apiGroups: ["cert-manager.io"]
+        apiVersions: ["*"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["certificates"]
+        scope: Namespaced
+  matchConditions:
+    - name: in-default-namespace
+      expression: object.metadata.namespace == 'default'
+  validations:
+    - expression: "false"
+      message: >-
+        The default namespace is reserved. Deploy this workload to a dedicated
+        namespace instead.

@@ -1,0 +1,42 @@
+# Block new networking.k8s.io/v1 Ingress resources. Contour HTTPProxy is the
+# supported ingress mechanism in this cluster.
+#
+# cert-manager's HTTP-01 solver creates temporary Ingresses and the embedded
+# Authentik outpost creates its own Ingress, so both are explicitly allowed.
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: deny-ingress-creation
+  annotations:
+    policies.kyverno.io/title: Block Ingress creation
+    policies.kyverno.io/category: Networking
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Blocks the creation of networking.k8s.io/v1 Ingress resources. Use a
+      Contour HTTPProxy instead.
+spec:
+  validationActions:
+    - Deny
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["networking.k8s.io"]
+        apiVersions: ["v1"]
+        operations: ["CREATE"]
+        resources: ["ingresses"]
+        scope: Namespaced
+  matchConditions:
+    - name: not-cert-manager-acme-solver
+      expression: |
+        !object.metadata.name.startsWith('cm-acme-http-solver-') &&
+        !('acme.cert-manager.io/http01-solver' in object.metadata.?labels.orValue({}) &&
+          object.metadata.?labels.orValue({})['acme.cert-manager.io/http01-solver'] == 'true')
+    - name: not-authentik-outpost
+      expression: |
+        !('app.kubernetes.io/managed-by' in object.metadata.?labels.orValue({}) &&
+          object.metadata.?labels.orValue({})['app.kubernetes.io/managed-by'] == 'goauthentik.io')
+  validations:
+    - expression: "false"
+      message: >-
+        Ingress resources are not allowed. Use a Contour HTTPProxy instead;
+        cert-manager ACME solvers and Authentik outposts are exempt.
