@@ -3,6 +3,8 @@ kind: Kustomization
 resources:
   - bucket.yaml
   - networking.yaml
+  - bucket-policy-job.yaml
+  - bucket-policy-reconcile-cronjob.yaml
 labels:
   - pairs:
       k8s.cedille.club/club: algoets
