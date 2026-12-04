@@ -4,7 +4,7 @@ metadata:
   name: argocd
   namespace: argocd
   annotations:
-    cert-manager.io/cluster-issuer: letsencrypt-prod
+    cert-manager.io/cluster-issuer: letsencrypt-etsmtl
 spec:
   virtualhost:
     fqdn: argocd.etsmtl.club
@@ -35,7 +35,7 @@ metadata:
 spec:
   secretName: argocd-tls
   issuerRef:
-    name: letsencrypt-prod
+    name: letsencrypt-etsmtl
     kind: ClusterIssuer
   commonName: argocd.etsmtl.club
   dnsNames:
