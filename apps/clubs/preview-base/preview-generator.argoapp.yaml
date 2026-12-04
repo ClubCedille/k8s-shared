@@ -116,7 +116,7 @@ spec:
                 patch: |-
                   - op: replace
                     path: /metadata/name
-                    value: {{.appName}}
+                    value: {{.appName}}-pr-{{.number}}
                   - op: add
                     path: /metadata/labels/preview-pr-number
                     value: "{{.number}}"
