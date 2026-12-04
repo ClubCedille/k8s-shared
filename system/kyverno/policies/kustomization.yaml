@@ -4,3 +4,4 @@ kind: Kustomization
 resources:
   - git-etsmtl-imagepullsecret.yaml
   - git-etsmtl-vault-pull-secret.yaml
+  - vault-auth.yaml
