@@ -43,18 +43,3 @@ backgroundController:
             - patch
             - delete
 
-# The orphaned preview-namespace DeletingPolicy needs to list and delete
-# namespaces.
-cleanupController:
-  rbac:
-    clusterRole:
-      extraResources:
-        - apiGroups:
-            - ""
-          resources:
-            - namespaces
-          verbs:
-            - get
-            - list
-            - watch
-            - delete
