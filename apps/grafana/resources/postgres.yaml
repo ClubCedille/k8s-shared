@@ -18,7 +18,7 @@ spec:
       secret:
         name: grafana-pg-app
   storage:
-    size: 5Gi
+    size: 30Gi
     storageClass: ceph-rbd
   plugins:
     - name: barman-cloud.cloudnative-pg.io
