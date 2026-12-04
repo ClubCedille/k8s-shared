@@ -21,7 +21,7 @@ ingress:
   # className: nginx
   annotations:
     kubernetes.io/tls-acme: 'true'
-    cert-manager.io/cluster-issuer: letsencrypt-prod
+    cert-manager.io/cluster-issuer: letsencrypt-etsmtl
   tls:
     - secretName: nextcloud-tls
       hosts: [nextcloud.etsmtl.club]

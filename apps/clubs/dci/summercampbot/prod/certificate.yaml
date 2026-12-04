@@ -5,7 +5,7 @@ metadata:
 spec:
   secretName: dci-summercampbot
   issuerRef:
-    name: letsencrypt-prod
+    name: letsencrypt-etsmtl
     kind: ClusterIssuer
   commonName: summercampbot.dciets.etsmtl.club
   dnsNames:
