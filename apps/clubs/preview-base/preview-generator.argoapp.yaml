@@ -110,6 +110,16 @@ spec:
                   - op: replace
                     path: /spec/routes/0/services/0/name
                     value: {{.serviceName}}-pr-{{.number}}
+              - target:
+                  kind: Namespace
+                  name: preview
+                patch: |-
+                  - op: replace
+                    path: /metadata/name
+                    value: {{.appName}}
+                  - op: add
+                    path: /metadata/labels/preview-pr-number
+                    value: "{{.number}}"
       destination:
         server: https://kubernetes.default.svc
         namespace: '{{.appName}}-pr-{{.number}}'
