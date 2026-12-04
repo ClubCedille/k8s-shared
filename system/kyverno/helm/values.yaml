@@ -11,9 +11,9 @@ config:
     - '[ReplicaSet,*,*]'
     - '[ReplicaSet/?*,*,*]'
 
-# The GeneratingPolicy that distributes git-etsmtl-pull-secret needs to read
-# the Vault-synced source Secret and create/update its copies in every
-# namespace.
+# The GeneratingPolicies need to read the Vault-synced source Secret and
+# create/update its copies, and they need to create the generic `vault-auth`
+# VaultAuth in every namespace.
 backgroundController:
   rbac:
     clusterRole:
@@ -22,6 +22,18 @@ backgroundController:
             - ""
           resources:
             - secrets
+          verbs:
+            - get
+            - list
+            - watch
+            - create
+            - update
+            - patch
+            - delete
+        - apiGroups:
+            - secrets.hashicorp.com
+          resources:
+            - vaultauths
           verbs:
             - get
             - list
