@@ -1,0 +1,38 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: ragflow
+
+resources:
+  - configmap.yaml
+  - ragflow-statefulset.yaml
+  - ragflow-service.yaml
+  - mysql-statefulset.yaml
+  - mysql-service.yaml
+  - minio-statefulset.yaml
+  - minio-service.yaml
+  - nats-statefulset.yaml
+  - nats-service.yaml
+  - kvrocks-statefulset.yaml
+  - kvrocks-service.yaml
+  - infinity-statefulset.yaml
+  - infinity-service.yaml
+  - tei-deployment.yaml
+  - tei-service.yaml
+  - networkpolicy.yaml
+
+images:
+  - name: infiniflow/ragflow
+    newTag: v1.0.0
+  - name: mysql
+    newTag: 8.0.40
+  - name: pgsty/silo
+    newTag: RELEASE.2026-08-06T00-00-00Z
+  - name: nats
+    newTag: 2.14.2
+  - name: apache/kvrocks
+    newTag: 2.16.0
+  - name: infiniflow/infinity
+    newTag: v0.7.5-x64-v3
+  - name: infiniflow/text-embeddings-inference
+    newTag: cpu-1.8
