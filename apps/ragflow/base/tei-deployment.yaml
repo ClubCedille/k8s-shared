@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ragflow-tei
+  annotations:
+    # TEI CPU charge le modèle complet en RAM (~25 Go avec max-batch-tokens
+    # 16384) : à placer sur un worker avec au moins 32 Go de mémoire allouable.
+    kube-score/ignore: pod-networkpolicy,container-security-context-user-group-id,container-security-context-readonlyrootfilesystem,container-image-pull-policy,container-image-tag
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: ragflow-tei
+  template:
+    metadata:
+      labels:
+        app: ragflow-tei
+        app.kubernetes.io/part-of: ragflow
+    spec:
+      # Nœud dédié à l'embedding : seul ce workload tolère son taint.
+      nodeSelector:
+        cedille.club/ragflow-embedding: dedicated
+      tolerations:
+        - key: cedille.club/ragflow-embedding
+          operator: Equal
+          value: dedicated
+          effect: NoSchedule
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      containers:
+        - name: tei
+          image: infiniflow/text-embeddings-inference:cpu-1.8
+          imagePullPolicy: IfNotPresent
+          args:
+            - --model-id
+            - Qwen/Qwen3-Embedding-0.6B
+            - --auto-truncate
+          ports:
+            - name: http
+              containerPort: 80
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 180
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: "4"
+              memory: 28Gi
+              ephemeral-storage: 2Gi
+            limits:
+              cpu: "8"
+              memory: 40Gi
+              ephemeral-storage: 8Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp

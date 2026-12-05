@@ -112,6 +112,19 @@ servent de fallback. Le modèle exposé aux clients est
 client doit envoyer `chat_template_kwargs: {"enable_thinking": false}` ou
 prévoir un `max_tokens` plus large : le budget inclut le span `<think>`.
 
+## Contexte RAG (RAGFlow)
+
+Un déploiement RAGFlow complémentaire est disponible dans le namespace
+`ragflow` et exposé sur `https://rag.etsmtl.club`. Il ingère des documents,
+utilise lui aussi le Qwen3.8 local (hipfire) comme LLM et expose un serveur MCP
+sur `https://rag.etsmtl.club/api/v1/mcp`.
+
+OmniRoute 3.8 étant un serveur MCP (et non un client), il ne consomme pas ce
+serveur : les agents configurent les deux endpoints côté client — OmniRoute
+pour le LLM, RAGFlow pour la récupération de contexte. Voir
+[`docs/ragflow/README.md`](../ragflow/README.md) pour le déploiement, les clés
+API et les configurations Claude Code / OpenCode / Codex / Cline.
+
 ## Validation
 
 ```bash

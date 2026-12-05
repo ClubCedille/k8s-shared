@@ -1,0 +1,90 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: ragflow-infinity
+  annotations:
+    kube-score/ignore: pod-networkpolicy,container-security-context-readonlyrootfilesystem,container-security-context-user-group-id,container-image-pull-policy,container-image-tag
+spec:
+  serviceName: ragflow-infinity
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: ragflow-infinity
+  template:
+    metadata:
+      labels:
+        app: ragflow-infinity
+        app.kubernetes.io/part-of: ragflow
+    spec:
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: config
+          configMap:
+            name: ragflow-config
+      containers:
+        - name: infinity
+          image: infiniflow/infinity:v0.7.5-x64-v3
+          imagePullPolicy: IfNotPresent
+          args: ["-f", "/infinity_conf.toml"]
+          ports:
+            - name: client
+              containerPort: 23817
+            - name: http
+              containerPort: 23820
+            - name: postgres
+              containerPort: 5432
+          startupProbe:
+            httpGet:
+              path: /admin/node/current
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 120
+          readinessProbe:
+            httpGet:
+              path: /admin/node/current
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: client
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: "2"
+              memory: 8Gi
+              ephemeral-storage: 2Gi
+            limits:
+              cpu: "4"
+              memory: 16Gi
+              ephemeral-storage: 8Gi
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+          volumeMounts:
+            - name: data
+              mountPath: /var/infinity
+            - name: config
+              mountPath: /infinity_conf.toml
+              subPath: infinity_conf.toml
+              readOnly: true
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: ceph-rbd
+        resources:
+          requests:
+            storage: 50Gi
