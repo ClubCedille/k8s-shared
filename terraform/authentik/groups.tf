@@ -104,10 +104,6 @@ resource "authentik_group" "summercamp" {
   name = "summercamp"
 }
 
-resource "authentik_group" "grandmaster_capitaines" {
-  name = "grandmaster-capitaines"
-}
-
 resource "authentik_group" "grandmaster_capitaine_administratif" {
   name = "grandmaster-capitaine-administratif"
 }
@@ -122,11 +118,6 @@ resource "authentik_group" "grandmaster_gestionnaire_beton" {
 
 resource "authentik_group" "grandmaster_user" {
   name = "grandmaster-user"
-}
-
-moved {
-  from = authentik_group.formulemaster_capitaines
-  to   = authentik_group.grandmaster_capitaines
 }
 
 moved {

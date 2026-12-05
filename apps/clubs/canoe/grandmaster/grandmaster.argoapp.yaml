@@ -20,7 +20,6 @@ spec:
     syncOptions:
       - CreateNamespace=true
     automated:
-      enabled: false
       selfHeal: true
     managedNamespaceMetadata:
       labels:
