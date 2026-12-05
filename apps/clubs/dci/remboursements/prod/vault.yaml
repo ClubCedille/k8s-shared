@@ -9,25 +9,16 @@
 #     DRIVE_ID, WORKBOOK_ITEM_ID, WORKSHEET_NAME, TABLE_ID, DISCORD_BOT_TOKEN
 #   kv/data/dci-remboursements/default/remboursements-postgresql
 #     username, password
-apiVersion: secrets.hashicorp.com/v1beta1
-kind: VaultAuth
-metadata:
-  name: dci-remboursements-auth
-spec:
-  method: kubernetes
-  mount: kubernetes
-  kubernetes:
-    audiences:
-      - vault
-    role: secret-reader
-    serviceAccount: default
----
+#
+# Le VaultAuth est genere automatiquement par la policy kyverno
+# generate-vault-auth dans chaque namespace (nom "vault-auth", role
+# secret-reader, SA default) : pas besoin d'en declarer un ici.
 apiVersion: secrets.hashicorp.com/v1beta1
 kind: VaultStaticSecret
 metadata:
   name: remboursements-secret
 spec:
-  vaultAuthRef: dci-remboursements-auth
+  vaultAuthRef: vault-auth
   type: kv-v1
   mount: kv
   path: data/dci-remboursements/default/remboursements-secret
@@ -40,7 +31,7 @@ kind: VaultStaticSecret
 metadata:
   name: remboursements-postgresql
 spec:
-  vaultAuthRef: dci-remboursements-auth
+  vaultAuthRef: vault-auth
   type: kv-v1
   mount: kv
   path: data/dci-remboursements/default/remboursements-postgresql
