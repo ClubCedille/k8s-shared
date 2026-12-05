@@ -19,6 +19,14 @@ spec:
         app: ragflow-tei
         app.kubernetes.io/part-of: ragflow
     spec:
+      # Nœud dédié à l'embedding : seul ce workload tolère son taint.
+      nodeSelector:
+        cedille.club/ragflow-embedding: dedicated
+      tolerations:
+        - key: cedille.club/ragflow-embedding
+          operator: Equal
+          value: dedicated
+          effect: NoSchedule
       securityContext:
         seccompProfile:
           type: RuntimeDefault

@@ -53,8 +53,26 @@ des checkpoints dédiés (`embeddinggemma-2`, non `pull`-able, à quantifier à 
 main). L'embedding est donc assuré par TEI sur CPU avec
 `Qwen/Qwen3-Embedding-0.6B` (multilingue, bon français). TEI alloue ~25 Go de
 RAM avec `max-batch-tokens=16384` : le pod demande **28 Go** et doit être placé
-sur un worker avec au moins 32 Go de mémoire allouable (redimensionner un worker
-PVE ou dédier un nœud TalOS avec une affinité si nécessaire).
+sur un worker avec au moins 32 Go de mémoire allouable.
+
+### Nœud dédié à l'embedding
+
+Un nœud TalOS dédié a été ajouté au cluster sur `pve07` (VM `1009018`,
+`k8s-shared-embedding-worker-0`, 32 cœurs `host`, 128 Go de RAM, disque RBD
+250 Go, une seule NIC en VLAN 1009 / `10.5.9.0/24`, IP DHCP `10.5.9.34`). Il est
+enregistré dans Omni avec les labels `role=worker` et
+`cluster-candidate=k8s-shared`, via le preset d'image `k8s-shared-embedding`
+(Talos 1.13.11).
+
+Le nœud porte le label `cedille.club/ragflow-embedding=dedicated` et le taint
+`cedille.club/ragflow-embedding=dedicated:NoSchedule` : seul le pod TEI, qui a le
+`nodeSelector` et la `toleration` correspondants, peut y être schedulé.
+
+> Le nom Kubernetes du nœud reste `talos-vii-4j4` (nom attribué par Talos au
+> premier démarrage). Le compte utilisé n'avait pas les droits d'écriture sur les
+> patches de configuration Omni pour changer l'hostname. Le placement ne dépend
+> pas du nom mais du label dédié. Si un compte admin renomme le nœud, mettre à
+> jour cette documentation et le `nodeSelector` si nécessaire.
 
 Les variables `COMPOSE_PROFILES`, `TEI_MODEL` et `TEI_BASE_URL` sont aussi
 positionnées sur le conteneur RAGFlow : sans cela, le raccourci Builtin/TEI ne
