@@ -1,0 +1,12 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: dci-remboursements-tls
+spec:
+  secretName: dci-remboursements-tls
+  issuerRef:
+    name: letsencrypt-etsmtl
+    kind: ClusterIssuer
+  commonName: remboursements.dci.etsmtl.club
+  dnsNames:
+    - remboursements.dci.etsmtl.club

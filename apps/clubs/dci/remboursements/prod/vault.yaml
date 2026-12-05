@@ -1,0 +1,75 @@
+# Secrets DCI remboursements dans le Vault du cluster shared.
+# Chemins : kv/data/dci-remboursements/default/<secret> (KV v2, mount kv).
+# La policy "secret-reader" scope kv/data/<namespace>/<sa>/* pour le SA default.
+#
+# Valeurs a provisionner dans Vault (voir README.md) :
+#   kv/data/dci-remboursements/default/remboursements-secret
+#     ENTRA_PRIVATE_KEY, ENTRA_PRIVATE_KEY_PASSPHRASE, ENTRA_CERT_THUMBPRINT,
+#     ENTRA_CLIENT_ID, ENTRA_TENANT_ID, SESSION_SECRET, SITE_ID, SC_FOLDER_PATH,
+#     DRIVE_ID, WORKBOOK_ITEM_ID, WORKSHEET_NAME, TABLE_ID, DISCORD_BOT_TOKEN
+#   kv/data/dci-remboursements/default/remboursements-postgresql
+#     username, password
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultAuth
+metadata:
+  name: dci-remboursements-auth
+spec:
+  method: kubernetes
+  mount: kubernetes
+  kubernetes:
+    audiences:
+      - vault
+    role: secret-reader
+    serviceAccount: default
+---
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultStaticSecret
+metadata:
+  name: remboursements-secret
+spec:
+  vaultAuthRef: dci-remboursements-auth
+  type: kv-v1
+  mount: kv
+  path: data/dci-remboursements/default/remboursements-secret
+  destination:
+    name: remboursements-secret
+    create: true
+---
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultStaticSecret
+metadata:
+  name: remboursements-postgresql
+spec:
+  vaultAuthRef: dci-remboursements-auth
+  type: kv-v1
+  mount: kv
+  path: data/dci-remboursements/default/remboursements-postgresql
+  destination:
+    name: remboursements-postgresql
+    create: true
+    type: kubernetes.io/basic-auth
+---
+# Pull secret GitHub/GHCR, identique aux autres services du cluster
+# (meme path vault kv-system/default_passwords/docker, meme nom de secret).
+apiVersion: redhatcop.redhat.io/v1alpha1
+kind: VaultSecret
+metadata:
+  name: ghcr-clubcedille-secret
+spec:
+  refreshPeriod: 1h0m0s
+  refreshThreshold: 90
+  syncOnResourceChange: false
+  vaultSecretDefinitions:
+    - authentication:
+        path: kubernetes
+        role: secret-reader
+        serviceAccount:
+          name: default
+      name: docker
+      path: kv-system/default_passwords/docker
+      requestType: GET
+  output:
+    name: ghcr-clubcedille-secret
+    stringData:
+      .dockerconfigjson: '{{ b64dec .docker.config }}'
+    type: kubernetes.io/dockerconfigjson
