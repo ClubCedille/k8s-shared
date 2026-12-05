@@ -32,6 +32,12 @@ spec:
           emptyDir: {}
         - name: tmp
           emptyDir: {}
+        # nginx (capabilities.drop: ALL, sans CAP_DAC_OVERRIDE) ne peut pas
+        # ouvrir les fichiers error.log/access.log pré-existants, propriété
+        # nginx:adm en mode 640 → EACCES au démarrage. Un emptyDir remplace
+        # le répertoire par un dossier root-écrit : nginx récrée les logs.
+        - name: nginx-logs
+          emptyDir: {}
       containers:
         - name: ragflow
           image: infiniflow/ragflow:v1.0.0
@@ -156,3 +162,5 @@ spec:
               mountPath: /ragflow/logs
             - name: tmp
               mountPath: /tmp
+            - name: nginx-logs
+              mountPath: /var/log/nginx

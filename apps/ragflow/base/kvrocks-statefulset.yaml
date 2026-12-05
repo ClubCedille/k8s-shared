@@ -32,7 +32,11 @@ spec:
         - name: kvrocks
           image: apache/kvrocks:2.16.0
           imagePullPolicy: IfNotPresent
-          entrypoint: ["/bin/sh", "/etc/kvrocks/entrypoint.sh"]
+          # Le champ Kubernetes valide est `command` (pas `entrypoint`), et
+          # `args: []` supprime le CMD par défaut de l'image : seul le script
+          # ci-dessus s'exécute (rend kvrocks.conf depuis REDIS_PASSWORD).
+          command: ["/bin/sh", "/etc/kvrocks/entrypoint.sh"]
+          args: []
           env:
             - name: REDIS_PASSWORD
               valueFrom:
