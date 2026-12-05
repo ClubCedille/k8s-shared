@@ -1,0 +1,158 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: ragflow
+  annotations:
+    # L'image officielle tourne en root (USER root dans le Dockerfile v1.0.0).
+    # ReadOnlyRootFilesystem est désactivé : l'entrypoint rend service_conf.yaml
+    # et DeepDoc écrit ses caches hors des volumes montés.
+    kube-score/ignore: pod-networkpolicy,container-security-context-user-group-id,container-security-context-readonlyrootfilesystem,container-image-pull-policy,container-image-tag
+spec:
+  serviceName: ragflow
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: ragflow
+  template:
+    metadata:
+      labels:
+        app: ragflow
+        app.kubernetes.io/part-of: ragflow
+    spec:
+      securityContext:
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      terminationGracePeriodSeconds: 90
+      volumes:
+        - name: logs
+          emptyDir: {}
+        - name: tmp
+          emptyDir: {}
+      containers:
+        - name: ragflow
+          image: infiniflow/ragflow:v1.0.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: DB_TYPE
+              value: mysql
+            - name: DOC_ENGINE
+              value: infinity
+            - name: METADATA_DB_PROFILE
+              value: mysql
+            # Nécessaire au raccourci Builtin/TEI de RAGFlow : le modèle
+            # d'embedding configuré doit correspondre à TEI_MODEL, sinon
+            # PATCH /models/default échoue et les datasets n'ont pas d'embedding.
+            - name: COMPOSE_PROFILES
+              value: infinity,cpu,metadata-mysql,tei-cpu
+            - name: TEI_HOST
+              value: ragflow-tei
+            - name: TEI_MODEL
+              value: Qwen/Qwen3-Embedding-0.6B
+            - name: TEI_BASE_URL
+              value: http://ragflow-tei:80
+            - name: MYSQL_HOST
+              value: ragflow-mysql
+            - name: MYSQL_PORT
+              value: "3306"
+            - name: MYSQL_DBNAME
+              value: rag_flow
+            - name: MYSQL_USER
+              value: root
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ragflow-env-secret
+                  key: MYSQL_PASSWORD
+            - name: MINIO_HOST
+              value: ragflow-minio
+            - name: MINIO_PORT
+              value: "9000"
+            - name: MINIO_USER
+              value: ragflow
+            - name: MINIO_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ragflow-env-secret
+                  key: MINIO_PASSWORD
+            - name: KVROCKS_HOST
+              value: ragflow-kvrocks
+            - name: KVROCKS_PORT
+              value: "6379"
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ragflow-env-secret
+                  key: REDIS_PASSWORD
+            - name: NATS_HOST
+              value: ragflow-nats
+            - name: NATS_PORT
+              value: "4222"
+            - name: INFINITY_HOST
+              value: ragflow-infinity
+            # Inscription désactivée : l'instance est exposée publiquement,
+            # les comptes sont créés par l'administrateur.
+            - name: REGISTER_ENABLED
+              value: "0"
+            - name: ENABLE_REGISTER
+              value: "0"
+            - name: ADMIN_DEFAULT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ragflow-env-secret
+                  key: ADMIN_DEFAULT_PASSWORD
+            - name: TZ
+              value: America/Toronto
+          ports:
+            - name: http
+              containerPort: 80
+            - name: api
+              containerPort: 9380
+            - name: admin
+              containerPort: 9381
+          startupProbe:
+            httpGet:
+              path: /api/v1/system/healthz
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 120
+          readinessProbe:
+            httpGet:
+              path: /api/v1/system/healthz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sleep", "10"]
+          resources:
+            requests:
+              cpu: "2"
+              memory: 4Gi
+              ephemeral-storage: 2Gi
+            limits:
+              cpu: "4"
+              memory: 8Gi
+              ephemeral-storage: 8Gi
+          securityContext:
+            runAsNonRoot: false
+            readOnlyRootFilesystem: false
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: logs
+              mountPath: /ragflow/logs
+            - name: tmp
+              mountPath: /tmp

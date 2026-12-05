@@ -1,0 +1,13 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: ragflow-tls
+spec:
+  secretName: ragflow-tls
+  # DNS-01 Cloudflare : le challenge ne nécessite pas d'exposition publique.
+  issuerRef:
+    name: letsencrypt-etsmtl
+    kind: ClusterIssuer
+  commonName: rag.etsmtl.club
+  dnsNames:
+    - rag.etsmtl.club

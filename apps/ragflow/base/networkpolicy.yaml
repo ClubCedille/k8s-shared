@@ -1,0 +1,21 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: ragflow-allow-all
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/part-of
+        operator: In
+        values:
+          - ragflow
+  policyTypes:
+    - Ingress
+    - Egress
+  # Le trafic public arrive via Envoy (contour-external) et les dépendances
+  # sortent vers le DNS, hipfire (namespace omniroute) et les services du
+  # cluster. On n'impose pas de filtre plus fin pour l'instant.
+  ingress:
+    - {}
+  egress:
+    - {}
