@@ -3,8 +3,11 @@ kind: Deployment
 metadata:
   name: ragflow-tei
   annotations:
-    # TEI CPU charge le modèle complet en RAM (~25 Go avec max-batch-tokens
-    # 16384) : à placer sur un worker avec au moins 32 Go de mémoire allouable.
+    # TEI CPU : --max-batch-tokens 2048 (validé par mesure sur ce nœud).
+    # A défaut, le warmup d'un forward-pass de 16384 tokens (défaut) sur un
+    # Xeon sans AVX-512 dure ~25 min et déborde le budget du startup probe
+    # (30 min) -> boucle de restart. Avec 2048, le warmup dure ~2 min et le
+    # pod est prêt. La mémoire reste modeste (~3-4 Go).
     kube-score/ignore: pod-networkpolicy,container-security-context-user-group-id,container-security-context-readonlyrootfilesystem,container-image-pull-policy,container-image-tag
 spec:
   replicas: 1
@@ -41,6 +44,11 @@ spec:
             - --model-id
             - Qwen/Qwen3-Embedding-0.6B
             - --auto-truncate
+            # Réduit le warmup CPU (Xeon sans AVX-512) : 2048 -> ~2 min au
+            # lieu de ~25 min avec le défaut 16384, et evite le depassement
+            # du budget du startup probe. Suffisant pour du RAG (chunks < 512).
+            - --max-batch-tokens
+            - "2048"
           ports:
             - name: http
               containerPort: 80
