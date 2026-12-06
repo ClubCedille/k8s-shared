@@ -1,0 +1,42 @@
+apiVersion: policies.kyverno.io/v1
+kind: MutatingPolicy
+metadata:
+  name: add-ghcr-clubcedille-pull-secret
+  annotations:
+    policies.kyverno.io/title: Add ghcr.io/clubcedille imagePullSecret
+    policies.kyverno.io/category: Sample
+    policies.kyverno.io/subject: Pod
+    policies.kyverno.io/description: >-
+      Adds the ghcr-clubcedille-secret imagePullSecret to Pods that reference
+      an image hosted on the ghcr.io/clubcedille registry.
+spec:
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["pods"]
+  matchConditions:
+    - name: uses-ghcr-clubcedille-registry
+      expression: |
+        object.spec.containers.exists(c, image(c.image).registry() == 'ghcr.io' && image(c.image).repository().startsWith('clubcedille/')) ||
+        object.spec.?initContainers.orValue([]).exists(c, image(c.image).registry() == 'ghcr.io' && image(c.image).repository().startsWith('clubcedille/')) ||
+        object.spec.?ephemeralContainers.orValue([]).exists(c, image(c.image).registry() == 'ghcr.io' && image(c.image).repository().startsWith('clubcedille/'))
+    - name: missing-pull-secret
+      expression: |
+        !object.spec.?imagePullSecrets.orValue([]).exists(s, s.name == 'ghcr-clubcedille-secret')
+  mutations:
+    - patchType: JSONPatch
+      jsonPatch:
+        expression: |
+          has(object.spec.imagePullSecrets) ?
+            [JSONPatch{
+              op: "add",
+              path: "/spec/imagePullSecrets/0",
+              value: {"name": "ghcr-clubcedille-secret"}
+            }] :
+            [JSONPatch{
+              op: "add",
+              path: "/spec/imagePullSecrets",
+              value: [{"name": "ghcr-clubcedille-secret"}]
+            }]
