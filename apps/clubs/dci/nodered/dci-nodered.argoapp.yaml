@@ -8,7 +8,7 @@ metadata:
   annotations:
     k8s.cedille.club/club: dci
 spec:
-  project: k8s-shared
+  project: dci
   destination:
     server: https://kubernetes.default.svc
     namespace: dci-nodered
