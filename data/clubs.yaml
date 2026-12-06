@@ -31,6 +31,9 @@
 - name: conjure
   external_sites: []
   quota: 300
+- name: dci
+  external_sites: []
+  quota: 0
 - name: eclipse
   external_sites: []
   quota: 8000
