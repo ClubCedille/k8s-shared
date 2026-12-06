@@ -335,104 +335,13 @@ configs:
     controller.ignore.normalizer.jq.timeout: "1s"
   # Argo CD RBAC policy configuration
   ## Ref: https://github.com/argoproj/argo-cd/blob/master/docs/operator-manual/rbac.md
+  ## The argocd-rbac-cm ConfigMap (roles, groups, scopes and matcher) is
+  ## managed declaratively in resources/argocd-rbac-cm.yaml.
   rbac:
-    # -- Create the argocd-rbac-cm configmap with ([Argo CD RBAC policy]) definitions.
+    # -- The chart does not create argocd-rbac-cm; resources/argocd-rbac-cm.yaml does.
     # If false, it is expected the configmap will be created by something else.
     # Argo CD will not work if there is no configmap created with the name above.
-    create: true
-
-    # -- Annotations to be added to argocd-rbac-cm configmap
-    annotations: {}
-
-    # -- The name of the default role which Argo CD will falls back to, when authorizing API requests (optional).
-    # If omitted or empty, users may be still be able to login, but will see no apps, projects, etc...
-    policy.default: ''
-
-    # -- File containing user-defined policies and role definitions.
-    # @default -- `''` (See [values.yaml])
-    policy.csv: |
-      #  g, subject, inherited-subject
-      #  p, subject, resource, action, object, effect
-      g, authentik Admins, role:admin
-      g, authentik Read-only, role:readonly
-
-      # CEDILLE
-      g, exec-cedille, role:admin
-      g, club-cedille, role:readonly
-      g, mcp-reader, role:readonly
-
-      # applets
-      g, club-applets, role:applets-readonly
-      g, exec-applets, role:applets
-      ## ---
-      p, role:applets-readonly, projects, get, applets, allow
-      p, role:applets-readonly, applications, get, applets/*, allow
-      p, role:applets-readonly, logs, get, applets/*, allow
-      ## ---
-      p, role:applets, projects, get, applets, allow
-      p, role:applets, applications, *, applets/*, allow
-      p, role:applets, logs, *, applets/*, allow
-      p, role:applets, certificates, *, applets/*, allow
-
-      # algoets
-      g, club-algoets, role:algoets-readonly
-      g, exec-algoets, role:algoets
-      ## ---
-      p, role:algoets-readonly, projects, get, algoets, allow
-      p, role:algoets-readonly, applications, get, algoets/*, allow
-      p, role:algoets-readonly, logs, get, algoets/*, allow
-      ## ---
-      p, role:algoets, projects, get, algoets, allow
-      p, role:algoets, applications, *, algoets/*, allow
-      p, role:algoets, logs, *, algoets/*, allow
-      p, role:algoets, certificates, *, algoets/*, allow
-      p, role:algoets, exec, create, algoets/*, allow
-
-      # lanets
-      g, club-lanets, role:lanets-readonly
-      g, exec-lanets, role:lanets
-      ## ---
-      p, role:lanets-readonly, projects, get, lanets, allow
-      p, role:lanets-readonly, applications, get, lanets/*, allow
-      p, role:lanets-readonly, logs, get, lanets/*, allow
-      ## ---
-      p, role:lanets, projects, get, lanets, allow
-      p, role:lanets, applications, *, lanets/*, allow
-      p, role:lanets, logs, *, lanets/*, allow
-      p, role:lanets, certificates, *, lanets/*, allow
-
-      # conjure
-      g, club-conjure, role:conjure-readonly
-      g, exec-conjure, role:conjure
-      ## ---
-      p, role:conjure-readonly, projects, get, conjure, allow
-      p, role:conjure-readonly, applications, get, conjure/*, allow
-      p, role:conjure-readonly, logs, get, conjure/*, allow
-      ## ---
-      p, role:conjure, projects, get, conjure, allow
-      p, role:conjure, applications, *, conjure/*, allow
-      p, role:conjure, logs, *, conjure/*, allow
-      p, role:conjure, certificates, *, conjure/*, allow
-
-      # dci
-      g, club-dci, role:dci-readonly
-      g, exec-dci, role:dci
-      ## ---
-      p, role:dci-readonly, projects, get, dci, allow
-      p, role:dci-readonly, applications, get, dci/*, allow
-      p, role:dci-readonly, logs, get, dci/*, allow
-      ## ---
-      p, role:dci, projects, get, dci, allow
-      p, role:dci, applications, *, dci/*, allow
-      p, role:dci, logs, *, dci/*, allow
-      p, role:dci, certificates, *, dci/*, allow
-
-    # -- OIDC scopes to examine during rbac enforcement (in addition to `sub` scope).
-    # The scope value can be a string, or a list of strings.
-    scopes: "[groups]"
-
-    # -- Matcher function for Casbin, `glob` for glob matcher and `regex` for regex matcher.
-    policy.matchMode: "glob"
+    create: false
 
   # GnuPG public keys for commit verification
   ## Ref: https://argo-cd.readthedocs.io/en/stable/user-guide/gpg-verification/
