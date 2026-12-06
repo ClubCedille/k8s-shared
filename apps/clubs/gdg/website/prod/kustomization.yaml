@@ -4,7 +4,6 @@ resources:
   - ../base
   - httpproxy.yaml
   - certificate.yaml
-  - vault-secret.yaml
 labels:
   - pairs:
       k8s.cedille.club/club: gdg
