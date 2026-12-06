@@ -51,9 +51,19 @@ démarrage. Le déploiement utilise donc un MySQL 8.0 dédié.
 Qwen3.8 est un modèle de génération : hipfire n'expose `/v1/embeddings` que pour
 des checkpoints dédiés (`embeddinggemma-2`, non `pull`-able, à quantifier à la
 main). L'embedding est donc assuré par TEI sur CPU avec
-`Qwen/Qwen3-Embedding-0.6B` (multilingue, bon français). TEI alloue ~25 Go de
-RAM avec `max-batch-tokens=16384` : le pod demande **28 Go** et doit être placé
-sur un worker avec au moins 32 Go de mémoire allouable.
+`Qwen/Qwen3-Embedding-0.6B` (multilingue, bon français, 1024 dimensions).
+`--max-batch-tokens 2048` réduit le warmup CPU (Xeon sans AVX-512) à ~2 min au
+lieu de ~25 min avec le défaut `16384`, et évite le dépassement du budget du
+startup probe ; c'est suffisant pour du RAG (chunks < 512). Le pod demande
+**28 Go** et doit être placé sur un worker avec au moins 32 Go de mémoire
+allouable.
+
+> Le connection-check du provider (`GET …/instances/:id/connection`) renvoie
+> **404/500** « failed to list models » : c'est **attendu** — TEI n'expose pas
+> `GET /models` (pas de catalogue OpenAI-compatible). Les embeddings fonctionnent
+> via `POST /v1/embeddings` ; vérifier avec
+> `curl http://ragflow-tei:80/health` (200) plutôt que par le check de
+> connection.
 
 ### Nœud dédié à l'embedding
 
@@ -106,23 +116,68 @@ secret Argocd annoté `etsmtl.club/external-ip`.
 `app: ragflow` du namespace `ragflow` à joindre hipfire sur le port 11435. Sans
 cette règle, RAGFlow ne peut pas utiliser le LLM local.
 
-## Configuration initiale dans l'UI
+## Configuration initiale
 
-1. Ouvrir `https://rag.etsmtl.club` et se connecter avec
-   `admin@ragflow.io` / le mot de passe `ADMIN_DEFAULT_PASSWORD` de Vault.
-   L'inscription publique est désactivée (`REGISTER_ENABLED=0`).
-2. **Paramètres utilisateur → Fournisseurs de modèles** :
-   - ajouter `OpenAI-API-Compatible`, Base URL
-     `http://hipfire.omniroute.svc.cluster.local:11435/v1`, clé API vide ;
-   - ajouter le modèle `qwen3.8:27b-mq4-xts` de type *Chat*, vérifier, enregistrer,
-     puis le définir comme modèle par défaut.
-3. **Embedding** : le modèle `Qwen/Qwen3-Embedding-0.6B` du provider *Builtin*
-   est déjà sélectionné via les variables d'environnement ; le vérifier dans
-   l'UI et l'enregistrer comme embedding par défaut.
-4. Créer un dataset, choisir le chunking (template `General` pour commencer),
-   puis importer les documents. Le rerank est volontairement différé.
-5. **Avatar → API** : générer une clé API par membre. Elle sert à la fois à
-   l'API HTTP et au serveur MCP.
+> ⚠️ En v1.0.0 le compte superuser (`admin@ragflow.io`) **ne peut pas** conduire
+> la configuration tenant (fournisseurs, modèles, datasets) par l'UI ni par
+> l'API : c'est une contrainte de conception. On crée donc un compte **opérateur**
+> (propriétaire d'un tenant) qui fait tout.
+
+### 1. Créer l'opérateur (SQL)
+
+Le mot de passe en clair est dans Vault (`ADMIN_DEFAULT_PASSWORD`) ; le hash
+stocké est `scrypt(base64(mot_de_passe))`. Les ids de l'opérateur, de son
+tenant et du lien `user_tenant` (role `owner`) sont des identifiants hexa de
+32 caractères — en générer de nouveaux, uniques, et les réutiliser tels
+quels dans les 3 INSERT. L'UI chiffre ensuite le mot de passe avec la clé
+publique RSA dure-codée dans son JS et le double-encode en base64 avant
+l'envoi — d'où la forme `scrypt(base64(plain))`.
+
+```sql
+-- dans la base rag_flow (MySQL, via ragflow-mysql-0)
+INSERT INTO user (id, access_token, email, nickname, password, status,
+  language, color_schema, timezone, is_active, is_authenticated, is_anonymous,
+  login_channel, is_superuser, create_time, create_date, update_time, update_date)
+VALUES ('<uid>','<access_token>','operator@etsmtl.club','Operator',
+  'scrypt:32768:8:1$<salt>$<hash>','1','English','Bright','America/Toronto',
+  '1','1','0','password',0,<ts>,'<date>',<ts>,'<date>');
+-- puis tenant (même id que l'opérateur) + user_tenant (role 'owner') + dossier racine
+```
+
+### 2. Se connecter dans l'UI
+
+Ouvrir `https://rag.etsmtl.club` et se connecter avec
+`operator@etsmtl.club` / le mot de passe Vault. L'inscription publique est
+désactivée (`REGISTER_ENABLED=0`).
+
+### 3. Fournisseurs + modèles (API publique)
+
+La configuration des providers se fait via l'API publique, plus fiable que
+l'UI pour le typage. L'id d'un modèle est `<model>@<instance>@<provider>`.
+
+- Provider `hipfire` (LLM local) → instance `http://hipfire.omniroute.svc.cluster.local:11435/v1`.
+- Provider `tei` (embedding) → instance `http://ragflow-tei:80`.
+- Typage via `PATCH …/providers/OpenAI-API-Compatible/instances/<name>/models/<model>`
+  (ModelType est un **bitmask** : `1`=chat, `2`=embedding) :
+  - `qwen3.8:27b-mq4-xts` @hipfire → `model_type=1` ;
+  - `Qwen/Qwen3-Embedding-0.6B` @tei → `model_type=2`, **et** `extra.max_dimension=1024`
+    (sinon la validation échoue : « input embedding max dimension is nil »).
+
+> Le connection-check du provider `tei` renvoie **404** « failed to list
+> models » : c'est **attendu** — TEI n'expose pas `GET /models`. Vérifier
+> plutôt avec `curl http://ragflow-tei:80/health` (200).
+
+### 4. Défauts tenant
+
+`PATCH /api/v1/models` avec `llm_id=qwen3.8:27b-mq4-xts@hipfire@OpenAI-API-Compatible`
+et `embd_id=Qwen/Qwen3-Embedding-0.6B@tei@OpenAI-API-Compatible`.
+
+### 5. Dataset + clé API
+
+Créer un dataset, choisir le chunking (template `General` pour commencer),
+importer les documents. Le rerank est volontairement différé. Puis
+**Avatar → API** : générer une clé API par membre, qui sert à la fois à
+l'API HTTP et au serveur MCP.
 
 > Qwen3.8 raisonne par défaut (`medium`). Pour une sortie JSON fiable lors de
 > l'ingestion, prévoir `chat_template_kwargs: {"enable_thinking": false}` ou un
@@ -131,10 +186,17 @@ cette règle, RAGFlow ne peut pas utiliser le LLM local.
 ## Configuration des agents
 
 RAGFlow v1.0 expose un serveur MCP **Streamable HTTP** sur
-`POST https://rag.etsmtl.club/api/v1/mcp` (le nginx de l'image route `/api/v1`
-vers l'API Go sur 9380). Chaque requête doit porter
+`POST https://rag.etsmtl.club/api/v1/mcp` (le nginx route `/api/v1` vers l'API
+Go sur 9380). Chaque requête doit porter
 `Authorization: Bearer <clé-API-RAGFlow>`. Les outils disponibles sont
 `ragflow_retrieval`, `ragflow_list_datasets` et `ragflow_list_chats`.
+
+> L'accès externe passe par un bloc nginx dédié au chemin MCP
+> (ConfigMap `ragflow-nginx-conf`, monté en subPath sur
+> `/etc/nginx/conf.d/ragflow.conf`). Ce bloc force `Host: localhost` pour
+> satisfaire la garde « localhost » du SDK go-mcp, et ne **pas** `include
+> proxy.conf` (qui ré-apporterait un second en-tête `Host` → 400 net/http).
+> Voir le commentaire dans `apps/ragflow/base/ragflow-nginx-confmap.yaml`.
 
 ```bash
 # Claude Code
@@ -197,6 +259,14 @@ curl -H "Authorization: Bearer <clé>" https://rag.etsmtl.club/api/v1/datasets
 curl -H "Authorization: Bearer <clé>" -H 'Content-Type: application/json' \
   -d '{"question":"Quelle est la politique de congés ?","dataset_ids":["<id>"],"page_size":5}' \
   https://rag.etsmtl.club/api/v1/retrieval
+
+# Poignée de main MCP (Streamable HTTP) : doit répondre avec serverInfo
+# ragflow-mcp-server v1.0.0, puis tools/list renvoie ragflow_retrieval,
+# ragflow_list_datasets, ragflow_list_chats
+curl -H "Authorization: Bearer <clé>" -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"probe","version":"0"}}}' \
+  https://rag.etsmtl.club/api/v1/mcp
 ```
 
 ## Exploitation
