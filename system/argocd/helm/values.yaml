@@ -414,6 +414,19 @@ configs:
       p, role:conjure, logs, *, conjure/*, allow
       p, role:conjure, certificates, *, conjure/*, allow
 
+      # dci
+      g, club-dci, role:dci-readonly
+      g, exec-dci, role:dci
+      ## ---
+      p, role:dci-readonly, projects, get, dci, allow
+      p, role:dci-readonly, applications, get, dci/*, allow
+      p, role:dci-readonly, logs, get, dci/*, allow
+      ## ---
+      p, role:dci, projects, get, dci, allow
+      p, role:dci, applications, *, dci/*, allow
+      p, role:dci, logs, *, dci/*, allow
+      p, role:dci, certificates, *, dci/*, allow
+
     # -- OIDC scopes to examine during rbac enforcement (in addition to `sub` scope).
     # The scope value can be a string, or a list of strings.
     scopes: "[groups]"
