@@ -4,6 +4,7 @@ metadata:
   name: calidum-rotae-shared
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "calidum-rotae.prodv2.cedille.club|https://calidum-rotae.prodv2.cedille.club"
     argocd.argoproj.io/sync-wave: "2"
     notice.argocd.argoproj.io/content: "Ongoing updates"
     notice.argocd.argoproj.io/severity: "info"

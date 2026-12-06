@@ -4,6 +4,8 @@ metadata:
   name: markets-shared
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "markets.algoets.ca|https://markets.algoets.ca"
+    link.argocd.argoproj.io/httpproxy-2: "markets.prodv2.cedille.club|https://markets.prodv2.cedille.club"
     k8s.cedille.club/club: "algoets"
     argocd.argoproj.io/sync-wave: "2"
     argocd-image-updater.argoproj.io/image-list: backend=ghcr.io/algoets/markets-backend:latest,frontend=ghcr.io/algoets/markets-frontend:latest,scheduler=ghcr.io/algoets/markets-scheduler:latest
@@ -42,6 +44,7 @@ metadata:
   name: markets-dev-shared
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "markets.dev.cedille.club|https://markets.dev.cedille.club"
     k8s.cedille.club/club: "algoets"
     argocd.argoproj.io/sync-wave: "2"
     argocd-image-updater.argoproj.io/image-list: backend=ghcr.io/algoets/markets-backend:dernier,frontend=ghcr.io/algoets/markets-frontend:dernier,scheduler=ghcr.io/algoets/markets-scheduler:dernier

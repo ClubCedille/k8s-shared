@@ -4,6 +4,8 @@ metadata:
   name: comets-web-shared
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "comets-ets.com|https://comets-ets.com"
+    link.argocd.argoproj.io/httpproxy-2: "comets.prodv2.cedille.club|https://comets.prodv2.cedille.club"
     k8s.cedille.club/club: "comets"
     argocd.argoproj.io/sync-wave: "2"
     argocd-image-updater.argoproj.io/image-list: webapp=ghcr.io/clubcedille/comets-web:latest

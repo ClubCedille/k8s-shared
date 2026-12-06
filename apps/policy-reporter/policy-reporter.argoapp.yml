@@ -1,6 +1,8 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
+  annotations:
+    link.argocd.argoproj.io/httpproxy: "policy-reporter.etsmtl.club|https://policy-reporter.etsmtl.club"
   name: policy-reporter
   namespace: argocd
 spec:

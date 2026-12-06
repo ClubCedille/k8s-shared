@@ -4,6 +4,7 @@ metadata:
   name: exutoire-supabase
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "supabase.exutoire.etsmtl.club|https://supabase.exutoire.etsmtl.club"
     argocd.argoproj.io/sync-wave: "2"
     k8s.cedille.club/club: exutoire
   labels:

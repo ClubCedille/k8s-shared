@@ -1,6 +1,11 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
+  annotations:
+    link.argocd.argoproj.io/httpproxy: "hookshot.etsmtl.club|https://hookshot.etsmtl.club"
+    link.argocd.argoproj.io/httpproxy-2: "matrix-rtc.etsmtl.club|https://matrix-rtc.etsmtl.club"
+    link.argocd.argoproj.io/httpproxy-3: "matrix.etsmtl.club|https://matrix.etsmtl.club"
+    link.argocd.argoproj.io/httpproxy-4: "synapse-admin.etsmtl.club|https://synapse-admin.etsmtl.club"
   name: matrix
   namespace: argocd
 spec:

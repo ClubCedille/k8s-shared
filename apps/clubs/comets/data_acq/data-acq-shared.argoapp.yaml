@@ -4,6 +4,8 @@ metadata:
   name: data-acq-shared
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "grafana.prodv2.cedille.club|https://grafana.prodv2.cedille.club"
+    link.argocd.argoproj.io/httpproxy-2: "influxdb.prodv2.cedille.club|https://influxdb.prodv2.cedille.club"
     k8s.cedille.club/club: "comets"
     argocd.argoproj.io/sync-wave: "2"
   labels:

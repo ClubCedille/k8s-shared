@@ -4,6 +4,9 @@ metadata:
   name: outline-cedille-shared
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "cedille.etsmtl.club|https://cedille.etsmtl.club"
+    link.argocd.argoproj.io/httpproxy-2: "s3.etsmtl.club|https://s3.etsmtl.club"
+    link.argocd.argoproj.io/httpproxy-3: "wiki.cedille.club|https://wiki.cedille.club"
     k8s.cedille.club/club: "cedille"
   labels:
     k8s.cedille.club/club: cedille

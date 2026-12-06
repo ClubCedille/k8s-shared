@@ -4,6 +4,8 @@ metadata:
   name: conjure-outlinewiki
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "s3.conjure.etsmtl.club|https://s3.conjure.etsmtl.club"
+    link.argocd.argoproj.io/httpproxy-2: "wiki.conjure.etsmtl.club|https://wiki.conjure.etsmtl.club"
     k8s.cedille.club/club: "conjure"
   labels:
     k8s.cedille.club/club: conjure

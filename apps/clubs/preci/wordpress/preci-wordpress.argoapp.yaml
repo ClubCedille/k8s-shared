@@ -4,6 +4,7 @@ metadata:
   name: preci-wordpress
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "preci.etsmtl.ca|https://preci.etsmtl.ca"
     argocd.argoproj.io/sync-wave: "2"
     k8s.cedille.club/club: preci
   labels:

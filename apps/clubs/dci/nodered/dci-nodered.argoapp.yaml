@@ -6,6 +6,7 @@ metadata:
   labels:
     k8s.cedille.club/club: dci
   annotations:
+    link.argocd.argoproj.io/httpproxy: "nodered-summercamp2026.etsmtl.club|https://nodered-summercamp2026.etsmtl.club"
     k8s.cedille.club/club: dci
 spec:
   project: dci

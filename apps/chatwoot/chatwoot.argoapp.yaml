@@ -4,6 +4,7 @@ metadata:
   name: chatwoot
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "chatwoot.etsmtl.club|https://chatwoot.etsmtl.club"
     argocd.argoproj.io/sync-wave: "2"
 spec:
   project: k8s-shared

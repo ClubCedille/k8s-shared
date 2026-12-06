@@ -6,6 +6,7 @@ metadata:
   labels:
     k8s.cedille.club/club: dci
   annotations:
+    link.argocd.argoproj.io/httpproxy: "remboursements.dci.etsmtl.club|https://remboursements.dci.etsmtl.club"
     argocd-image-updater.argoproj.io/image-list: backend=ghcr.io/dciets/summercamp-remboursements-backend:latest,frontend=ghcr.io/dciets/summercamp-remboursements-frontend:latest
     argocd-image-updater.argoproj.io/backend.update-strategy: digest
     argocd-image-updater.argoproj.io/frontend.update-strategy: digest

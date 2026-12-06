@@ -4,6 +4,7 @@ metadata:
   name: trema-shared
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "trema.prodv2.cedille.club|https://trema.prodv2.cedille.club"
     argocd.argoproj.io/sync-wave: "2"
     argocd-image-updater.argoproj.io/image-list: trema=ghcr.io/clubcedille/trema:latest
     argocd-image-updater.argoproj.io/trema.update-strategy: digest

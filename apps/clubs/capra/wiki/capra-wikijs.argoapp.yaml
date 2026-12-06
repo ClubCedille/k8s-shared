@@ -4,6 +4,7 @@ metadata:
   name: capra-wikijs
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "wiki.capra.etsmtl.ca|https://wiki.capra.etsmtl.ca"
     k8s.cedille.club/club: "capra"
     argocd.argoproj.io/sync-wave: "2"
   labels:

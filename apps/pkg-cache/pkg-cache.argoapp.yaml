@@ -1,6 +1,12 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
+  annotations:
+    link.argocd.argoproj.io/httpproxy: "apt-cache.pkg.etsmtl.club|https://apt-cache.pkg.etsmtl.club"
+    link.argocd.argoproj.io/httpproxy-2: "dnf-cache.pkg.etsmtl.club|https://dnf-cache.pkg.etsmtl.club"
+    link.argocd.argoproj.io/httpproxy-3: "freebsd-cache.pkg.etsmtl.club|https://freebsd-cache.pkg.etsmtl.club"
+    link.argocd.argoproj.io/httpproxy-4: "nix-cache.pkg.etsmtl.club|https://nix-cache.pkg.etsmtl.club"
+    link.argocd.argoproj.io/httpproxy-5: "pacman-cache.pkg.etsmtl.club|https://pacman-cache.pkg.etsmtl.club"
   name: pkg-cache
   namespace: argocd
 spec:

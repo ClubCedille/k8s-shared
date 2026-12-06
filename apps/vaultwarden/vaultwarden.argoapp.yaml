@@ -4,6 +4,9 @@ metadata:
   name: vaultwarden
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "mdp.etsmtl.club|https://mdp.etsmtl.club"
+    link.argocd.argoproj.io/httpproxy-2: "pwd.etsmtl.club|https://pwd.etsmtl.club"
+    link.argocd.argoproj.io/httpproxy-3: "vaultwarden.etsmtl.club|https://vaultwarden.etsmtl.club"
     argocd.argoproj.io/sync-wave: "1"
 spec:
   destination:

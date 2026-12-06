@@ -4,6 +4,8 @@ metadata:
   name: ingenieuses-shared
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "ingenieuses.ca|https://ingenieuses.ca"
+    link.argocd.argoproj.io/httpproxy-2: "www.ingenieuses.ca|https://www.ingenieuses.ca"
     argocd-image-updater.argoproj.io/image-list: webapp=ghcr.io/les-ingenieuses-de-l-ets/web-ingenieuses:latest
     argocd-image-updater.argoproj.io/webapp.update-strategy: digest
     argocd-image-updater.argoproj.io/webapp.pull-secret: pullsecret:argocd/ghcr-ingenieuses-secret

@@ -4,6 +4,7 @@ metadata:
   name: byzantium-helm
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "helm.byzantium.etsmtl.club|https://helm.byzantium.etsmtl.club"
     argocd-image-updater.argoproj.io/image-list: webapp=ghcr.io/clubcedille/byzantium-helm:latest
     argocd-image-updater.argoproj.io/webapp.update-strategy: digest
     argocd-image-updater.argoproj.io/webapp.pull-secret: pullsecret:argocd/ghcr-clubcedille-secret

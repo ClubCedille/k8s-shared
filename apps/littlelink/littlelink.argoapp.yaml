@@ -4,6 +4,7 @@ metadata:
   name: littlelink
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "littlelink.etsmtl.club|https://littlelink.etsmtl.club"
     argocd.argoproj.io/sync-wave: "2"
 spec:
   project: k8s-shared

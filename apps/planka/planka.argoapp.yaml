@@ -4,6 +4,7 @@ metadata:
   name: planka
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "planka.etsmtl.club|https://planka.etsmtl.club"
     argocd.argoproj.io/sync-wave: "2"
 spec:
   destination:

@@ -4,6 +4,7 @@ metadata:
   name: comets-inventree
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "inventree.prodv2.cedille.club|https://inventree.prodv2.cedille.club"
     k8s.cedille.club/club: "comets"
   labels:
     k8s.cedille.club/club: comets

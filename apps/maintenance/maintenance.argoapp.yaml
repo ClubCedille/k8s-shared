@@ -4,6 +4,7 @@ metadata:
   name: maintenance
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "maintenance.etsmtl.club|https://maintenance.etsmtl.club"
     argocd.argoproj.io/sync-wave: "1"
 spec:
   project: k8s-shared

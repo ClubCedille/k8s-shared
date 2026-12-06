@@ -4,6 +4,7 @@ metadata:
   name: ing101-ctfd
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "ing101.etsmtl.club|https://ing101.etsmtl.club"
     argocd.argoproj.io/sync-wave: "1"
     k8s.cedille.club/club: piranha
   labels:

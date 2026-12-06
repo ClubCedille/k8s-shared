@@ -11,13 +11,15 @@ metadata:
 {%- if id is defined and id %}
     k8s.cedille.club/id: {{ id[:63] | tojson }}
 {%- endif %}
+{%- endif %}
   annotations:
+    link.argocd.argoproj.io/httpproxy: "wiki.{{ nom_club }}.etsmtl.club|https://wiki.{{ nom_club }}.etsmtl.club"
+    link.argocd.argoproj.io/httpproxy-2: "s3.{{ nom_club }}.etsmtl.club|https://s3.{{ nom_club }}.etsmtl.club"
 {%- if id is defined and id %}
     k8s.cedille.club/id: {{ id | tojson }}
 {%- endif %}
 {%- if club is defined and club %}
     k8s.cedille.club/club: {{ club | tojson }}
-{%- endif %}
 {%- endif %}
 spec:
   destination:
