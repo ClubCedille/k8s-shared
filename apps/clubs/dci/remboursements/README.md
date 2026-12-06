@@ -11,7 +11,7 @@ Déploiement de [`dciets/summercamp-remboursements`](https://github.com/dciets/s
 | Frontend (nginx/Angular) | `ghcr.io/dciets/summercamp-remboursements-frontend:latest` | `frontend:80` |
 | Backend (FastAPI + bot Discord) | `ghcr.io/dciets/summercamp-remboursements-backend:latest` | `backend:8000` |
 | Redis (cache) | `redis:7.0` | `redis:6379` |
-| PostgreSQL (CNPG) | `ghcr.io/cloudnative-pg/postgresql:17.2` | `dci-remboursements-postgresql:5432` |
+| PostgreSQL (CNPG) | `ghcr.io/cloudnative-pg/postgresql:17.2` | `dci-remboursements-postgresql-rw:5432` |
 
 Le HTTPProxy route `/api` vers le backend et `/` vers le frontend. Les noms de
 services `backend` et `redis` sont hardcodés dans l'application (`nginx.conf` et
@@ -42,7 +42,7 @@ kv/data/dci-remboursements/default/remboursements-secret
   DISCORD_BOT_TOKEN
 
 kv/data/dci-remboursements/default/remboursements-postgresql
-  username   # remboursements
+  username   # sc-remboursements (doit correspondre a bootstrap.initdb.owner)
   password
 ```
 
@@ -62,7 +62,7 @@ vault login -method=oidc -path=oidc/authentik role=exec
 
 # Identifiants PostgreSQL (utilisés par CNPG et le backend)
 vault kv put kv/data/dci-remboursements/default/remboursements-postgresql \
-  username=remboursements \
+  username=sc-remboursements \
   password="$(openssl rand -hex 16)"
 
 # Configuration du backend

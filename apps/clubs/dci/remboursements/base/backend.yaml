@@ -50,7 +50,9 @@ spec:
             - name: DATABASE_URL
               # psycopg3 (requirements.txt) : le scheme postgresql+psycopg est
               # requis, le postgresql:// de compose.yaml resoudrait a psycopg2.
-              value: postgresql+psycopg://$(DATABASE_USER):$(DATABASE_PASSWORD)@dci-remboursements-postgresql:5432/remboursements
+              # CNPG expose le primary via le service "<cluster>-rw" ; il n'y a
+              # pas de service portant le nom du cluster.
+              value: postgresql+psycopg://$(DATABASE_USER):$(DATABASE_PASSWORD)@dci-remboursements-postgresql-rw:5432/remboursements
           volumeMounts:
             - name: tmp
               mountPath: /tmp

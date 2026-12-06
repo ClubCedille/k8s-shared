@@ -1,6 +1,7 @@
 # Les credentials owner (username/password) proviennent du secret
 # "remboursements-postgresql" cree par vault.yaml depuis
 # kv/data/dci-remboursements/default/remboursements-postgresql.
+# Le username du secret Vault doit correspondre a l'owner ci-dessous.
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
@@ -17,7 +18,7 @@ spec:
   bootstrap:
     initdb:
       database: remboursements
-      owner: remboursements
+      owner: sc-remboursements
       secret:
         name: remboursements-postgresql
   storage:
