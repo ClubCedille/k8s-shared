@@ -50,13 +50,13 @@ spec:
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject
 metadata:
-  name: k8s-cedille-sandbox
+  name: k8s-poc
 spec:
   sourceRepos:
     - '*'
   destinations:
     - namespace: '*'
-      server: 'https://cedille.kubernetes.omni.siderolabs.io?cluster=k8s-cedille-sandbox'
+      server: 'https://omni.etsmtl.club/?cluster=k8s-poc'
   clusterResourceWhitelist:
     - group: '*'
       kind: '*'
