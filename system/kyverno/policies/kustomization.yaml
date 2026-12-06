@@ -4,6 +4,8 @@ kind: Kustomization
 resources:
   - git-etsmtl-imagepullsecret.yaml
   - git-etsmtl-vault-pull-secret.yaml
+  - ghcr-clubcedille-imagepull.yaml
+  - ghcr-clubcedille-vault-pull.yaml
   - vault-auth.yaml
   - warn-default-namespace.yaml
   - deny-ingress.yaml
