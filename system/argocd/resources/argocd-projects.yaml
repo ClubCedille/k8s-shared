@@ -138,3 +138,19 @@ spec:
   orphanedResources:
     warn: true
 ---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: dci
+spec:
+  sourceRepos:
+    - '*'
+  destinations:
+    - namespace: 'dci-*'
+      server: 'https://kubernetes.default.svc'
+  clusterResourceWhitelist:
+    - group: '*'
+      kind: '*'
+  orphanedResources:
+    warn: true
+---
