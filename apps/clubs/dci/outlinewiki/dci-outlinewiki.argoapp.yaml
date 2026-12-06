@@ -11,7 +11,7 @@ spec:
   destination:
     namespace: dci-outlinewiki
     server: https://kubernetes.default.svc
-  project: k8s-shared
+  project: dci
   source:
     path: apps/clubs/dci/outlinewiki/prod
     repoURL: https://github.com/ClubCedille/k8s-shared
