@@ -1,0 +1,19 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: dci-remboursements-backend-pdb
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: dci-remboursements-backend
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: dci-remboursements-frontend-pdb
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: dci-remboursements-frontend
