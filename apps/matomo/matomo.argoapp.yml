@@ -4,6 +4,7 @@ metadata:
   name: matomo
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "matomo.etsmtl.club|https://matomo.etsmtl.club"
     argocd-image-updater.argoproj.io/matomo.update-strategy: digest
 spec:
   project: k8s-shared

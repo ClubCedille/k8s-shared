@@ -4,6 +4,7 @@ metadata:
   name: gdg-shared
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "gdg.etsmtl.club|https://gdg.etsmtl.club"
     argocd.argoproj.io/sync-wave: "2"
     argocd-image-updater.argoproj.io/image-list: webapp=ghcr.io/clubcedille/gdg-ets-hub:latest
     argocd-image-updater.argoproj.io/webapp.update-strategy: digest

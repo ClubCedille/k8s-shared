@@ -1,6 +1,8 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
+  annotations:
+    link.argocd.argoproj.io/httpproxy: "grafana.etsmtl.club|https://grafana.etsmtl.club"
   name: grafana
   namespace: argocd
 spec:

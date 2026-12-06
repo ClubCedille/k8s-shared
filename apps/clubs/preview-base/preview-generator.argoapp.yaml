@@ -45,6 +45,7 @@ spec:
       name: '{{.appName}}-pr-{{.number}}'
       annotations:
         argocd.argoproj.io/sync-wave: "2"
+        link.argocd.argoproj.io/httpproxy: 'pr-{{.number}}.{{.previewDomain}}.preview.cedille.club|https://pr-{{.number}}.{{.previewDomain}}.preview.cedille.club'
       finalizers:
         - resources-finalizer.argocd.argoproj.io
       labels:

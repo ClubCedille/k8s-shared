@@ -6,6 +6,7 @@ metadata:
   name: dify
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "dify.etsmtl.club|https://dify.etsmtl.club"
     argocd.argoproj.io/sync-wave: "2"
 spec:
   project: k8s-shared

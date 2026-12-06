@@ -4,6 +4,7 @@ metadata:
   name: esports-shared
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "esports.prodv2.cedille.club|https://esports.prodv2.cedille.club"
     argocd-image-updater.argoproj.io/image-list: webapp=ghcr.io/clubcedille/esports:latest
     argocd-image-updater.argoproj.io/webapp.update-strategy: digest
     argocd-image-updater.argoproj.io/webapp.pull-secret: pullsecret:argocd/ghcr-clubcedille-secret

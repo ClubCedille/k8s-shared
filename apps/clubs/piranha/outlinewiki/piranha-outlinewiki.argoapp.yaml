@@ -6,6 +6,8 @@ metadata:
   labels:
     k8s.cedille.club/club: piranha
   annotations:
+    link.argocd.argoproj.io/httpproxy: "s3.piranha.etsmtl.club|https://s3.piranha.etsmtl.club"
+    link.argocd.argoproj.io/httpproxy-2: "wiki.piranha.etsmtl.club|https://wiki.piranha.etsmtl.club"
     k8s.cedille.club/club: piranha
 spec:
   destination:

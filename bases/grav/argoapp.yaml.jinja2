@@ -20,6 +20,7 @@ metadata:
     k8s.cedille.club/club: {{ club | tojson }}
 {%- endif %}
     argocd.argoproj.io/sync-wave: "2"
+    link.argocd.argoproj.io/httpproxy: "{{ hostname }}|https://{{ hostname }}"
     argocd-image-updater.argoproj.io/image-list: website=ghcr.io/clubcedille/grav:latest
     argocd-image-updater.argoproj.io/website.update-strategy: digest
 spec:

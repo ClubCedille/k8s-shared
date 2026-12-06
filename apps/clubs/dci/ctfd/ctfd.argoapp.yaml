@@ -4,6 +4,7 @@ metadata:
   name: ctfd
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "ctfd.etsmtl.club|https://ctfd.etsmtl.club"
     argocd.argoproj.io/sync-wave: "1"
     k8s.cedille.club/club: dci
   labels:

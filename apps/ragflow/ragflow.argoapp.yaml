@@ -4,6 +4,7 @@ metadata:
   name: ragflow
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "rag.etsmtl.club|https://rag.etsmtl.club"
     # hipfire (provider LLM local) est déployé par l'Application omniroute (wave 3).
     argocd.argoproj.io/sync-wave: "4"
 spec:

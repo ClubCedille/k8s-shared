@@ -4,6 +4,7 @@ metadata:
   name: webapp-crabe-shared
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "atelier.crabe.etsmtl.club|https://atelier.crabe.etsmtl.club"
     argocd.argoproj.io/sync-wave: "2"
     argocd-image-updater.argoproj.io/image-list: webapp=ghcr.io/crabe-etsmtl/crabe-atelier:latest,mysql=ghcr.io/crabe-etsmtl/crabe-mysql:latest
     argocd-image-updater.argoproj.io/webapp.update-strategy: digest
@@ -40,6 +41,7 @@ metadata:
   name: webapp-crabe-staging
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "staging.atelier.crabe.etsmtl.club|https://staging.atelier.crabe.etsmtl.club"
     argocd.argoproj.io/sync-wave: "2"
     argocd-image-updater.argoproj.io/image-list: webapp=ghcr.io/crabe-etsmtl/crabe-atelier:staging,mysql=ghcr.io/crabe-etsmtl/crabe-mysql:latest
     argocd-image-updater.argoproj.io/webapp.update-strategy: digest

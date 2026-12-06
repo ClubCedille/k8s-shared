@@ -4,6 +4,7 @@ metadata:
   name: patchets-commande-shared
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "commande.fraternitedupiranha.com|https://commande.fraternitedupiranha.com"
     argocd.argoproj.io/sync-wave: "2"
     argocd-image-updater.argoproj.io/image-list: website=ghcr.io/clubcedille/patchets-commande:latest
     argocd-image-updater.argoproj.io/website.update-strategy: digest

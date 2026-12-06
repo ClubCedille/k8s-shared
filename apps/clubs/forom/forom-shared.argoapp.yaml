@@ -4,6 +4,8 @@ metadata:
   name: forom-shared
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "forom.etsmtl.ca|https://forom.etsmtl.ca"
+    link.argocd.argoproj.io/httpproxy-2: "forom.prodv2.cedille.club|https://forom.prodv2.cedille.club"
     argocd.argoproj.io/sync-wave: "2"
     argocd-image-updater.argoproj.io/image-list: website=ghcr.io/clubcedille/forom:latest
     argocd-image-updater.argoproj.io/website.update-strategy: digest

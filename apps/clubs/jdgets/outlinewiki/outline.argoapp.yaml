@@ -4,6 +4,8 @@ metadata:
   name: jdgets-outlinewiki
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "s3.jdgets.etsmtl.club|https://s3.jdgets.etsmtl.club"
+    link.argocd.argoproj.io/httpproxy-2: "wiki.jdgets.etsmtl.club|https://wiki.jdgets.etsmtl.club"
     k8s.cedille.club/club: "jdgets"
   labels:
     k8s.cedille.club/club: jdgets

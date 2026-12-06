@@ -4,6 +4,7 @@ metadata:
   name: algoets-s3-bucket
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "s3.algoets.etsmtl.club|https://s3.algoets.etsmtl.club"
     k8s.cedille.club/club: "algoets"
   labels:
     k8s.cedille.club/club: algoets

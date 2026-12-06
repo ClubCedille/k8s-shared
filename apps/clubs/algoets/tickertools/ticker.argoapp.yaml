@@ -4,6 +4,7 @@ metadata:
   name: ticker-shared
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "ticker.algoets.etsmtl.club|https://ticker.algoets.etsmtl.club"
     k8s.cedille.club/club: "algoets"
     argocd.argoproj.io/sync-wave: "2"
     argocd-image-updater.argoproj.io/image-list: backend=ghcr.io/clubcedille/tickertools-backend:latest

@@ -4,6 +4,7 @@ metadata:
   name: habitek-wordpress
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "habitek.ca|https://habitek.ca"
     argocd.argoproj.io/sync-wave: "2"
     k8s.cedille.club/club: habitek
   labels:

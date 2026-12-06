@@ -4,6 +4,7 @@ metadata:
   name: etshub-shared
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "etshub.prodv2.cedille.club|https://etshub.prodv2.cedille.club"
     argocd-image-updater.argoproj.io/image-list: etshub=ghcr.io/clubcedille/etshub:latest
     argocd-image-updater.argoproj.io/etshub.update-strategy: digest
     argocd-image-updater.argoproj.io/etshub.pull-secret: pullsecret:argocd/ghcr-clubcedille-secret

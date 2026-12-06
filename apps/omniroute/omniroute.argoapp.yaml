@@ -4,6 +4,7 @@ metadata:
   name: omniroute
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "omniroute.etsmtl.club|https://omniroute.etsmtl.club"
     argocd.argoproj.io/sync-wave: "3"
 spec:
   project: k8s-shared

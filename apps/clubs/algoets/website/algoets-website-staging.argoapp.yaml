@@ -4,6 +4,8 @@ metadata:
   name: algoets-website-staging
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "algoets-staging.prodv2.cedille.club|https://algoets-staging.prodv2.cedille.club"
+    link.argocd.argoproj.io/httpproxy-2: "algoets.staging.etsmtl.club|https://algoets.staging.etsmtl.club"
     k8s.cedille.club/club: "algoets"
     argocd.argoproj.io/sync-wave: "2"
     argocd-image-updater.argoproj.io/image-list: webapp=ghcr.io/clubcedille/algoets-website:staging
