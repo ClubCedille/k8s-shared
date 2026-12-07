@@ -26,6 +26,12 @@ with the outliers called out and a target layout to converge on.
 > - §4.6 est résolu : `apps/clubs/comets/data_acq` est maintenant une
 >   kustomization (Helm + ressources) au lieu d'un path brut ;
 > - voir `docs/nextcloud-migration-2026-09/README.md` pour l'état détaillé.
+>
+> **Note du 2026-12-06 :** les répertoires `charts/` ne sont pas suivis par Git
+> (`.gitignore`) : ce sont des caches Helm locaux, régénérés par
+> `kubectl kustomize --enable-helm`. Utiliser
+> `scripts/prune-stale-charts.sh` pour supprimer les versions qui ne sont plus
+> référencées par un `helmCharts:`.
 
 ---
 
