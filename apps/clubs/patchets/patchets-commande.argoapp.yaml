@@ -1,25 +1,24 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: forom-shared
+  name: patchets-commande
   namespace: argocd
   annotations:
-    link.argocd.argoproj.io/httpproxy: "forom.etsmtl.ca|https://forom.etsmtl.ca"
-    link.argocd.argoproj.io/httpproxy-2: "forom.prodv2.cedille.club|https://forom.prodv2.cedille.club"
+    link.argocd.argoproj.io/httpproxy: "commande.fraternitedupiranha.com|https://commande.fraternitedupiranha.com"
     argocd.argoproj.io/sync-wave: "2"
-    argocd-image-updater.argoproj.io/image-list: website=ghcr.io/clubcedille/forom:latest
+    argocd-image-updater.argoproj.io/image-list: website=ghcr.io/clubcedille/patchets-commande:latest
     argocd-image-updater.argoproj.io/website.update-strategy: digest
-    k8s.cedille.club/club: forom
+    k8s.cedille.club/club: patchets
   labels:
-    k8s.cedille.club/club: forom
+    k8s.cedille.club/club: patchets
 spec:
   project: k8s-shared
   destination:
     server: https://kubernetes.default.svc
-    namespace: forom
+    namespace: patchets
   source:
     repoURL: https://github.com/ClubCedille/k8s-shared
-    path: apps/clubs/forom/prod
+    path: apps/clubs/patchets/prod
     targetRevision: HEAD
   syncPolicy:
     syncOptions:
@@ -29,6 +28,6 @@ spec:
       prune: true
     managedNamespaceMetadata:
       labels:
-        k8s.cedille.club/club: forom
+        k8s.cedille.club/club: patchets
       annotations:
-        k8s.cedille.club/club: forom
+        k8s.cedille.club/club: patchets

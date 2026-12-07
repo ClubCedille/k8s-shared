@@ -1,11 +1,16 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: planifets-chatbot-shared
+  name: planifets
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "planifets.clubapplets.ca|https://planifets.clubapplets.ca"
+    link.argocd.argoproj.io/httpproxy-2: "planifets.prodv2.cedille.club|https://planifets.prodv2.cedille.club"
     k8s.cedille.club/club: "applets"
     argocd.argoproj.io/sync-wave: "2"
+    argocd-image-updater.argoproj.io/image-list: website=ghcr.io/applets/planifets-frontend:latest, backend=ghcr.io/applets/planifets-backend:latest
+    argocd-image-updater.argoproj.io/website.update-strategy: digest
+    argocd-image-updater.argoproj.io/backend.update-strategy: digest
   labels:
     k8s.cedille.club/club: applets
 spec:
@@ -15,12 +20,11 @@ spec:
     namespace: planifets
   source:
     repoURL: https://github.com/ClubCedille/k8s-shared
-    path: apps/clubs/applets/planifets-chatbot/prod
+    path: apps/clubs/applets/planifets/prod
     targetRevision: HEAD
   syncPolicy:
     syncOptions:
       - CreateNamespace=true
-      - PruneLast=true
     automated:
       selfHeal: true
       prune: true
@@ -33,11 +37,15 @@ spec:
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: planifets-chatbot-staging-shared
+  name: planifets-staging
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "planifets.staging.cedille.club|https://planifets.staging.cedille.club"
     k8s.cedille.club/club: "applets"
     argocd.argoproj.io/sync-wave: "2"
+    argocd-image-updater.argoproj.io/image-list: website=ghcr.io/applets/planifets-frontend:staging, backend=ghcr.io/applets/planifets-backend:staging
+    argocd-image-updater.argoproj.io/website.update-strategy: digest
+    argocd-image-updater.argoproj.io/backend.update-strategy: digest
   labels:
     k8s.cedille.club/club: applets
 spec:
@@ -47,7 +55,7 @@ spec:
     namespace: planifets-staging
   source:
     repoURL: https://github.com/ClubCedille/k8s-shared
-    path: apps/clubs/applets/planifets-chatbot/staging
+    path: apps/clubs/applets/planifets/staging
     targetRevision: HEAD
   syncPolicy:
     syncOptions:
@@ -65,11 +73,15 @@ spec:
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: planifets-chatbot-dev-shared
+  name: planifets-dev
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "planifets.dev.cedille.club|https://planifets.dev.cedille.club"
     k8s.cedille.club/club: "applets"
     argocd.argoproj.io/sync-wave: "2"
+    argocd-image-updater.argoproj.io/image-list: website=ghcr.io/applets/planifets-frontend:dev, backend=ghcr.io/applets/planifets-backend:dev
+    argocd-image-updater.argoproj.io/website.update-strategy: digest
+    argocd-image-updater.argoproj.io/backend.update-strategy: digest
   labels:
     k8s.cedille.club/club: applets
 spec:
@@ -79,7 +91,7 @@ spec:
     namespace: planifets-dev
   source:
     repoURL: https://github.com/ClubCedille/k8s-shared
-    path: apps/clubs/applets/planifets-chatbot/dev
+    path: apps/clubs/applets/planifets/dev
     targetRevision: HEAD
   syncPolicy:
     syncOptions:

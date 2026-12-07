@@ -26,6 +26,10 @@ with the outliers called out and a target layout to converge on.
 > - §4.6 est résolu : `apps/clubs/comets/data_acq` est maintenant une
 >   kustomization (Helm + ressources) au lieu d'un path brut ;
 > - voir `docs/nextcloud-migration-2026-09/README.md` pour l'état détaillé.
+>
+> **Mise à jour du 2026-12-06 :** le suffixe `-shared` a été retiré des noms
+> d'Application (`k8s-shared-nextcloud-new` → `nextcloud-new`,
+> `k8s-shared-velero-backup` → `velero-backup`). Le §4.3 est résolu.
 
 ---
 
@@ -161,7 +165,7 @@ would not bring them back. This is the highest-severity finding in the audit.
 > Celui de l'ancienne instance a été retiré avec `apps/nextcloud/` le
 > 2026-11-29.
 
-### 4.3 Application name suffix `-shared` applied to 30 of 72 apps
+### 4.3 Application name suffix `-shared` applied to 30 of 72 apps — **Résolu**
 `markets-shared`, `trema-shared`, `esports-shared`… versus `littlelink`,
 `grafana`, `forgejo`, `netbox` with no suffix. The suffix does not disambiguate
 anything today, since each cluster's ArgoCD only registers its own repo's apps.

@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: penpot-shared
+  name: penpot
   namespace: argocd
   annotations:
     link.argocd.argoproj.io/httpproxy: "penpot.prodv2.cedille.club|https://penpot.prodv2.cedille.club"

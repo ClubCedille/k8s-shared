@@ -1,19 +1,18 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: lanets-shared
+  name: velero-backup
   namespace: argocd
-  annotations:
-    k8s.cedille.club/club: "lanets"
-  labels:
-    k8s.cedille.club/club: lanets
 spec:
   destination:
-    namespace: lanets-shared
+    namespace: velero
     server: https://kubernetes.default.svc
-  project: lanets
+  project: k8s-shared
+  ignoreDifferences:
+    - group: velero.io
+      kind: Backup
   source:
-    path: apps/clubs/lanets
+    path: system/backups
     repoURL: https://github.com/ClubCedille/k8s-shared.git
     targetRevision: HEAD
   syncPolicy:
@@ -22,8 +21,4 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
-    managedNamespaceMetadata:
-      labels:
-        k8s.cedille.club/club: lanets
-      annotations:
-        k8s.cedille.club/club: lanets
+      - RespectIgnoreDifferences=true

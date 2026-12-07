@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: saveursdegenie-shared
+  name: saveursdegenie
   namespace: argocd
   annotations:
     link.argocd.argoproj.io/httpproxy: "saveursdegenie.etsmtl.ca|https://saveursdegenie.etsmtl.ca"

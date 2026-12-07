@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: integrale-website-shared
+  name: integrale-website
   namespace: argocd
   annotations:
     link.argocd.argoproj.io/httpproxy: "integrale.etsmtl.ca|https://integrale.etsmtl.ca"

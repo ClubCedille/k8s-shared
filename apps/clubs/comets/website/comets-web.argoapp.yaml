@@ -1,24 +1,25 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: conjure-shared
+  name: comets-web
   namespace: argocd
   annotations:
-    link.argocd.argoproj.io/httpproxy: "conjure.etsmtl.ca|https://conjure.etsmtl.ca"
-    k8s.cedille.club/club: "conjure"
+    link.argocd.argoproj.io/httpproxy: "comets-ets.com|https://comets-ets.com"
+    link.argocd.argoproj.io/httpproxy-2: "comets.prodv2.cedille.club|https://comets.prodv2.cedille.club"
+    k8s.cedille.club/club: "comets"
     argocd.argoproj.io/sync-wave: "2"
-    argocd-image-updater.argoproj.io/image-list: webapp=ghcr.io/conjureets/conjure-site:latest
+    argocd-image-updater.argoproj.io/image-list: webapp=ghcr.io/clubcedille/comets-web:latest
     argocd-image-updater.argoproj.io/webapp.update-strategy: digest
   labels:
-    k8s.cedille.club/club: conjure
+    k8s.cedille.club/club: comets
 spec:
-  project: conjure
+  project: k8s-shared
   destination:
     server: https://kubernetes.default.svc
-    namespace: conjure-site
+    namespace: comets
   source:
     repoURL: https://github.com/ClubCedille/k8s-shared
-    path: apps/clubs/conjure/website/prod
+    path: apps/clubs/comets/website/prod
     targetRevision: HEAD
   syncPolicy:
     syncOptions:
@@ -28,6 +29,6 @@ spec:
       prune: true
     managedNamespaceMetadata:
       labels:
-        k8s.cedille.club/club: conjure
+        k8s.cedille.club/club: comets
       annotations:
-        k8s.cedille.club/club: conjure
+        k8s.cedille.club/club: comets
