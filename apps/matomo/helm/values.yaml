@@ -12,9 +12,6 @@ global:
   ## imageRegistry: "docker.io"
   # -- Global image registry
   imageRegistry: ""
-  ## As:
-  imagePullSecrets:
-    - ghcr-clubcedille-secret
 # -- Namespace to install Matomo in, default matomo.
 namespace: matomo
 matomo:

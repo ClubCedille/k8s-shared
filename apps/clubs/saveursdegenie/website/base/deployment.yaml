@@ -22,8 +22,6 @@ spec:
         runAsUser: 10001
         seccompProfile:
           type: RuntimeDefault
-      imagePullSecrets:
-        - name: ghcr-clubcedille-secret
       containers:
         - name: saveursdegenie-web
           image: ghcr.io/clubcedille/saveursdegenie.etsmtl.ca:latest

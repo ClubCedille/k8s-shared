@@ -54,8 +54,6 @@ spec:
           #       - ALL
           #   seccompProfile:
           #     type: RuntimeDefault
-      imagePullSecrets:
-        - name: ghcr-clubcedille-secret
       # volumes:
       #   - name: logs-temp
       #     emptyDir: {}
