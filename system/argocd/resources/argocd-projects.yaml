@@ -50,31 +50,17 @@ spec:
 apiVersion: argoproj.io/v1alpha1
 kind: AppProject
 metadata:
-  name: k8s-cedille-sandbox
-spec:
-  sourceRepos:
-    - '*'
-  destinations:
-    - namespace: '*'
-      server: 'https://cedille.kubernetes.omni.siderolabs.io?cluster=k8s-cedille-sandbox'
-  clusterResourceWhitelist:
-    - group: '*'
-      kind: '*'
-  orphanedResources:
-    warn: true
----
-apiVersion: argoproj.io/v1alpha1
-kind: AppProject
-metadata:
   name: algoets
 spec:
   sourceRepos:
     - 'https://github.com/ClubCedille/k8s-shared'
     - 'https://github.com/ClubCedille/k8s-shared.git'
   destinations:
-    - namespace: markets
+    - namespace: 'markets'
       server: 'https://kubernetes.default.svc'
-    - namespace: markets-dev
+    - namespace: 'markets-dev'
+      server: 'https://kubernetes.default.svc'
+    - namespace: 'algoets-*'
       server: 'https://kubernetes.default.svc'
   clusterResourceWhitelist:
     - group: '*'
@@ -129,6 +115,22 @@ spec:
     - namespace: 'conjure-*'
       server: 'https://kubernetes.default.svc'
     - namespace: 'conjure*'
+      server: 'https://kubernetes.default.svc'
+  clusterResourceWhitelist:
+    - group: '*'
+      kind: '*'
+  orphanedResources:
+    warn: true
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: dci
+spec:
+  sourceRepos:
+    - '*'
+  destinations:
+    - namespace: 'dci-*'
       server: 'https://kubernetes.default.svc'
   clusterResourceWhitelist:
     - group: '*'

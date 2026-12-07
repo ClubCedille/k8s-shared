@@ -12,9 +12,6 @@ global:
   ## imageRegistry: "docker.io"
   # -- Global image registry
   imageRegistry: ""
-  ## As:
-  imagePullSecrets:
-    - ghcr-clubcedille-secret
 # -- Namespace to install Matomo in, default matomo.
 namespace: matomo
 matomo:
@@ -26,7 +23,7 @@ matomo:
   # -- Image pull secrets for Matomo.
   imagePullSecrets: []
   # -- Which image to use for Matomo deployment.
-  image: digitalist/matomo:5.14.1
+  image: digitalist/matomo:5.14.3
   # -- run container as user id.
   runAsUser: 82
   # -- Install command. If already installed, it just creates the needed config.

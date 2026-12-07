@@ -49,3 +49,14 @@ spec:
               app: omniroute
       ports:
         - port: 11435
+    # RAGFlow enregistre hipfire comme provider OpenAI-compatible : ses pods
+    # appellent http://hipfire.omniroute.svc:11435/v1 depuis le namespace ragflow.
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: ragflow
+          podSelector:
+            matchLabels:
+              app: ragflow
+      ports:
+        - port: 11435

@@ -4,11 +4,16 @@ metadata:
   name: dci-summercamp2026
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "summercamp.dciets.com|https://summercamp.dciets.com"
+    link.argocd.argoproj.io/httpproxy-2: "summercamp2026.etsmtl.club|https://summercamp2026.etsmtl.club"
     argocd-image-updater.argoproj.io/image-list: webapp=ghcr.io/clubcedille/dci-summercamp2026:latest
     argocd-image-updater.argoproj.io/webapp.update-strategy: digest
     argocd-image-updater.argoproj.io/webapp.pull-secret: pullsecret:argocd/ghcr-clubcedille-secret
+    k8s.cedille.club/club: dci
+  labels:
+    k8s.cedille.club/club: dci
 spec:
-  project: k8s-shared
+  project: dci
   destination:
     server: https://kubernetes.default.svc
     namespace: dci-summercamp2026
@@ -22,3 +27,8 @@ spec:
     automated:
       selfHeal: true
       prune: true
+    managedNamespaceMetadata:
+      labels:
+        k8s.cedille.club/club: dci
+      annotations:
+        k8s.cedille.club/club: dci

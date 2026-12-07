@@ -1,0 +1,95 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: ragflow-kvrocks
+  annotations:
+    kube-score/ignore: pod-networkpolicy,container-security-context-privileged,container-security-context-readonlyrootfilesystem,container-security-context-user-group-id,container-image-pull-policy,container-image-tag
+spec:
+  serviceName: ragflow-kvrocks
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: ragflow-kvrocks
+  template:
+    metadata:
+      labels:
+        app: ragflow-kvrocks
+        app.kubernetes.io/part-of: ragflow
+    spec:
+      securityContext:
+        fsGroup: 0
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: entrypoint
+          configMap:
+            name: ragflow-kvrocks-config
+            defaultMode: 493
+      containers:
+        - name: kvrocks
+          image: apache/kvrocks:2.16.0
+          imagePullPolicy: IfNotPresent
+          # Le champ Kubernetes valide est `command` (pas `entrypoint`), et
+          # `args: []` supprime le CMD par défaut de l'image : seul le script
+          # ci-dessus s'exécute (rend kvrocks.conf depuis REDIS_PASSWORD).
+          command: ["/bin/sh", "/etc/kvrocks/entrypoint.sh"]
+          args: []
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: ragflow-env-secret
+                  key: REDIS_PASSWORD
+          ports:
+            - name: redis
+              containerPort: 6379
+          startupProbe:
+            exec:
+              command: ["sh", "-c", "redis-cli -a \"$REDIS_PASSWORD\" ping"]
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 60
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "redis-cli -a \"$REDIS_PASSWORD\" ping"]
+            periodSeconds: 10
+            timeoutSeconds: 3
+          livenessProbe:
+            tcpSocket:
+              port: redis
+            periodSeconds: 30
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+              ephemeral-storage: 1Gi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+              ephemeral-storage: 4Gi
+          securityContext:
+            runAsUser: 0
+            runAsGroup: 0
+            runAsNonRoot: false
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/kvrocks
+            - name: entrypoint
+              mountPath: /etc/kvrocks/entrypoint.sh
+              subPath: entrypoint.sh
+              readOnly: true
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        storageClassName: ceph-rbd
+        resources:
+          requests:
+            storage: 10Gi

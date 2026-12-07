@@ -332,7 +332,15 @@ deployment:
     securityContext: {}
     nodeSelector: {}
     tolerations: []
-    affinity: {}
+    # supabase-functions est un PVC RWO partage par le studio et le service
+    # functions. Les deux pods doivent donc atterrir sur le meme noeud.
+    affinity:
+      podAffinity:
+        requiredDuringSchedulingIgnoredDuringExecution:
+          - labelSelector:
+              matchLabels:
+                app.kubernetes.io/name: supabase-functions
+            topologyKey: kubernetes.io/hostname
     volumeMounts: {}
     volumes: {}
     resources: {}
@@ -944,7 +952,7 @@ autoscaling:
     # targetMemoryUtilizationPercentage: 80
 
 ingress:
-  enabled: true
+  enabled: false
   className: "contour"
   annotations:
     cert-manager.io/cluster-issuer: "letsencrypt-http"

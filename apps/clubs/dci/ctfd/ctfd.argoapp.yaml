@@ -4,12 +4,16 @@ metadata:
   name: ctfd
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "ctfd.etsmtl.club|https://ctfd.etsmtl.club"
     argocd.argoproj.io/sync-wave: "1"
+    k8s.cedille.club/club: dci
+  labels:
+    k8s.cedille.club/club: dci
 spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: ctfd
-  project: k8s-shared
+  project: dci
   source:
     repoURL: https://github.com/ClubCedille/k8s-shared.git
     path: apps/clubs/dci/ctfd/prod
@@ -20,3 +24,8 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
+    managedNamespaceMetadata:
+      labels:
+        k8s.cedille.club/club: dci
+      annotations:
+        k8s.cedille.club/club: dci

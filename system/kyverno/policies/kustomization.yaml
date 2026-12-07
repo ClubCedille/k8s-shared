@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - git-etsmtl-imagepullsecret.yaml
+  - git-etsmtl-vault-pull-secret.yaml
+  - ghcr-clubcedille-imagepull.yaml
+  - ghcr-clubcedille-vault-pull.yaml
+  - vault-auth.yaml
+  - warn-default-namespace.yaml
+  - deny-ingress.yaml
+  - validate-issuer-domain.yaml

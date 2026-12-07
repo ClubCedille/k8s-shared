@@ -2,7 +2,10 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: k8s-shared-nextcloud-new
+  annotations:
+    link.argocd.argoproj.io/httpproxy: "collabora-nextcloud.etsmtl.club|https://collabora-nextcloud.etsmtl.club"
+    link.argocd.argoproj.io/httpproxy-2: "nextcloud.etsmtl.club|https://nextcloud.etsmtl.club"
+  name: nextcloud-new
   namespace: argocd
 spec:
   destination:

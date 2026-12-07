@@ -1,0 +1,40 @@
+# Les credentials owner (username/password) proviennent du secret
+# "remboursements-postgresql" cree par vault.yaml depuis
+# kv/data/dci-remboursements/default/remboursements-postgresql.
+# Le username du secret Vault doit correspondre a l'owner ci-dessous.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: dci-remboursements-postgresql
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.2
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      memory: 512Mi
+  bootstrap:
+    initdb:
+      database: remboursements
+      owner: sc-remboursements
+      secret:
+        name: remboursements-postgresql
+  storage:
+    size: 5Gi
+    # RWO : ceph-rbd (convention k8s-shared)
+    storageClass: ceph-rbd
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: dci-remboursements-postgresql-backup
+spec:
+  schedule: "0 4 * * *"
+  backupOwnerReference: self
+  cluster:
+    name: dci-remboursements-postgresql
+  method: volumeSnapshot
+  # Pas de retention dans cette version de CNPG : les backups accumules
+  # devront etre nettoyes manuellement (comme outlinewiki).

@@ -1,0 +1,107 @@
+# Service name "backend" is hardcoded in the frontend nginx.conf
+# (proxy_pass http://backend:8000) and must not be renamed.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dci-remboursements-backend
+  annotations:
+    kube-score/ignore: pod-networkpolicy, container-image-tag, pod-probes-identical, container-security-context-user-group-id
+spec:
+  # Le bot Discord doit tourner en un seul exemplaire.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dci-remboursements-backend
+  template:
+    metadata:
+      labels:
+        app: dci-remboursements-backend
+    spec:
+      imagePullSecrets:
+        - name: ghcr-clubcedille-secret
+      volumes:
+        # config.py materialise la cle privee Entra dans un fichier temporaire.
+        - name: tmp
+          emptyDir: {}
+      containers:
+        - name: backend
+          image: ghcr.io/dciets/summercamp-remboursements-backend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - secretRef:
+                name: remboursements-secret
+          env:
+            - name: FRONTEND_URL
+              value: https://remboursements.dci.etsmtl.club
+            - name: REDIRECT_URI
+              value: https://remboursements.dci.etsmtl.club/api/auth/callback
+            - name: DATABASE_USER
+              valueFrom:
+                secretKeyRef:
+                  name: remboursements-postgresql
+                  key: username
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: remboursements-postgresql
+                  key: password
+            - name: DATABASE_URL
+              # psycopg3 (requirements.txt) : le scheme postgresql+psycopg est
+              # requis, le postgresql:// de compose.yaml resoudrait a psycopg2.
+              # CNPG expose le primary via le service "<cluster>-rw" ; il n'y a
+              # pas de service portant le nom du cluster.
+              value: postgresql+psycopg://$(DATABASE_USER):$(DATABASE_PASSWORD)@dci-remboursements-postgresql-rw:5432/remboursements
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+              ephemeral-storage: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+              ephemeral-storage: 1Gi
+          securityContext:
+            # appuser (useradd) du Dockerfile backend : UID 1000.
+            runAsUser: 1000
+            runAsGroup: 1000
+            runAsNonRoot: true
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+            seccompProfile:
+              type: RuntimeDefault
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+  selector:
+    app: dci-remboursements-backend

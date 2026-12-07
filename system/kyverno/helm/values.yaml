@@ -5,9 +5,46 @@
 config:
   webhookLabels:
     app.kubernetes.io/managed-by: argocd
-  # Kyverno filters ReplicaSets out of the policy engine by default. That also
-  # hides them from NamespacedDeletingPolicy/DeletingPolicy, so cleanup
-  # policies silently skip empty ReplicaSets.
+  # Kyverno filters ReplicaSets by default, which also prevents
+  # NamespacedDeletingPolicy/DeletingPolicy from ever seeing them.
   resourceFiltersExclude:
     - '[ReplicaSet,*,*]'
     - '[ReplicaSet/?*,*,*]'
+
+# The GeneratingPolicies need to read the Vault-synced source Secret and
+# create/update its copies, and they need to create the generic `vault-auth`
+# VaultAuth in every namespace.
+backgroundController:
+  resources:
+    limits:
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+  rbac:
+    clusterRole:
+      extraResources:
+        - apiGroups:
+            - ""
+          resources:
+            - secrets
+          verbs:
+            - get
+            - list
+            - watch
+            - create
+            - update
+            - patch
+            - delete
+        - apiGroups:
+            - secrets.hashicorp.com
+          resources:
+            - vaultauths
+          verbs:
+            - get
+            - list
+            - watch
+            - create
+            - update
+            - patch
+            - delete

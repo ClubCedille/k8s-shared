@@ -1,0 +1,49 @@
+# Enforce the DNS-01 issuer/domain split:
+#   letsencrypt-prod       -> cedille.club only
+#   letsencrypt-etsmtl(-stg) -> etsmtl.club only
+# letsencrypt-http / letsencrypt-http-stg remain unrestricted (HTTP-01).
+apiVersion: policies.kyverno.io/v1
+kind: ValidatingPolicy
+metadata:
+  name: validate-certificate-issuer-domain
+  annotations:
+    policies.kyverno.io/title: Validate certificate issuer and domain
+    policies.kyverno.io/category: Certificates
+    policies.kyverno.io/severity: high
+    policies.kyverno.io/description: >-
+      Restricts letsencrypt-prod to cedille.club domains and
+      letsencrypt-etsmtl to etsmtl.club domains.
+spec:
+  validationActions:
+    - Deny
+  failurePolicy: Fail
+  matchConstraints:
+    resourceRules:
+      - apiGroups: ["cert-manager.io"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["certificates"]
+        scope: Namespaced
+  validations:
+    - expression: |
+        object.spec.issuerRef.name != 'letsencrypt-prod' ||
+        (
+          object.spec.?dnsNames.orValue([]).all(n, n == 'cedille.club' || n.endsWith('.cedille.club')) &&
+          (object.spec.?commonName.orValue('') == '' ||
+           object.spec.?commonName.orValue('') == 'cedille.club' ||
+           object.spec.?commonName.orValue('').endsWith('.cedille.club'))
+        )
+      message: >-
+        letsencrypt-prod is restricted to cedille.club domains. Use
+        letsencrypt-etsmtl for etsmtl.club or letsencrypt-http otherwise.
+    - expression: |
+        !(object.spec.issuerRef.name == 'letsencrypt-etsmtl' ||
+          object.spec.issuerRef.name == 'letsencrypt-etsmtl-stg') ||
+        (
+          object.spec.?dnsNames.orValue([]).all(n, n == 'etsmtl.club' || n.endsWith('.etsmtl.club')) &&
+          (object.spec.?commonName.orValue('') == '' ||
+           object.spec.?commonName.orValue('') == 'etsmtl.club' ||
+           object.spec.?commonName.orValue('').endsWith('.etsmtl.club'))
+        )
+      message: >-
+        letsencrypt-etsmtl is restricted to etsmtl.club domains.

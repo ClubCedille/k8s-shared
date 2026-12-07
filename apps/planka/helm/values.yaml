@@ -69,7 +69,7 @@ ingress:
   enabled: false
   className: "contour"
   annotations: 
-    cert-manager.io/cluster-issuer: letsencrypt-prod
+    cert-manager.io/cluster-issuer: letsencrypt-etsmtl
     ingress.kubernetes.io/force-ssl-redirect: "true"
     kubernetes.io/tls-acme: "true"
     projectcontour.io/websocket-routes: /socket.io

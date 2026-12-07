@@ -11,7 +11,7 @@ spec:
     role: secret-reader
     serviceAccount: default
 ---
-# Manuel : APP_KEY, JWT_SECRET, MAIL_*
+# Manuel : APP_KEY, JWT_SECRET, VITE_STRIPE_PUBLISHABLE_KEY, MAIL_*
 apiVersion: secrets.hashicorp.com/v1beta1
 kind: VaultStaticSecret
 metadata:

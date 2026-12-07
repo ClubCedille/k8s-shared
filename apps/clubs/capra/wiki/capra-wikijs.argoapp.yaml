@@ -4,8 +4,11 @@ metadata:
   name: capra-wikijs
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "wiki.capra.etsmtl.ca|https://wiki.capra.etsmtl.ca"
     k8s.cedille.club/club: "capra"
     argocd.argoproj.io/sync-wave: "2"
+  labels:
+    k8s.cedille.club/club: capra
 spec:
   project: k8s-shared
   destination:
@@ -21,3 +24,8 @@ spec:
     automated:
       selfHeal: true
       prune: true
+    managedNamespaceMetadata:
+      labels:
+        k8s.cedille.club/club: capra
+      annotations:
+        k8s.cedille.club/club: capra

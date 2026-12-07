@@ -1,6 +1,10 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
+  annotations:
+    link.argocd.argoproj.io/httpproxy: "auth.etsmtl.club|https://auth.etsmtl.club"
+    link.argocd.argoproj.io/httpproxy-2: "external.auth.etsmtl.club|https://external.auth.etsmtl.club"
+    link.argocd.argoproj.io/httpproxy-3: "grandmaster.etsmtl.club|https://grandmaster.etsmtl.club"
   name: authentik
   namespace: argocd
 spec:

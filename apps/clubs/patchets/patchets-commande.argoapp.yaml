@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: patchets-commande
+  namespace: argocd
+  annotations:
+    link.argocd.argoproj.io/httpproxy: "commande.fraternitedupiranha.com|https://commande.fraternitedupiranha.com"
+    argocd.argoproj.io/sync-wave: "2"
+    argocd-image-updater.argoproj.io/image-list: website=ghcr.io/clubcedille/patchets-commande:latest
+    argocd-image-updater.argoproj.io/website.update-strategy: digest
+    k8s.cedille.club/club: patchets
+  labels:
+    k8s.cedille.club/club: patchets
+spec:
+  project: k8s-shared
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: patchets
+  source:
+    repoURL: https://github.com/ClubCedille/k8s-shared
+    path: apps/clubs/patchets/prod
+    targetRevision: HEAD
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+    automated:
+      selfHeal: true
+      prune: true
+    managedNamespaceMetadata:
+      labels:
+        k8s.cedille.club/club: patchets
+      annotations:
+        k8s.cedille.club/club: patchets

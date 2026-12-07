@@ -1,0 +1,95 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: planifets-chatbot
+  namespace: argocd
+  annotations:
+    k8s.cedille.club/club: "applets"
+    argocd.argoproj.io/sync-wave: "2"
+  labels:
+    k8s.cedille.club/club: applets
+spec:
+  project: applets
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: planifets
+  source:
+    repoURL: https://github.com/ClubCedille/k8s-shared
+    path: apps/clubs/applets/planifets-chatbot/prod
+    targetRevision: HEAD
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - PruneLast=true
+    automated:
+      selfHeal: true
+      prune: true
+    managedNamespaceMetadata:
+      labels:
+        k8s.cedille.club/club: applets
+      annotations:
+        k8s.cedille.club/club: applets
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: planifets-chatbot-staging
+  namespace: argocd
+  annotations:
+    k8s.cedille.club/club: "applets"
+    argocd.argoproj.io/sync-wave: "2"
+  labels:
+    k8s.cedille.club/club: applets
+spec:
+  project: applets
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: planifets-staging
+  source:
+    repoURL: https://github.com/ClubCedille/k8s-shared
+    path: apps/clubs/applets/planifets-chatbot/staging
+    targetRevision: HEAD
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - PruneLast=true
+    automated:
+      selfHeal: true
+      prune: true
+    managedNamespaceMetadata:
+      labels:
+        k8s.cedille.club/club: applets
+      annotations:
+        k8s.cedille.club/club: applets
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: planifets-chatbot-dev
+  namespace: argocd
+  annotations:
+    k8s.cedille.club/club: "applets"
+    argocd.argoproj.io/sync-wave: "2"
+  labels:
+    k8s.cedille.club/club: applets
+spec:
+  project: applets
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: planifets-dev
+  source:
+    repoURL: https://github.com/ClubCedille/k8s-shared
+    path: apps/clubs/applets/planifets-chatbot/dev
+    targetRevision: HEAD
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+      - PruneLast=true
+    automated:
+      selfHeal: true
+      prune: true
+    managedNamespaceMetadata:
+      labels:
+        k8s.cedille.club/club: applets
+      annotations:
+        k8s.cedille.club/club: applets

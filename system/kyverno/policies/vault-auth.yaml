@@ -1,0 +1,54 @@
+# Every namespace gets a generic `vault-auth` VaultAuth so application
+# manifests can simply reference `vaultAuthRef: vault-auth` instead of
+# defining their own per-app VaultAuth.
+#
+# The `secret-reader` role is already scoped by Vault to
+# kv/data/<namespace>/<service-account>/* and kv-system/default_passwords/*,
+# so this does not grant any additional read access.
+apiVersion: policies.kyverno.io/v1
+kind: GeneratingPolicy
+metadata:
+  name: generate-vault-auth
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  evaluation:
+    synchronize:
+      enabled: true
+    generateExisting:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["namespaces"]
+  matchConditions:
+    - name: not-system-namespace
+      expression: |
+        !['kyverno', 'kube-system', 'kube-public', 'kube-node-lease', 'vault'].exists(
+          skip, skip == object.metadata.name)
+  variables:
+    - name: downstream
+      expression: >-
+        [
+          {
+            "apiVersion": dyn("secrets.hashicorp.com/v1beta1"),
+            "kind": dyn("VaultAuth"),
+            "metadata": dyn({
+              "name": "vault-auth",
+              "namespace": string(object.metadata.name)
+            }),
+            "spec": dyn({
+              "method": "kubernetes",
+              "mount": "kubernetes",
+              "kubernetes": dyn({
+                "audiences": dyn(["vault"]),
+                "role": "secret-reader",
+                "serviceAccount": "default"
+              })
+            })
+          }
+        ]
+  generate:
+    - expression: generator.Apply(object.metadata.name, variables.downstream)

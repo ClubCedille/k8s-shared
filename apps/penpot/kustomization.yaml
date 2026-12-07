@@ -1,0 +1,30 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+metadata:
+  name: penpot
+  namespace: penpot
+resources:
+  - prod/certificate.yaml
+  - prod/cnpg.yaml
+  - prod/httpproxy.yaml
+  - prod/vault.yaml
+helmCharts:
+  - name: valkey
+    version: "0.12.1"
+    repo: "https://valkey.io/valkey-helm/"
+    releaseName: "penpot"
+    namespace: penpot
+    valuesFile: "helm/valkey-values.yaml"
+  - name: penpot
+    version: "1.16.0"
+    repo: "https://helm.penpot.app/"
+    releaseName: "penpot"
+    namespace: penpot
+    valuesFile: "helm/values.yaml"
+labels:
+  - pairs:
+      k8s.cedille.club/club: penpot
+    includeSelectors: false
+    includeTemplates: true
+commonAnnotations:
+  k8s.cedille.club/club: penpot

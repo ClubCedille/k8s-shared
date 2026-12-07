@@ -4,9 +4,12 @@ metadata:
   name: grav-smoke-test-grav
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "grav-smoke-test.prodv2.cedille.club|https://grav-smoke-test.prodv2.cedille.club"
     argocd.argoproj.io/sync-wave: "2"
     argocd-image-updater.argoproj.io/image-list: website=ghcr.io/clubcedille/grav:latest
     argocd-image-updater.argoproj.io/website.update-strategy: digest
+  labels:
+    k8s.cedille.club/club: grav-smoke-test
 spec:
   project: k8s-shared
   destination:
@@ -22,3 +25,6 @@ spec:
     automated:
       selfHeal: true
       prune: true
+    managedNamespaceMetadata:
+      labels:
+        k8s.cedille.club/club: grav-smoke-test

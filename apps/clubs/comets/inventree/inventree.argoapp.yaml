@@ -4,7 +4,10 @@ metadata:
   name: comets-inventree
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "inventree.prodv2.cedille.club|https://inventree.prodv2.cedille.club"
     k8s.cedille.club/club: "comets"
+  labels:
+    k8s.cedille.club/club: comets
 spec:
   project: k8s-shared
   destination:
@@ -14,9 +17,13 @@ spec:
     repoURL: https://github.com/ClubCedille/k8s-shared.git
     targetRevision: HEAD
     path: apps/clubs/comets/inventree
-
   syncPolicy:
     automated:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
+    managedNamespaceMetadata:
+      labels:
+        k8s.cedille.club/club: comets
+      annotations:
+        k8s.cedille.club/club: comets

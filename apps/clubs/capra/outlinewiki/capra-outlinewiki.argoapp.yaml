@@ -4,7 +4,11 @@ metadata:
   name: capra-outlinewiki
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "s3.capra.etsmtl.club|https://s3.capra.etsmtl.club"
+    link.argocd.argoproj.io/httpproxy-2: "wiki.capra.etsmtl.club|https://wiki.capra.etsmtl.club"
     k8s.cedille.club/club: "capra"
+  labels:
+    k8s.cedille.club/club: capra
 spec:
   destination:
     namespace: capra-outlinewiki
@@ -20,3 +24,8 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
+    managedNamespaceMetadata:
+      labels:
+        k8s.cedille.club/club: capra
+      annotations:
+        k8s.cedille.club/club: capra

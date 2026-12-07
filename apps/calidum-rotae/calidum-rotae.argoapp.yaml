@@ -1,0 +1,30 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: calidum-rotae
+  namespace: argocd
+  annotations:
+    link.argocd.argoproj.io/httpproxy: "calidum-rotae.prodv2.cedille.club|https://calidum-rotae.prodv2.cedille.club"
+    argocd.argoproj.io/sync-wave: "2"
+    notice.argocd.argoproj.io/content: "Ongoing updates"
+    notice.argocd.argoproj.io/severity: "info"
+    notice.argocd.argoproj.io/url: "https://github.com/clubcedille/calidum-rotae"
+    notice.argocd.argoproj.io/permanent: "false"
+    notice.argocd.argoproj.io/scope: "icon"
+    notice.argocd.argoproj.io/icon: "fa-life-ring"
+
+spec:
+  project: k8s-shared
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: calidum-rotae
+  source:
+    repoURL: https://github.com/ClubCedille/k8s-shared
+    path: apps/calidum-rotae/prod
+    targetRevision: HEAD
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+    automated:
+      selfHeal: true
+      prune: true

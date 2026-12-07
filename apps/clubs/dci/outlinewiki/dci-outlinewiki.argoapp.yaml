@@ -3,11 +3,17 @@ kind: Application
 metadata:
   name: dci-outlinewiki
   namespace: argocd
+  labels:
+    k8s.cedille.club/club: dci
+  annotations:
+    link.argocd.argoproj.io/httpproxy: "s3.dci.etsmtl.club|https://s3.dci.etsmtl.club"
+    link.argocd.argoproj.io/httpproxy-2: "wiki.dci.etsmtl.club|https://wiki.dci.etsmtl.club"
+    k8s.cedille.club/club: dci
 spec:
   destination:
     namespace: dci-outlinewiki
     server: https://kubernetes.default.svc
-  project: k8s-shared
+  project: dci
   source:
     path: apps/clubs/dci/outlinewiki/prod
     repoURL: https://github.com/ClubCedille/k8s-shared
@@ -18,3 +24,8 @@ spec:
       selfHeal: true
     syncOptions:
       - CreateNamespace=true
+    managedNamespaceMetadata:
+      labels:
+        k8s.cedille.club/club: dci
+      annotations:
+        k8s.cedille.club/club: dci

@@ -4,9 +4,14 @@ metadata:
   name: byzantium-website
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "blockchain.etsmtl.ca|https://blockchain.etsmtl.ca"
+    link.argocd.argoproj.io/httpproxy-2: "blockchain.etsmtl.club|https://blockchain.etsmtl.club"
     argocd-image-updater.argoproj.io/image-list: etsblockchain=ghcr.io/clubcedille/etsblockchain:latest
     argocd-image-updater.argoproj.io/etsblockchain.update-strategy: digest
     argocd-image-updater.argoproj.io/etsblockchain.pull-secret: pullsecret:argocd/ghcr-clubcedille-secret
+    k8s.cedille.club/club: byzantium
+  labels:
+    k8s.cedille.club/club: byzantium
 spec:
   project: k8s-shared
   destination:
@@ -22,3 +27,8 @@ spec:
     automated:
       selfHeal: true
       prune: true
+    managedNamespaceMetadata:
+      labels:
+        k8s.cedille.club/club: byzantium
+      annotations:
+        k8s.cedille.club/club: byzantium

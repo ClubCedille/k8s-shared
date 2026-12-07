@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ragflow-kvrocks
+spec:
+  type: ClusterIP
+  clusterIP: None
+  selector:
+    app: ragflow-kvrocks
+  ports:
+    - name: redis
+      port: 6379
+      targetPort: redis

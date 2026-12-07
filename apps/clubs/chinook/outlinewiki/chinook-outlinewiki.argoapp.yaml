@@ -1,6 +1,9 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
+  annotations:
+    link.argocd.argoproj.io/httpproxy: "s3.chinook.etsmtl.club|https://s3.chinook.etsmtl.club"
+    link.argocd.argoproj.io/httpproxy-2: "wiki.chinook.etsmtl.club|https://wiki.chinook.etsmtl.club"
   name: chinook-outlinewiki
   namespace: argocd
 spec:

@@ -1,0 +1,33 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: integrale-website
+  namespace: argocd
+  annotations:
+    link.argocd.argoproj.io/httpproxy: "integrale.etsmtl.ca|https://integrale.etsmtl.ca"
+    argocd.argoproj.io/sync-wave: "2"
+    argocd-image-updater.argoproj.io/image-list: website=ghcr.io/integrale-ets/site-integrale:latest
+    argocd-image-updater.argoproj.io/website.update-strategy: digest
+    k8s.cedille.club/club: integrale
+  labels:
+    k8s.cedille.club/club: integrale
+spec:
+  project: k8s-shared
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: integrale-website
+  source:
+    repoURL: https://github.com/ClubCedille/k8s-shared
+    path: apps/clubs/integrale/website/prod
+    targetRevision: HEAD
+  syncPolicy:
+    syncOptions:
+      - CreateNamespace=true
+    automated:
+      selfHeal: true
+      prune: true
+    managedNamespaceMetadata:
+      labels:
+        k8s.cedille.club/club: integrale
+      annotations:
+        k8s.cedille.club/club: integrale

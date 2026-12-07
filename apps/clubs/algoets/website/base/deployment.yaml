@@ -22,8 +22,6 @@ spec:
         fsGroup: 101
         seccompProfile:
           type: RuntimeDefault
-      imagePullSecrets:
-        - name: ghcr-clubcedille-secret
       affinity:
         podAntiAffinity:
           preferredDuringSchedulingIgnoredDuringExecution:

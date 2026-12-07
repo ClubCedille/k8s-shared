@@ -104,6 +104,8 @@ global:
       value: authentik
     - name: AUTHENTIK_POSTGRESQL__USER
       value: authentik
+    - name: AUTHENTIK_WEB__BASE_URL
+      value: "https://auth.etsmtl.club"
     - name: AUTHENTIK_POSTGRESQL__PASSWORD
       valueFrom:
         secretKeyRef:

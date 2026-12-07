@@ -1,0 +1,12 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: ticker-tls
+spec:
+  secretName: ticker-tls
+  issuerRef:
+    name: letsencrypt-http
+    kind: ClusterIssuer
+  commonName: ticker.algoets.etsmtl.club
+  dnsNames:
+    - ticker.algoets.etsmtl.club

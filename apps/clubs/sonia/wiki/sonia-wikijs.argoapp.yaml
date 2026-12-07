@@ -4,7 +4,11 @@ metadata:
   name: sonia-wikijs
   namespace: argocd
   annotations:
+    link.argocd.argoproj.io/httpproxy: "wiki.sonia.etsmtl.ca|https://wiki.sonia.etsmtl.ca"
     argocd.argoproj.io/sync-wave: "2"
+    k8s.cedille.club/club: sonia
+  labels:
+    k8s.cedille.club/club: sonia
 spec:
   project: k8s-shared
   destination:
@@ -20,3 +24,8 @@ spec:
     automated:
       selfHeal: true
       prune: true
+    managedNamespaceMetadata:
+      labels:
+        k8s.cedille.club/club: sonia
+      annotations:
+        k8s.cedille.club/club: sonia

@@ -115,15 +115,14 @@ jobs:
       - name: Create Pull Request
         uses: peter-evans/create-pull-request@v5
         with:
-          branch: s3-bucket/${{ env.CLUB }}
+          branch: club/${{ env.CLUB }}/s3-bucket
           # team-reviewers: |
           #   deploiement
           labels: |
             automated
             app:s3-bucket
             workflow:s3-bucket
-            ${{ inputs.id && format('userid:{0}', inputs.id) || '' }}
-            ${{ env.CLUB }}
+            club:${{ env.CLUB }}
           title: "Créer un S3 Bucket pour ${{ env.CLUB }}"
           body: |
             PR automatisée pour la création d'un S3 Bucket..

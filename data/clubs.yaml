@@ -22,15 +22,24 @@
 - name: chinook
   external_sites: []
   quota: 1000
+- name: cjs
+  external_sites: []
+  quota: 0
 - name: comets
   external_sites: []
   quota: 1000
 - name: conjure
   external_sites: []
   quota: 300
+- name: dci
+  external_sites: []
+  quota: 0
 - name: eclipse
   external_sites: []
   quota: 8000
+- name: integrale
+  external_sites: []
+  quota: 200
 - name: jdgets
   external_sites: []
   quota: 10

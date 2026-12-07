@@ -1,0 +1,63 @@
+# Secrets Dify dans le Vault du cluster shared.
+# Chemin : kv/data/dify/default/<secret> (KV v2, lu via le mount kv comme
+# les autres secrets applicatifs recents : grafana, coder, policy-reporter).
+# La policy `secret-reader` scope kv/data/<namespace>/<sa>/*.
+#
+# Valeurs a provisionner dans Vault (voir apps/dify/README.md) :
+#   kv/dify/default/dify-vault-app   : SECRET_KEY, INNER_API_KEY, SANDBOX_API_KEY,
+#                                      PLUGIN_DAEMON_KEY, PLUGIN_DIFY_INNER_API_KEY,
+#                                      PLUGIN_ADMIN_API_KEY
+#   kv/dify/default/dify-vault-db    : username, password
+#   kv/dify/default/dify-vault-redis : REDIS_PASSWORD
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultAuth
+metadata:
+  name: dify-auth
+spec:
+  method: kubernetes
+  mount: kubernetes
+  kubernetes:
+    audiences:
+      - vault
+    role: secret-reader
+    serviceAccount: default
+---
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultStaticSecret
+metadata:
+  name: dify-vault-db
+spec:
+  vaultAuthRef: dify-auth
+  type: kv-v1
+  mount: kv
+  path: data/dify/default/dify-vault-db
+  destination:
+    name: dify-vault-db
+    create: true
+    type: kubernetes.io/basic-auth
+---
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultStaticSecret
+metadata:
+  name: dify-vault-redis
+spec:
+  vaultAuthRef: dify-auth
+  type: kv-v1
+  mount: kv
+  path: data/dify/default/dify-vault-redis
+  destination:
+    name: dify-vault-redis
+    create: true
+---
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultStaticSecret
+metadata:
+  name: dify-vault-app
+spec:
+  vaultAuthRef: dify-auth
+  type: kv-v1
+  mount: kv
+  path: data/dify/default/dify-vault-app
+  destination:
+    name: dify-vault-app
+    create: true

@@ -1,0 +1,104 @@
+# Creates the ghcr.io/clubcedille registry pull secret from Vault and
+# distributes it to every non-system namespace.
+#
+# Kyverno cannot read Vault directly, so the Vault Secrets Operator (VSO) first
+# syncs the existing credential at kv-system/default_passwords/docker into
+# `ghcr-clubcedille-secret` in the kyverno namespace. Vault stores the Docker
+# config JSON base64-encoded under the `config` key, hence the transformation.
+# The GeneratingPolicy below then copies that Secret into the other namespaces
+# and keeps the copies in sync when Vault rotates the credential.
+#
+# The MutatingPolicy in ghcr-clubcedille-imagepull.yaml adds this Secret to Pods
+# whose images are hosted on ghcr.io/clubcedille.
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultAuth
+metadata:
+  name: ghcr-clubcedille-vault-auth
+  namespace: kyverno
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  method: kubernetes
+  mount: kubernetes
+  kubernetes:
+    audiences:
+      - vault
+    role: secret-reader
+    serviceAccount: default
+---
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultStaticSecret
+metadata:
+  name: ghcr-clubcedille-pull-secret
+  namespace: kyverno
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  vaultAuthRef: ghcr-clubcedille-vault-auth
+  type: kv-v1
+  mount: kv-system
+  path: default_passwords/docker
+  refreshAfter: 1h
+  destination:
+    name: ghcr-clubcedille-secret
+    create: true
+    overwrite: true
+    type: kubernetes.io/dockerconfigjson
+    transformation:
+      excludeRaw: true
+      templates:
+        .dockerconfigjson:
+          text: '{{ get .Secrets "config" | b64dec }}'
+---
+apiVersion: policies.kyverno.io/v1
+kind: GeneratingPolicy
+metadata:
+  name: distribute-ghcr-clubcedille-pull-secret
+  annotations:
+    argocd.argoproj.io/sync-wave: "0"
+spec:
+  evaluation:
+    synchronize:
+      enabled: true
+    generateExisting:
+      enabled: true
+  matchConstraints:
+    resourceRules:
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["namespaces"]
+      - apiGroups: [""]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["secrets"]
+        resourceNames: ["ghcr-clubcedille-secret"]
+  matchConditions:
+    - name: relevant-trigger
+      expression: |
+        object.kind == 'Namespace' ||
+        (object.kind == 'Secret' &&
+         object.metadata.namespace == 'kyverno' &&
+         object.metadata.name == 'ghcr-clubcedille-secret')
+    - name: source-secret-exists
+      expression: |
+        dyn(resource.List("v1", "secrets", "kyverno").items).exists(
+          s, s.metadata.name == 'ghcr-clubcedille-secret')
+  variables:
+    - name: targetNamespaces
+      expression: |
+        object.kind == 'Namespace' ?
+          [object.metadata.name] :
+          dyn(resource.List("v1", "namespaces", "").items).map(ns, ns.metadata.name)
+    - name: sourceSecret
+      expression: |
+        resource.Get("v1", "secrets", "kyverno", "ghcr-clubcedille-secret")
+    - name: allowedNamespaces
+      expression: |
+        variables.targetNamespaces.filter(ns,
+          !['kyverno', 'kube-system', 'kube-public', 'kube-node-lease', 'vault', 'argocd'].exists(
+            skip, skip == ns))
+  generate:
+    - expression: |
+        variables.allowedNamespaces.all(
+          ns, generator.Apply(ns, [variables.sourceSecret]))

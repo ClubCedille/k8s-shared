@@ -1,7 +1,9 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: outline-shared
+  annotations:
+    link.argocd.argoproj.io/httpproxy: "wiki.etsmtl.club|https://wiki.etsmtl.club"
+  name: outline
   namespace: argocd
 spec:
   destination:

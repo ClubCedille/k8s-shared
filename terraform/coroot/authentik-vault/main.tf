@@ -41,87 +41,39 @@ locals {
   vault_secret = "kv/data/${local.namespace}/default/coroot-oidc-secret"
 }
 
-resource "random_password" "coroot_client_secret" {
-  length           = 48
-  special          = true
-  override_special = "!-_="
+module "oidc" {
+  source = "../../modules/authentik-oidc-app"
+
+  app_slug     = local.app_slug
+  app_name     = local.app_name
+  redirect_uri = "https://${local.hostname}/sso/oidc"
+
+  signing_key     = true
+  email_mapping   = "verified"
+  meta_icon       = "https://coroot.com/static/img/coroot_512.png"
+  meta_launch_url = "https://${local.hostname}/"
 }
 
 resource "vault_kv_secret" "coroot_oidc_secret" {
   path = local.vault_secret
 
   data_json = jsonencode({
-    OIDC_CLIENT_ID     = authentik_provider_oauth2.coroot.client_id
-    OIDC_CLIENT_SECRET = authentik_provider_oauth2.coroot.client_secret
+    OIDC_CLIENT_ID     = module.oidc.client_id
+    OIDC_CLIENT_SECRET = module.oidc.client_secret
   })
 }
 
-data "authentik_flow" "default_authorization_flow" {
-  slug = "default-provider-authorization-explicit-consent"
+moved {
+  from = random_password.coroot_client_secret
+  to   = module.oidc.random_password.client_secret[0]
 }
 
-data "authentik_flow" "default_invalidation_flow" {
-  slug = "default-provider-invalidation-flow"
+moved {
+  from = authentik_provider_oauth2.coroot
+  to   = module.oidc.authentik_provider_oauth2.provider
 }
 
-data "authentik_property_mapping_provider_scope" "openid" {
-  managed = "goauthentik.io/providers/oauth2/scope-openid"
-}
-
-# Le mapping "email" manage par defaut d'Authentik ne pose pas
-# email_verified: true (aucune verification par courriel dans nos flows).
-# On reutilise le mapping partage de terraform/authentik/scopes.tf.
-data "authentik_property_mapping_provider_scope" "email" {
-  name = "cedille-scope-email-verified"
-}
-
-data "authentik_property_mapping_provider_scope" "profile" {
-  managed = "goauthentik.io/providers/oauth2/scope-profile"
-}
-
-# Authentik signe en HS256 si `signing_key` n'est pas defini. Le backend
-# Coroot verifie l'id_token via le JWKS (RS256) ; sans signing_key la
-# connexion echoue avec "unexpected signature algorithm HS256".
-data "authentik_certificate_key_pair" "default" {
-  name = "authentik Self-signed Certificate"
-}
-
-resource "authentik_provider_oauth2" "coroot" {
-  name               = local.app_slug
-  client_id          = local.app_slug
-  client_secret      = random_password.coroot_client_secret.result
-  grant_types        = ["authorization_code"]
-  authorization_flow = data.authentik_flow.default_authorization_flow.id
-  invalidation_flow  = data.authentik_flow.default_invalidation_flow.id
-  signing_key        = data.authentik_certificate_key_pair.default.id
-
-  property_mappings = [
-    data.authentik_property_mapping_provider_scope.openid.id,
-    data.authentik_property_mapping_provider_scope.email.id,
-    data.authentik_property_mapping_provider_scope.profile.id,
-  ]
-
-  allowed_redirect_uris = [
-    {
-      matching_mode     = "strict"
-      redirect_uri_type = "authorization"
-      url               = "https://${local.hostname}/sso/oidc"
-    },
-  ]
-}
-
-resource "authentik_application" "coroot" {
-  name              = local.app_name
-  slug              = local.app_slug
-  protocol_provider = authentik_provider_oauth2.coroot.id
-  meta_launch_url   = "https://${local.hostname}/"
-
-  # Pas de policy binding par defaut : tout utilisateur Authentik peut se
-  # connecter et arrive avec le role Coroot "Viewer". Ajouter un groupe +
-  # policy binding ici si l'acces doit etre restreint.
-  meta_icon = "https://coroot.com/static/img/coroot_512.png"
-  # The portal folder is managed manually in Authentik.
-  lifecycle {
-    ignore_changes = [group]
-  }
+moved {
+  from = authentik_application.coroot
+  to   = module.oidc.authentik_application.application
 }

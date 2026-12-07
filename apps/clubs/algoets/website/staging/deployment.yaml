@@ -21,8 +21,6 @@ spec:
         fsGroup: 1000
         seccompProfile:
           type: RuntimeDefault
-      imagePullSecrets:
-        - name: ghcr-clubcedille-secret
       containers:
         - name: website
           image: ghcr.io/clubcedille/algoets-website:staging

@@ -1,0 +1,31 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: penpot
+  namespace: argocd
+  annotations:
+    link.argocd.argoproj.io/httpproxy: "penpot.prodv2.cedille.club|https://penpot.prodv2.cedille.club"
+    argocd.argoproj.io/sync-wave: "2"
+    k8s.cedille.club/club: penpot
+  labels:
+    k8s.cedille.club/club: penpot
+spec:
+  project: k8s-shared
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: penpot
+  source:
+    path: apps/penpot
+    repoURL: https://github.com/ClubCedille/k8s-shared
+    targetRevision: HEAD
+  syncPolicy:
+    automated:
+      prune: false
+      selfHeal: false
+    syncOptions:
+      - CreateNamespace=true
+    managedNamespaceMetadata:
+      labels:
+        k8s.cedille.club/club: penpot
+      annotations:
+        k8s.cedille.club/club: penpot

@@ -1,0 +1,90 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ragflow-tei
+  annotations:
+    # TEI CPU : --max-batch-tokens 2048 (validé par mesure sur ce nœud).
+    # A défaut, le warmup d'un forward-pass de 16384 tokens (défaut) sur un
+    # Xeon sans AVX-512 dure ~25 min et déborde le budget du startup probe
+    # (30 min) -> boucle de restart. Avec 2048, le warmup dure ~2 min et le
+    # pod est prêt. La mémoire reste modeste (~3-4 Go).
+    kube-score/ignore: pod-networkpolicy,container-security-context-user-group-id,container-security-context-readonlyrootfilesystem,container-image-pull-policy,container-image-tag
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: ragflow-tei
+  template:
+    metadata:
+      labels:
+        app: ragflow-tei
+        app.kubernetes.io/part-of: ragflow
+    spec:
+      # Nœud dédié à l'embedding : seul ce workload tolère son taint.
+      nodeSelector:
+        cedille.club/ragflow-embedding: dedicated
+      tolerations:
+        - key: cedille.club/ragflow-embedding
+          operator: Equal
+          value: dedicated
+          effect: NoSchedule
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir: {}
+      containers:
+        - name: tei
+          image: infiniflow/text-embeddings-inference:cpu-1.8
+          imagePullPolicy: IfNotPresent
+          args:
+            - --model-id
+            - Qwen/Qwen3-Embedding-0.6B
+            - --auto-truncate
+            # Réduit le warmup CPU (Xeon sans AVX-512) : 2048 -> ~2 min au
+            # lieu de ~25 min avec le défaut 16384, et evite le depassement
+            # du budget du startup probe. Suffisant pour du RAG (chunks < 512).
+            - --max-batch-tokens
+            - "2048"
+          ports:
+            - name: http
+              containerPort: 80
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 180
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: "4"
+              memory: 28Gi
+              ephemeral-storage: 2Gi
+            limits:
+              cpu: "8"
+              memory: 40Gi
+              ephemeral-storage: 8Gi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+            capabilities:
+              drop:
+                - ALL
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
