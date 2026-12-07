@@ -14,8 +14,6 @@ spec:
       labels:
         app: esports
     spec:
-      imagePullSecrets:
-        - name: ghcr-clubcedille-secret
       volumes:
         - name: nginx-cache
           emptyDir: {}
