@@ -17,6 +17,8 @@ spec:
       labels:
         app: dci-remboursements-backend
     spec:
+      imagePullSecrets:
+        - name: ghcr-clubcedille-secret
       volumes:
         # config.py materialise la cle privee Entra dans un fichier temporaire.
         - name: tmp

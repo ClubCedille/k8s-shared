@@ -3,6 +3,9 @@ kind: Kustomization
 
 namespace: kyverno
 
+resources:
+  - policies
+
 helmCharts:
   - name: kyverno
     repo: https://kyverno.github.io/kyverno
