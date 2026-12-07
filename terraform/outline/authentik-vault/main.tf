@@ -102,32 +102,32 @@ resource "vault_kv_secret" "outline-postgresql" {
 
 moved {
   from = random_password.outline_client_secret["capra"]
-  to   = module.oidc["capra"].random_password.client_secret
+  to   = module.oidc["capra"].random_password.client_secret[0]
 }
 
 moved {
   from = random_password.outline_client_secret["chinook"]
-  to   = module.oidc["chinook"].random_password.client_secret
+  to   = module.oidc["chinook"].random_password.client_secret[0]
 }
 
 moved {
   from = random_password.outline_client_secret["conjure"]
-  to   = module.oidc["conjure"].random_password.client_secret
+  to   = module.oidc["conjure"].random_password.client_secret[0]
 }
 
 moved {
   from = random_password.outline_client_secret["dci"]
-  to   = module.oidc["dci"].random_password.client_secret
+  to   = module.oidc["dci"].random_password.client_secret[0]
 }
 
 moved {
   from = random_password.outline_client_secret["integrale"]
-  to   = module.oidc["integrale"].random_password.client_secret
+  to   = module.oidc["integrale"].random_password.client_secret[0]
 }
 
 moved {
   from = random_password.outline_client_secret["piranha"]
-  to   = module.oidc["piranha"].random_password.client_secret
+  to   = module.oidc["piranha"].random_password.client_secret[0]
 }
 
 moved {

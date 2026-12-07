@@ -61,7 +61,7 @@ resource "vault_kv_secret" "matomo_oidc_secret" {
 
 moved {
   from = random_password.matomo_client_secret
-  to   = module.oidc.random_password.client_secret
+  to   = module.oidc.random_password.client_secret[0]
 }
 
 moved {

@@ -80,7 +80,7 @@ resource "authentik_policy_binding" "nodered_summercamp_access" {
 
 moved {
   from = random_password.nodered_client_secret
-  to   = module.oidc.random_password.client_secret
+  to   = module.oidc.random_password.client_secret[0]
 }
 
 moved {

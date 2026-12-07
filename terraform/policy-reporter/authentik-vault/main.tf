@@ -95,7 +95,7 @@ resource "authentik_policy_binding" "policy_reporter_access" {
 
 moved {
   from = random_password.policy_reporter_client_secret
-  to   = module.oidc.random_password.client_secret
+  to   = module.oidc.random_password.client_secret[0]
 }
 
 moved {

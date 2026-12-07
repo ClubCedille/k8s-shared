@@ -64,7 +64,7 @@ resource "vault_kv_secret" "hi_events_oidc_secret" {
 
 moved {
   from = random_password.hi_events_client_secret
-  to   = module.oidc.random_password.client_secret
+  to   = module.oidc.random_password.client_secret[0]
 }
 
 moved {

@@ -78,7 +78,7 @@ resource "vault_kv_secret" "coder_oidc_secret" {
 
 moved {
   from = random_password.coder_client_secret
-  to   = module.oidc.random_password.client_secret
+  to   = module.oidc.random_password.client_secret[0]
 }
 
 moved {

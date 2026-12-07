@@ -18,6 +18,8 @@ terraform {
 }
 
 resource "random_password" "client_secret" {
+  count = var.create_client_secret ? 1 : 0
+
   length           = 48
   special          = true
   override_special = "!-_="
@@ -64,7 +66,7 @@ locals {
 
   client_secret = (
     var.create_client_secret
-    ? random_password.client_secret.result
+    ? random_password.client_secret[0].result
     : null
   )
 

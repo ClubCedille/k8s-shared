@@ -115,7 +115,7 @@ resource "vault_kv_secret" "inventree_sso" {
 
 moved {
   from = random_password.inventree_client_secret
-  to   = module.oidc.random_password.client_secret
+  to   = module.oidc.random_password.client_secret[0]
 }
 
 moved {
