@@ -10,10 +10,7 @@ images:
   - name: ghcr.io/ggml-org/llama.cpp
     newTag: server
     digest: sha256:e67d88af487390098c76d7982b1761484339fa147b7e41d3c64ae1318759f78b
-labels:
-  - pairs:
-      k8s.cedille.club/club: applets
-    includeSelectors: false
-    includeTemplates: true
+components:
+  - ../components/club-label
 commonAnnotations:
   k8s.cedille.club/club: applets
