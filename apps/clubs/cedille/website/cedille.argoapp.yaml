@@ -1,24 +1,25 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: data-acq-shared
+  name: cedille
   namespace: argocd
   annotations:
-    link.argocd.argoproj.io/httpproxy: "grafana.prodv2.cedille.club|https://grafana.prodv2.cedille.club"
-    link.argocd.argoproj.io/httpproxy-2: "influxdb.prodv2.cedille.club|https://influxdb.prodv2.cedille.club"
-    k8s.cedille.club/club: "comets"
+    link.argocd.argoproj.io/httpproxy: "cedille.etsmtl.ca|https://cedille.etsmtl.ca"
+    k8s.cedille.club/club: "cedille"
     argocd.argoproj.io/sync-wave: "2"
+    argocd-image-updater.argoproj.io/image-list: webapp=ghcr.io/clubcedille/cedille.etsmtl.ca:latest
+    argocd-image-updater.argoproj.io/webapp.update-strategy: digest
   labels:
-    k8s.cedille.club/club: comets
+    k8s.cedille.club/club: cedille
 spec:
   project: k8s-shared
   destination:
     server: https://kubernetes.default.svc
-    namespace: data-acq
+    namespace: cedille
   source:
     repoURL: https://github.com/ClubCedille/k8s-shared
+    path: apps/clubs/cedille/website/prod
     targetRevision: HEAD
-    path: apps/clubs/comets/data_acq
   syncPolicy:
     syncOptions:
       - CreateNamespace=true
@@ -27,6 +28,6 @@ spec:
       prune: true
     managedNamespaceMetadata:
       labels:
-        k8s.cedille.club/club: comets
+        k8s.cedille.club/club: cedille
       annotations:
-        k8s.cedille.club/club: comets
+        k8s.cedille.club/club: cedille

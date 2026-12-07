@@ -1,25 +1,24 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: trema-shared
+  name: data-acq
   namespace: argocd
   annotations:
-    link.argocd.argoproj.io/httpproxy: "trema.prodv2.cedille.club|https://trema.prodv2.cedille.club"
+    link.argocd.argoproj.io/httpproxy: "grafana.prodv2.cedille.club|https://grafana.prodv2.cedille.club"
+    link.argocd.argoproj.io/httpproxy-2: "influxdb.prodv2.cedille.club|https://influxdb.prodv2.cedille.club"
+    k8s.cedille.club/club: "comets"
     argocd.argoproj.io/sync-wave: "2"
-    argocd-image-updater.argoproj.io/image-list: trema=ghcr.io/clubcedille/trema:latest
-    argocd-image-updater.argoproj.io/trema.update-strategy: digest
-    k8s.cedille.club/club: trema
   labels:
-    k8s.cedille.club/club: trema
+    k8s.cedille.club/club: comets
 spec:
   project: k8s-shared
   destination:
     server: https://kubernetes.default.svc
-    namespace: trema
+    namespace: data-acq
   source:
     repoURL: https://github.com/ClubCedille/k8s-shared
-    path: apps/clubs/trema/prod
     targetRevision: HEAD
+    path: apps/clubs/comets/data_acq
   syncPolicy:
     syncOptions:
       - CreateNamespace=true
@@ -28,6 +27,6 @@ spec:
       prune: true
     managedNamespaceMetadata:
       labels:
-        k8s.cedille.club/club: trema
+        k8s.cedille.club/club: comets
       annotations:
-        k8s.cedille.club/club: trema
+        k8s.cedille.club/club: comets

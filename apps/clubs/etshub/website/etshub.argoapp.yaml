@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: etshub-shared
+  name: etshub
   namespace: argocd
   annotations:
     link.argocd.argoproj.io/httpproxy: "etshub.prodv2.cedille.club|https://etshub.prodv2.cedille.club"

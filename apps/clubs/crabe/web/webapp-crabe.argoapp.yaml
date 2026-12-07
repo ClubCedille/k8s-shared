@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: webapp-crabe-shared
+  name: webapp-crabe
   namespace: argocd
   annotations:
     link.argocd.argoproj.io/httpproxy: "atelier.crabe.etsmtl.club|https://atelier.crabe.etsmtl.club"
