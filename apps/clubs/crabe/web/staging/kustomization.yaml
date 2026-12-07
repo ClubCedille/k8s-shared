@@ -42,10 +42,7 @@ patches:
       - op: replace
         path: /spec/routes/0/services/0/port
         value: 8000
-labels:
-  - pairs:
-      k8s.cedille.club/club: crabe
-    includeSelectors: false
-    includeTemplates: true
+components:
+  - ../components/club-label
 commonAnnotations:
   k8s.cedille.club/club: crabe
