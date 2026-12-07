@@ -31,7 +31,7 @@ images:
   - name: nats
     newTag: 2.14.2
   - name: apache/kvrocks
-    newTag: 2.16.0
+    newTag: 2.17.0
   - name: infiniflow/infinity
     newTag: v0.7.5-x64-v3
   - name: infiniflow/text-embeddings-inference
