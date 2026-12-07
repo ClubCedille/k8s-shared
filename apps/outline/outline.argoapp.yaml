@@ -3,7 +3,7 @@ kind: Application
 metadata:
   annotations:
     link.argocd.argoproj.io/httpproxy: "wiki.etsmtl.club|https://wiki.etsmtl.club"
-  name: outline-shared
+  name: outline
   namespace: argocd
 spec:
   destination:

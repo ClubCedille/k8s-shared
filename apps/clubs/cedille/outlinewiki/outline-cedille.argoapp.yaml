@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: outline-cedille-shared
+  name: outline-cedille
   namespace: argocd
   annotations:
     link.argocd.argoproj.io/httpproxy: "cedille.etsmtl.club|https://cedille.etsmtl.club"

@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: algoets-website-shared
+  name: algoets-website
   namespace: argocd
   annotations:
     link.argocd.argoproj.io/httpproxy: "algoets.prodv2.cedille.club|https://algoets.prodv2.cedille.club"

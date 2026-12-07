@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: markets-shared
+  name: markets
   namespace: argocd
   annotations:
     link.argocd.argoproj.io/httpproxy: "markets.algoets.ca|https://markets.algoets.ca"
@@ -41,7 +41,7 @@ spec:
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: markets-dev-shared
+  name: markets-dev
   namespace: argocd
   annotations:
     link.argocd.argoproj.io/httpproxy: "markets.dev.cedille.club|https://markets.dev.cedille.club"

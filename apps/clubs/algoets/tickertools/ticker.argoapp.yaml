@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: ticker-shared
+  name: ticker
   namespace: argocd
   annotations:
     link.argocd.argoproj.io/httpproxy: "ticker.algoets.etsmtl.club|https://ticker.algoets.etsmtl.club"

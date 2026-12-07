@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: esports-shared
+  name: esports
   namespace: argocd
   annotations:
     link.argocd.argoproj.io/httpproxy: "esports.prodv2.cedille.club|https://esports.prodv2.cedille.club"

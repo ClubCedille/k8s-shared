@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: ingenieuses-shared
+  name: ingenieuses
   namespace: argocd
   annotations:
     link.argocd.argoproj.io/httpproxy: "ingenieuses.ca|https://ingenieuses.ca"
