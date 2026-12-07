@@ -14,8 +14,6 @@ spec:
       labels:
         app: dci-remboursements-frontend
     spec:
-      imagePullSecrets:
-        - name: ghcr-clubcedille-secret
       volumes:
         - name: nginx-cache
           emptyDir: {}

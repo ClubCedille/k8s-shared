@@ -14,8 +14,6 @@ spec:
       labels:
         app: byzantium-helm
     spec:
-      imagePullSecrets:
-        - name: ghcr-clubcedille-secret
       volumes:
         - name: helm-data
           persistentVolumeClaim:
