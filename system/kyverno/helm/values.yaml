@@ -15,6 +15,12 @@ config:
 # create/update its copies, and they need to create the generic `vault-auth`
 # VaultAuth in every namespace.
 backgroundController:
+  resources:
+    limits:
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
   rbac:
     clusterRole:
       extraResources:
