@@ -77,44 +77,6 @@ resource "authentik_group" "grafana_lanets_viewer" {
   name = "grafana-lanets-viewer"
 }
 
-resource "random_password" "grafana_client_secret" {
-  length           = 48
-  special          = true
-  override_special = "!-_="
-}
-
-resource "vault_kv_secret" "grafana_oidc_secret" {
-  path = local.vault_secret
-
-  data_json = jsonencode({
-    OIDC_CLIENT_ID     = authentik_provider_oauth2.grafana.client_id
-    OIDC_CLIENT_SECRET = authentik_provider_oauth2.grafana.client_secret
-  })
-}
-
-data "authentik_flow" "default_authorization_flow" {
-  slug = "default-provider-authorization-explicit-consent"
-}
-
-data "authentik_flow" "default_invalidation_flow" {
-  slug = "default-provider-invalidation-flow"
-}
-
-data "authentik_property_mapping_provider_scope" "openid" {
-  managed = "goauthentik.io/providers/oauth2/scope-openid"
-}
-
-# The default-managed "email" mapping doesn't set email_verified: true (no
-# email verification flow configured) -- reuse the shared mapping from
-# terraform/authentik/main.tf like terraform/coder/authentik-vault does.
-data "authentik_property_mapping_provider_scope" "email" {
-  name = "cedille-scope-email-verified"
-}
-
-data "authentik_property_mapping_provider_scope" "profile" {
-  managed = "goauthentik.io/providers/oauth2/scope-profile"
-}
-
 # None of the existing apps expose the "groups" claim except Coder's own
 # provider-specific mapping (terraform/coder/authentik-vault) -- property
 # mappings are attached per-provider in Authentik, so Grafana needs its
@@ -125,35 +87,42 @@ resource "authentik_property_mapping_provider_scope" "groups" {
   expression = "return {\"groups\": [group.name for group in user.ak_groups.all()]}"
 }
 
-resource "authentik_provider_oauth2" "grafana" {
-  name               = local.app_slug
-  client_id          = local.app_slug
-  client_secret      = random_password.grafana_client_secret.result
-  grant_types        = ["authorization_code", "refresh_token"]
-  authorization_flow = data.authentik_flow.default_authorization_flow.id
-  invalidation_flow  = data.authentik_flow.default_invalidation_flow.id
-  property_mappings = [
-    data.authentik_property_mapping_provider_scope.openid.id,
-    data.authentik_property_mapping_provider_scope.email.id,
-    data.authentik_property_mapping_provider_scope.profile.id,
+module "oidc" {
+  source = "../../modules/authentik-oidc-app"
+
+  app_slug     = local.app_slug
+  app_name     = local.app_name
+  redirect_uri = "https://${local.hostname}/login/generic_oauth"
+
+  grant_types   = ["authorization_code", "refresh_token"]
+  email_mapping = "verified"
+  meta_icon     = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/grafana.png"
+
+  extra_property_mappings = [
     authentik_property_mapping_provider_scope.groups.id,
-  ]
-  allowed_redirect_uris = [
-    {
-      matching_mode     = "strict"
-      redirect_uri_type = "authorization"
-      url               = "https://${local.hostname}/login/generic_oauth"
-    },
   ]
 }
 
-resource "authentik_application" "grafana" {
-  name              = local.app_name
-  slug              = local.app_slug
-  protocol_provider = authentik_provider_oauth2.grafana.id
-  meta_icon         = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/grafana.png"
-  # The portal folder is managed manually in Authentik.
-  lifecycle {
-    ignore_changes = [group]
-  }
+resource "vault_kv_secret" "grafana_oidc_secret" {
+  path = local.vault_secret
+
+  data_json = jsonencode({
+    OIDC_CLIENT_ID     = module.oidc.client_id
+    OIDC_CLIENT_SECRET = module.oidc.client_secret
+  })
+}
+
+moved {
+  from = random_password.grafana_client_secret
+  to   = module.oidc.random_password.client_secret
+}
+
+moved {
+  from = authentik_provider_oauth2.grafana
+  to   = module.oidc.authentik_provider_oauth2.provider
+}
+
+moved {
+  from = authentik_application.grafana
+  to   = module.oidc.authentik_application.application
 }
