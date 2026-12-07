@@ -1,0 +1,25 @@
+apiVersion: builtin
+kind: LabelTransformer
+metadata:
+  name: club-label
+labels:
+  k8s.cedille.club/club: crabe
+fieldSpecs:
+  - path: metadata/labels
+    create: true
+  - path: spec/template/metadata/labels
+    create: true
+    group: apps
+    kind: Deployment
+  - path: spec/template/metadata/labels
+    create: true
+    group: apps
+    kind: StatefulSet
+  - path: spec/template/metadata/labels
+    create: true
+    group: apps
+    kind: DaemonSet
+  - path: spec/jobTemplate/spec/template/metadata/labels
+    create: true
+    group: batch
+    kind: CronJob
