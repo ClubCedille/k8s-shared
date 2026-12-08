@@ -4,7 +4,7 @@ metadata:
   name: dci-remboursements
 spec:
   virtualhost:
-    fqdn: remboursements.dci.etsmtl.club
+    fqdn: remboursements.dciets.com
     tls:
       secretName: dci-remboursements-tls
       minimumProtocolVersion: "1.3"

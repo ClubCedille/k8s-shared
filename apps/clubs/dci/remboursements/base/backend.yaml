@@ -34,9 +34,9 @@ spec:
                 name: remboursements-secret
           env:
             - name: FRONTEND_URL
-              value: https://remboursements.dci.etsmtl.club
+              value: https://remboursements.dciets.com
             - name: REDIRECT_URI
-              value: https://remboursements.dci.etsmtl.club/api/auth/callback
+              value: https://remboursements.dciets.com/api/auth/callback
             - name: DATABASE_USER
               valueFrom:
                 secretKeyRef:
