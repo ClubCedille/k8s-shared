@@ -2,7 +2,7 @@
 
 Déploiement de [`dciets/summercamp-remboursements`](https://github.com/dciets/summercamp-remboursements)
 (FastAPI + Angular + PostgreSQL + Redis) sur le domaine
-`remboursements.dci.etsmtl.club` (namespace `dci-remboursements`).
+`remboursements.dciets.com` (namespace `dci-remboursements`).
 
 ## Composants
 
@@ -89,8 +89,8 @@ Notes :
   est déjà embarqué dans l'image (`entra-app-public-cert.crt`).
 - `FRONTEND_URL` et `REDIRECT_URI` ne sont pas dans Vault : ce sont des valeurs
   non sensibles posées dans `base/backend.yaml`
-  (`https://remboursements.dci.etsmtl.club` et
-  `https://remboursements.dci.etsmtl.club/api/auth/callback`).
+  (`https://remboursements.dciets.com` et
+  `https://remboursements.dciets.com/api/auth/callback`).
 - Le `DATABASE_URL` est construit dans le manifeste avec le scheme
   `postgresql+psycopg://` (le driver installé est `psycopg` 3, pas `psycopg2` ;
   le `postgresql://` de `compose.yaml` ne fonctionnerait pas tel quel).
