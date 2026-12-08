@@ -5,8 +5,8 @@ metadata:
 spec:
   secretName: dci-remboursements-tls
   issuerRef:
-    name: letsencrypt-etsmtl
+    name: letsencrypt-dciets
     kind: ClusterIssuer
-  commonName: remboursements.dci.etsmtl.club
+  commonName: remboursements.dciets.com
   dnsNames:
-    - remboursements.dci.etsmtl.club
+    - remboursements.dciets.com
