@@ -4,6 +4,8 @@ service:
     port: 22
     type: LoadBalancer
     loadBalancerIP: 142.137.247.76
+    annotations:
+      external-dns.alpha.kubernetes.io/hostname: ssh.git.etsmtl.club
 
 ingress:
   enabled: false
