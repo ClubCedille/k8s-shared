@@ -34,6 +34,10 @@ metadata:
   name: 0-authentik-internal
   annotations:
     external-dns.alpha.kubernetes.io/exclude: "true"
+    # external-dns v0.20 ignore `exclude` et ingressClassName sur les HTTPProxy :
+    # sans target explicite, le conflit avec le proxy public publie l'IP privée
+    # de contour-internal (10.194.24.80) pour auth.etsmtl.club.
+    external-dns.alpha.kubernetes.io/target: "142.137.247.75"
 spec:
   ingressClassName: contour-internal
   virtualhost:
