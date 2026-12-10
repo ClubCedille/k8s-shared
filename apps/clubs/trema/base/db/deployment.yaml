@@ -4,7 +4,8 @@ kind: StatefulSet
 metadata:
   name: mongo
   annotations:
-    kube-score/ignore: pod-networkpolicy
+    # Keep the image's UID/GID 999 for the existing data files; kube-score requires 10000.
+    kube-score/ignore: pod-networkpolicy, container-security-context-user-group-id
 spec:
   serviceName: mongo
   selector:
@@ -16,10 +17,18 @@ spec:
       labels:
         app: mongo
     spec:
+      securityContext:
+        fsGroup: 999
+        fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: mongo
           image: mongo:8.0.0
           imagePullPolicy: Always
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 999
+            runAsGroup: 999
+            readOnlyRootFilesystem: true
           resources:
             requests:
               memory: "128Mi"
@@ -30,6 +39,12 @@ spec:
               cpu: "500m"
               ephemeral-storage: 1Gi
           env:
+            - name: HOME
+              value: /tmp
+            - name: POD_IP
+              valueFrom:
+                fieldRef:
+                  fieldPath: status.podIP
             - name: MONGO_INITDB_ROOT_USERNAME
               value: "trema"
             - name: MONGO_INITDB_ROOT_PASSWORD
@@ -42,6 +57,18 @@ spec:
           volumeMounts:
             - name: storage
               mountPath: /data/db
+            - name: tmp
+              mountPath: /tmp
+          readinessProbe:
+            exec:
+              command:
+                - /bin/sh
+                - -ec
+                # The temporary init server listens on loopback only.
+                - >-
+                  exec mongosh --quiet --host "$POD_IP" --port 27017
+                  --eval 'db.adminCommand({ ping: 1 })'
+            timeoutSeconds: 5
           livenessProbe:
             tcpSocket:
               port: 27017
@@ -53,3 +80,5 @@ spec:
         - name: storage
           persistentVolumeClaim:
             claimName: mongo-pvc
+        - name: tmp
+          emptyDir: {}
