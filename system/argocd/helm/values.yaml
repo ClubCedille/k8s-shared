@@ -383,7 +383,8 @@ configs:
       vs-ssh.visualstudio.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC7Hr1oTWqNqOlzGJOfGJ4NakVyIzf1rXYd4d7wo6jBlkLvCA4odBlL0mDUyZ0/QUfTTqeu+tm22gOsv+VrVTMk6vwRU75gY/y9ut5Mb3bR5BV58dKXyq9A9UeB5Cakehn5Zgm6x1mKoVyf+FFn26iYqXJRgzIZZcZ5V6hrE0Qg39kZm4az48o0AUbf6Sp4SLdvnuMa2sVNwHBboS7EJkm57XQPVU3/QpyNLHbWDdzwtrlS+ez30S3AdYhLKEOxAG8weOnyrtLJAUen9mTkol8oII1edf7mWWbWVf0nBmly21+nZcmCTISQBtdcyPaEno7fFQMDD26/s0lfKob4Kw8H
 
     # -- Additional known hosts for private repositories
-    extraHosts: ''
+    extraHosts: |
+      forgejo-ssh.forgejo.svc.cluster.local ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQDEEt0wxIAI++mNaPlBtjoFslulyBLyyNlIzvt1Zrg/+IbipIds1qzlCnMKawFI4YiP957kX4+hUsB3B4oI/K7UQC4Gmhp73gCBCTBw7b4jc9AxKuXorOIg/GriNL4ekKjFm4swbmglkMKD/Ws9f0FzuaxklWWxrc7CqSVbWrgWzp668spOOdNgxSPqxZmZYxsNG59gYS844onUf9C5A3Gu2n1xjPvQEc43+n0nPSA0fvjiYdA0QOxLv/qNjiF1NyyMPT6Poqzed2mMWRfSgZRXBTcyLW45Ojy2x1yP1YgLBzVvw8Et9CwHBgVOvyXJBlwiCoyeXFZzp8wJ2/1ZTI7Nmuh0+9r7V2LuNyAPjA1o/v70aB2FsRpQPusmbZC6h7sftCF873mglNUH9CbK7TqtXf/XAzyA6OHoAZhFIOxeT0FHR3MZVoaFxOOui5HmhO2R81b/sBo7Y/jA5oCm4qMlQnzfgUUty5hOLoUSuNSMhMhDhmlxiaEYueC4Xn4RT1BGLrmXBmy3laoAWsTPyXl84dPPddlC0w8gYIfbJ3q47soX+FD0W5+HQXSkbB4rGME5+fULHyJkElPoWID5FUZ3r9RKnM/1dG17E81y+IOQtoeH1+dpXBauqKh8hFppid5ZHzsv7iP9Rzg+8env7yjry6GdmOJUdhYCO3V7PKMXhw==
 
   # Repository TLS certificates
   # Ref: https://argo-cd.readthedocs.io/en/stable/operator-manual/declarative-setup/#repositories-using-self-signed-tls-certificates-or-are-signed-by-custom-ca
