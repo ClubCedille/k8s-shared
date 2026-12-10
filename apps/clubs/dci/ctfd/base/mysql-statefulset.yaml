@@ -20,7 +20,6 @@ spec:
         runAsGroup: 1001
         fsGroup: 1001
         runAsNonRoot: true
-        allowPrivilegeEscalation: false
       containers:
         - name: mysql
           image: mysql:9.6.0
@@ -62,7 +61,7 @@ spec:
               memory: 512Mi
               ephemeral-storage: 256Mi
             limits:
-              cpu: 2000m
+              cpu: "2"
               memory: 2Gi
               ephemeral-storage: 1Gi
   volumeClaimTemplates:
