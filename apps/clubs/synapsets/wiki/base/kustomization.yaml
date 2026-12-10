@@ -23,7 +23,8 @@ helmCharts:
           cpu: 200m
           memory: 256Mi
           ephemeral-storage: 512Mi
-      ingress.enabled: false
+      ingress:
+        enabled: false
       postgresql:
         enabled: true
         image:

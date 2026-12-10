@@ -12,7 +12,8 @@ helmCharts:
       resources.limits:
         cpu: 200m
         memory: 256Mi
-      ingress.enabled: false
+      ingress:
+        enabled: false
       # externalPostgresql:
       #   databaseURL: postgresql://postgres:postgres@cnpg-rw.sonia-wikijs.svc.cluster.local:5432/wiki
       postgresql:
