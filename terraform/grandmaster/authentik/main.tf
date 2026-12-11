@@ -27,13 +27,12 @@ provider "authentik" {
 }
 
 locals {
-  # Ces deux groupes sont renommés par le module Authentik, qui s'applique en parallèle.
-  grandmaster_group_aliases = {
-    "grandmaster-capitaine-administratif" = []
-    "grandmaster-capitaine-technique"     = []
-    "grandmaster-gestionnaire-beton"      = ["grandmaster-gestionnaires-beton", "formulemaster-gestionnaires-beton"]
-    "grandmaster-user"                    = ["grandmaster-users", "formulemaster-users"]
-  }
+  grandmaster_groups = [
+    "grandmaster-capitaine-administratif",
+    "grandmaster-capitaine-technique",
+    "grandmaster-gestionnaire-beton",
+    "grandmaster-user",
+  ]
   grandmaster_sphere_groups = [
     "grandmaster-gestionnaire-conception",
     "grandmaster-gestionnaire-fabrication",
@@ -45,22 +44,11 @@ locals {
     "grandmaster-gestionnaire-evenementiel",
     "grandmaster-gestionnaire-multimedia",
   ]
-
-  directory_groups = concat(
-    data.authentik_groups.directory["grandmaster"].groups,
-    data.authentik_groups.directory["formulemaster"].groups,
-  )
-  grandmaster_group_matches = {
-    for name, aliases in local.grandmaster_group_aliases : name => [
-      for group in local.directory_groups : group
-      if contains(concat([name], aliases), group.name)
-    ]
-  }
 }
 
-data "authentik_groups" "directory" {
-  for_each      = toset(["grandmaster", "formulemaster"])
-  search        = each.key
+data "authentik_groups" "grandmaster" {
+  for_each      = toset(local.grandmaster_groups)
+  name          = each.key
   include_users = false
 }
 
@@ -99,16 +87,16 @@ resource "authentik_application" "grandmaster" {
 }
 
 resource "authentik_policy_binding" "grandmaster" {
-  for_each = local.grandmaster_group_matches
+  for_each = data.authentik_groups.grandmaster
 
   target = authentik_application.grandmaster.uuid
-  group  = try(one(each.value).pk, null)
-  order  = index(keys(local.grandmaster_group_aliases), each.key)
+  group  = try(one(each.value.groups).pk, null)
+  order  = index(local.grandmaster_groups, each.key)
 
   lifecycle {
     precondition {
-      condition     = length(each.value) == 1
-      error_message = "Authentik doit contenir exactement un des groupes suivants : ${join(", ", concat([each.key], local.grandmaster_group_aliases[each.key]))}."
+      condition     = length(each.value.groups) == 1
+      error_message = "Authentik doit contenir exactement un groupe nommé ${each.key}."
     }
   }
 }
@@ -118,7 +106,7 @@ resource "authentik_policy_binding" "grandmaster_sphere" {
 
   target = authentik_application.grandmaster.uuid
   group  = each.value.id
-  order  = length(local.grandmaster_group_aliases) + index(local.grandmaster_sphere_groups, each.key)
+  order  = length(local.grandmaster_groups) + index(local.grandmaster_sphere_groups, each.key)
 }
 
 resource "authentik_outpost_provider_attachment" "grandmaster" {
