@@ -38,6 +38,15 @@ spec:
         # le répertoire par un dossier root-écrit : nginx récrée les logs.
         - name: nginx-logs
           emptyDir: {}
+        # Conf nginx surchargée pour autoriser le chemin MCP via le domaine
+        # public. Deux pièges combinés : la garde "localhost" du SDK go-mcp
+        # refuse un Host distant sur une connexion loopback (403), et proxy.conf
+        # ajoute déjà `Host $host` si on la include dans le même bloc (double
+        # Host -> 400 net/http). Le bloc MCP recopie donc proxy.conf sans Host,
+        # avec un seul `Host: localhost`. subPath remplace le fichier seul.
+        - name: ragflow-nginx-conf
+          configMap:
+            name: ragflow-nginx-conf
       containers:
         - name: ragflow
           image: infiniflow/ragflow:v1.0.0
@@ -164,3 +173,6 @@ spec:
               mountPath: /tmp
             - name: nginx-logs
               mountPath: /var/log/nginx
+            - name: ragflow-nginx-conf
+              mountPath: /etc/nginx/conf.d/ragflow.conf
+              subPath: ragflow.conf
