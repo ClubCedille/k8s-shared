@@ -43,7 +43,7 @@ resources:
 helmCharts:
   - name: matrix-synapse
     repo: https://ananace.gitlab.io/charts
-    version: 3.12.43
+    version: 3.12.45
     releaseName: matrix-stack
     namespace: matrix
     valuesFile: matrix-stack/values.yaml

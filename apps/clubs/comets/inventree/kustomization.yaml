@@ -16,7 +16,7 @@ helmCharts:
   - name: inventree
     releaseName: inventree
     repo: https://inventree.github.io/helm-charts
-    version: 0.4.42
+    version: 0.4.44
     namespace: comets-inventree
     valuesFile: helm/values.yaml
 patches:

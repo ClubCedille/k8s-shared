@@ -11,7 +11,7 @@ resources:
   - resources/postgresql.yaml
 helmCharts:
   - name: authentik
-    version: "2026.8"
+    version: "2026.11"
     repo: "https://charts.goauthentik.io"
     releaseName: "authentik"
     namespace: authentik
