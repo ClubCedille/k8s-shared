@@ -25,7 +25,7 @@ images:
   - name: infiniflow/ragflow
     newTag: v1.0.0
   - name: mysql
-    newTag: 8.0.40
+    newTag: 8.4.13
   - name: pgsty/silo
     newTag: RELEASE.2026-08-06T00-00-00Z
   - name: nats
