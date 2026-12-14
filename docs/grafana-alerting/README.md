@@ -22,6 +22,33 @@ pod (voir plus bas pourquoi) :
 > manière (littéral Go template encapsulé dans une chaîne Helm) pour traverser
 > `tpl` sans être évaluées.
 
+## Exclusion des déploiements de PR
+
+Les namespaces éphémères créés automatiquement par les PR
+(`cedille-pr-<numéro>`, par exemple `cedille-pr-302`) ne doivent pas générer
+d'alertes : ils sont temporaires et leur état ne reflète pas la santé du cluster.
+L'exclusion est appliquée **dans les requêtes PromQL** des règles, avec
+`namespace!~"cedille-pr-.*"`, dans `helm/values.yaml` (groupe `kubernetes`).
+
+Sept règles sur onze portent un label `namespace` et sont filtrées :
+`target-down` (labels `up`), `pod-restarting`, `container-oom`,
+`deployment-unavailable`, `container-create-error`, `statefulset-not-ready` et
+`pvc-pending`. Les quatre autres (`node-not-ready`, `node-pressure`,
+`host-filesystem-low`, `host-memory-high`) sont des alertes de nœud/hôte, sans
+dimension `namespace` : elles restent actives.
+
+Le filtre est posé côté requête plutôt que dans une policy de notification :
+les alertes ne sont pas seulement tues dans Discord, elles ne passent jamais en
+état `Alerting` dans Grafana. À noter que `namespace!~"..."` correspond aussi aux
+séries sans label `namespace`, donc les alertes de nœud ne sont pas affectées.
+
+Si de nouveaux préfixes de namespaces de PR apparaissent, il faut les ajouter au
+motif dans **toutes** les requêtes concernées (une seule expression, par exemple
+`namespace!~"cedille-pr-.*|autre-pr-.*"`). Une alternative plus centralisée mais
+moins complète serait une policy de notification avec un contact point « vide »
+: elle empêcherait les messages Discord mais laisserait les alertes firing dans
+l'UI.
+
 Ces ressources sont **provisionnées par fichier** : elles ne sont pas modifiables
 depuis l'UI Grafana (les changements UI sont écrasés au prochain reload). Toute
 modification passe par Git.
