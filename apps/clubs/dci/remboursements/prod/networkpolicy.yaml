@@ -1,0 +1,37 @@
+# L'application n'est plus exposée directement : seul l'outpost Authentik peut
+# l'atteindre. Le frontend nginx doit par contre pouvoir joindre le backend
+# FastAPI (proxy_pass http://backend:8000).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: dci-remboursements
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app
+        operator: In
+        values:
+          - dci-remboursements-frontend
+          - dci-remboursements-backend
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: dci-remboursements-frontend
+      ports:
+        - protocol: TCP
+          port: 8000
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: authentik
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: authentik
+              app.kubernetes.io/instance: authentik
+              app.kubernetes.io/component: server
+      ports:
+        - protocol: TCP
+          port: 80

@@ -1,0 +1,52 @@
+# Front door pour DCI Remboursements : le trafic public arrive ici, Authentik
+# authentifie l'usager puis l'outpost embarqué forwarde vers le frontend de
+# l'application. L'application garde son propre login Entra pour ses intégrations
+# Sharepoint/Graph.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: dci-remboursements-tls
+  namespace: authentik
+spec:
+  secretName: dci-remboursements-tls
+  issuerRef:
+    name: letsencrypt-dciets
+    kind: ClusterIssuer
+  commonName: remboursements.dciets.com
+  dnsNames:
+    - remboursements.dciets.com
+---
+apiVersion: projectcontour.io/v1
+kind: HTTPProxy
+metadata:
+  name: dci-remboursements
+  namespace: authentik
+spec:
+  virtualhost:
+    fqdn: remboursements.dciets.com
+    tls:
+      secretName: dci-remboursements-tls
+      minimumProtocolVersion: "1.3"
+  routes:
+    - conditions:
+        - prefix: /
+      enableWebsockets: true
+      requestHeadersPolicy:
+        set:
+          - name: X-Forwarded-Host
+            value: "%REQ(:authority)%"
+          - name: X-Forwarded-Proto
+            value: "%REQ(:scheme)%"
+        remove:
+          - X-authentik-uid
+          - X-authentik-name
+          - X-authentik-email
+          - X-authentik-username
+          - X-authentik-groups
+      # Les uploads de factures (~450 Mo) peuvent prendre plusieurs minutes.
+      timeoutPolicy:
+        idle: 610s
+        response: 610s
+      services:
+        - name: authentik-server
+          port: 80

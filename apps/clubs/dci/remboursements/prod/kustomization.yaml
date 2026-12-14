@@ -3,10 +3,30 @@ kind: Kustomization
 namespace: dci-remboursements
 resources:
   - certificate.yaml
-  - httpproxy.yaml
+  - networkpolicy.yaml
+  - nginx-configmap.yaml
   - postgres.yaml
   - vault.yaml
   - ../base
+patches:
+  # La configuration nginx de l'image est remplacée pour conserver les
+  # timeouts 600s de l'ancien HTTPProxy (voir nginx-configmap.yaml).
+  - target:
+      kind: Deployment
+      name: dci-remboursements-frontend
+    patch: |-
+      - op: add
+        path: /spec/template/spec/volumes/-
+        value:
+          name: nginx-config
+          configMap:
+            name: dci-remboursements-nginx
+      - op: add
+        path: /spec/template/spec/containers/0/volumeMounts/-
+        value:
+          name: nginx-config
+          mountPath: /etc/nginx/conf.d/default.conf
+          subPath: default.conf
 labels:
   - pairs:
       k8s.cedille.club/club: dci

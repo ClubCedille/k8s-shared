@@ -8,6 +8,8 @@ Kubernetes partagé via `~/.kube/config`:
 - `outline/authentik-vault/`, `nodered/authentik-vault/`, `coder/authentik-vault/`,
   `coroot/authentik-vault/`, `matomo/authentik-vault/`, `penpot/authentik-vault/`,
   `hi-events/authentik-vault/`, `policy-reporter/authentik-vault/` — applications OIDC + secrets Vault.
+- `grandmaster/authentik/`, `dci-remboursements/authentik/` — fournisseurs proxy
+  + outpost embarqué (application derrière Authentik, sans code OIDC dans l'app).
 
 Le workflow `.github/workflows/apply-tf.yml` détecte les changements et
 applique les modules concernés lorsqu'un changement est intégré à `main`.
