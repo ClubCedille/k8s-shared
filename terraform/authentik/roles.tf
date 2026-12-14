@@ -33,3 +33,9 @@ resource "authentik_rbac_role" "exec" {
 resource "authentik_rbac_role" "mcp" {
   name = "mcp"
 }
+
+# Rôle dédié aux designers de défis summercamp (voir le groupe du même nom
+# dans groups.tf et l'application proxy dci-remboursements).
+resource "authentik_rbac_role" "summercamp_chal_designers" {
+  name = "summercamp-chal-designers"
+}

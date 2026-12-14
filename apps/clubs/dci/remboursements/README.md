@@ -13,9 +13,17 @@ Déploiement de [`dciets/summercamp-remboursements`](https://github.com/dciets/s
 | Redis (cache) | `redis:7.0` | `redis:6379` |
 | PostgreSQL (CNPG) | `ghcr.io/cloudnative-pg/postgresql:17.2` | `dci-remboursements-postgresql-rw:5432` |
 
-Le HTTPProxy route `/api` vers le backend et `/` vers le frontend. Les noms de
-services `backend` et `redis` sont hardcodés dans l'application (`nginx.conf` et
-`cache.py`) : ils ne doivent pas être renommés.
+L'accès public passe par Authentik : le HTTPProxy de `remboursements.dciets.com`
+vit dans le namespace `authentik` (`apps/authentik/resources/dci-remboursements.yaml`)
+et envoie le trafic à l'outpost embarqué, qui forwarde vers le service `frontend`.
+Seuls les membres du groupe Authentik `summercamp-chal-designers` (rôle du même
+nom, gérés dans `terraform/authentik/`) peuvent entrer. L'application conserve
+son login Microsoft Entra pour ses intégrations Sharepoint/Graph : l'usager peut
+donc avoir deux connexions à faire. Les timeouts 600s sur `/api` sont conservés
+via `prod/nginx-configmap.yaml` (nginx fait maintenant le proxy vers `backend`).
+
+Les noms de services `backend` et `redis` sont hardcodés dans l'application
+(`nginx.conf` et `cache.py`) : ils ne doivent pas être renommés.
 
 `argocd-image-updater` pince les deux images GHCR sur leur digest
 (stratégie `digest`, pull secret `argocd/ghcr-clubcedille-secret`).
