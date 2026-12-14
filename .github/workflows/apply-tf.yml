@@ -50,6 +50,8 @@ jobs:
             dir: terraform/policy-reporter/authentik-vault
           - name: dependency-track
             dir: terraform/dependency-track/authentik-vault
+          - name: dci-remboursements
+            dir: terraform/dci-remboursements/authentik
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -129,7 +131,7 @@ jobs:
         uses: clubcedille/cedille-workflows/.github/actions/tofu-plan-summary@master
         with:
           plans-dir: plans
-          expected-modules: "authentik,grandmaster,outline,nodered,coder,coroot,matomo,penpot,inventree,hi-events,policy-reporter,dependency-track"
+          expected-modules: "authentik,grandmaster,outline,nodered,coder,coroot,matomo,penpot,inventree,hi-events,policy-reporter,dependency-track,dci-remboursements"
 
   apply:
     needs: plan
@@ -166,6 +168,8 @@ jobs:
             dir: terraform/policy-reporter/authentik-vault
           - name: dependency-track
             dir: terraform/dependency-track/authentik-vault
+          - name: dci-remboursements
+            dir: terraform/dci-remboursements/authentik
     steps:
       - name: Checkout
         uses: actions/checkout@v4

@@ -7,6 +7,7 @@ resources:
   - resources/certificate.yaml
   - resources/httpproxy.yaml
   - resources/grandmaster.yaml
+  - resources/dci-remboursements.yaml
   - resources/pvc.yaml
   - resources/postgresql.yaml
 helmCharts:

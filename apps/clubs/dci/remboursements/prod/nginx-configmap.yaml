@@ -1,0 +1,29 @@
+# Le proxy Authentik forwarde tout le trafic vers le service frontend. nginx
+# devient donc le reverse-proxy de /api : on reprend la config de l'image
+# (sc-remboursement-frontend/nginx.conf) en ajoutant les timeouts qui étaient
+# portés par le HTTPProxy Contour (600s pour les uploads de factures ~450 Mo).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dci-remboursements-nginx
+data:
+  default.conf: |
+    server {
+      listen 80;
+
+      location /api/ {
+        proxy_pass http://backend:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        client_max_body_size 450M;
+        proxy_connect_timeout 610s;
+        proxy_send_timeout 610s;
+        proxy_read_timeout 610s;
+      }
+
+      location / {
+        root /usr/share/nginx/html;
+        try_files $uri $uri/ /index.html;
+      }
+    }
