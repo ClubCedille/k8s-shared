@@ -6,7 +6,7 @@ metadata:
     gatus.cedille/protocol: "tcp"
 spec:
   virtualhost:
-    fqdn: calidum-rotae.prodv2.cedille.club
+    fqdn: calidum-rotae.cedille.club
     tls:
       secretName: calidum-rotae-service-tls
       minimumProtocolVersion: "1.3"

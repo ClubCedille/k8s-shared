@@ -7,6 +7,6 @@ spec:
   issuerRef:
     name: letsencrypt-http
     kind: ClusterIssuer
-  commonName: calidum-rotae.prodv2.cedille.club
+  commonName: calidum-rotae.cedille.club
   dnsNames:
-    - calidum-rotae.prodv2.cedille.club
+    - calidum-rotae.cedille.club
