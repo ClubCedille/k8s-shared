@@ -42,10 +42,16 @@ data "authentik_outpost" "embedded" {
   name = "authentik Embedded Outpost"
 }
 
-# Groupe créé dans le root terraform/authentik (voir groups.tf).
-data "authentik_group" "summercamp_chal_designers" {
-  name          = "summercamp-chal-designers"
-  include_users = false
+# Le rôle et le groupe sont définis dans CE root : sinon le plan de cette
+# application échoue tant que le root central n'a pas été appliqué (et le CI
+# passe l'apply de tous les roots si un seul plan échoue).
+resource "authentik_rbac_role" "summercamp_chal_designers" {
+  name = "summercamp-chal-designers"
+}
+
+resource "authentik_group" "summercamp_chal_designers" {
+  name  = "summercamp-chal-designers"
+  roles = [authentik_rbac_role.summercamp_chal_designers.id]
 }
 
 resource "authentik_provider_proxy" "dci_remboursements" {
@@ -67,7 +73,7 @@ resource "authentik_application" "dci_remboursements" {
 
 resource "authentik_policy_binding" "summercamp_chal_designers_access" {
   target = authentik_application.dci_remboursements.uuid
-  group  = data.authentik_group.summercamp_chal_designers.id
+  group  = authentik_group.summercamp_chal_designers.id
   order  = 0
 }
 
