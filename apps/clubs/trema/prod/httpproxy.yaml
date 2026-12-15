@@ -6,7 +6,7 @@ metadata:
     gatus.cedille/protocol: "tcp"
 spec:
   virtualhost:
-    fqdn: trema.prodv2.cedille.club
+    fqdn: trema.cedille.club
     tls:
       secretName: trema-tls
       minimumProtocolVersion: "1.3"

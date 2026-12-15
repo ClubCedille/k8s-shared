@@ -7,6 +7,6 @@ spec:
   issuerRef:
     name: letsencrypt-http
     kind: ClusterIssuer
-  commonName: trema.prodv2.cedille.club
+  commonName: trema.cedille.club
   dnsNames:
-    - trema.prodv2.cedille.club
+    - trema.cedille.club
