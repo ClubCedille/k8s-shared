@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: cedille-grav
+  namespace: argocd
+  labels:
+    k8s.cedille.club/club: "cedille"
+    k8s.cedille.club/id: "1628e560f30ac5c8995e012607f706d73c3230db"
+  annotations:
+    k8s.cedille.club/id: "1628e560f30ac5c8995e012607f706d73c3230db"
+    k8s.cedille.club/club: "cedille"
+    argocd.argoproj.io/sync-wave: "2"
+    link.argocd.argoproj.io/httpproxy: "test-s3-cedille-tilde.etsmtl.club|https://test-s3-cedille-tilde.etsmtl.club"
+    argocd-image-updater.argoproj.io/image-list: website=ghcr.io/clubcedille/grav:latest
+    argocd-image-updater.argoproj.io/website.update-strategy: digest
+spec:
+  project: k8s-shared
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: cedille-grav
+  source:
+    repoURL: https://github.com/ClubCedille/k8s-shared
+    path: apps/clubs/cedille/grav/prod
+    targetRevision: HEAD
+  syncPolicy:
+    managedNamespaceMetadata:
+      labels:
+        k8s.cedille.club/club: "cedille"
+        k8s.cedille.club/id: "1628e560f30ac5c8995e012607f706d73c3230db"
+      annotations:
+        k8s.cedille.club/id: "1628e560f30ac5c8995e012607f706d73c3230db"
+        k8s.cedille.club/club: "cedille"
+    syncOptions:
+      - CreateNamespace=true
+    automated:
+      selfHeal: true
+      prune: true
