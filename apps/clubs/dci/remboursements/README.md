@@ -17,10 +17,18 @@ L'accès public passe par Authentik : le HTTPProxy de `remboursements.dciets.com
 vit dans le namespace `authentik` (`apps/authentik/resources/dci-remboursements.yaml`)
 et envoie le trafic à l'outpost embarqué, qui forwarde vers le service `frontend`.
 Seuls les membres du groupe Authentik `summercamp-chal-designers` (rôle du même
-nom, gérés dans `terraform/authentik/`) peuvent entrer. L'application conserve
-son login Microsoft Entra pour ses intégrations Sharepoint/Graph : l'usager peut
+nom, gérés dans `terraform/dci-remboursements/authentik/`) peuvent entrer.
+L'application conserve son login Microsoft Entra pour ses intégrations
+Sharepoint/Graph : l'usager peut
 donc avoir deux connexions à faire. Les timeouts 600s sur `/api` sont conservés
 via `prod/nginx-configmap.yaml` (nginx fait maintenant le proxy vers `backend`).
+
+Comme le flux de login Authentik tourne sur l'hôte proxifié, la source OAuth
+`ets-azuread` envoie à Microsoft le callback
+`https://remboursements.dciets.com/source/oauth/callback/ets-azuread/`. Cette URI
+doit être ajoutée (plateforme **Web**) à l'app registration Entra utilisée par la
+source, en plus de `https://auth.etsmtl.club/source/oauth/callback/ets-azuread/`,
+sinon Microsoft renvoie `AADSTS50011`.
 
 Les noms de services `backend` et `redis` sont hardcodés dans l'application
 (`nginx.conf` et `cache.py`) : ils ne doivent pas être renommés.

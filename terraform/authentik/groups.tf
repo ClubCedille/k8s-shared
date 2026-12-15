@@ -104,12 +104,6 @@ resource "authentik_group" "summercamp" {
   name = "summercamp"
 }
 
-# Accès à dci-remboursements (et aux outils de design de défis summercamp).
-resource "authentik_group" "summercamp_chal_designers" {
-  name  = "summercamp-chal-designers"
-  roles = [authentik_rbac_role.summercamp_chal_designers.id]
-}
-
 resource "authentik_group" "grandmaster_capitaines" {
   name = "grandmaster-capitaines"
 }
