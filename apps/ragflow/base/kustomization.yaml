@@ -23,7 +23,7 @@ resources:
 
 images:
   - name: infiniflow/ragflow
-    newTag: v1.0.0
+    newTag: v1.1.0
   - name: mysql
     newTag: 8.0.40
   - name: pgsty/silo
