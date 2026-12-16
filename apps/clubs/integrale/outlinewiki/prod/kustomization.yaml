@@ -7,13 +7,8 @@ resources:
   - vault.yaml
   - ../base
 
-labels:
-  - pairs:
-      k8s.cedille.club/club: "integrale"
-      k8s.cedille.club/id: "abf48f98c19c16143efd0a76d7b2aaa16c203648"
-    includeSelectors: false
-    includeTemplates: true
-
+components:
+  - ../../../../../bases/club-labels/integrale-id
 commonAnnotations:
   k8s.cedille.club/id: "abf48f98c19c16143efd0a76d7b2aaa16c203648"
   k8s.cedille.club/club: "integrale"

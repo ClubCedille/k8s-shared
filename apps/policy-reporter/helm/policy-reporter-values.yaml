@@ -73,12 +73,16 @@ plugin:
       timeoutSeconds: 3
       periodSeconds: 10
       failureThreshold: 3
+      # Le defaut du chart definit httpGet; mettre null l'efface lors du merge
+      # Helm pour ne garder que la sonde TCP valide.
+      httpGet: null
       tcpSocket:
         port: http
     readinessProbe:
       timeoutSeconds: 3
       periodSeconds: 10
       failureThreshold: 3
+      httpGet: null
       tcpSocket:
         port: http
     resources:

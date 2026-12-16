@@ -7,8 +7,6 @@ metadata:
 spec:
   serviceName: ragflow-minio
   replicas: 1
-  strategy:
-    type: Recreate
   selector:
     matchLabels:
       app: ragflow-minio

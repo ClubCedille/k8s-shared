@@ -8,8 +8,6 @@ metadata:
 spec:
   serviceName: ragflow-mysql
   replicas: 1
-  strategy:
-    type: Recreate
   selector:
     matchLabels:
       app: ragflow-mysql

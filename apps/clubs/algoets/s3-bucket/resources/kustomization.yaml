@@ -5,10 +5,7 @@ resources:
   - networking.yaml
   - bucket-policy-job.yaml
   - bucket-policy-reconcile-cronjob.yaml
-labels:
-  - pairs:
-      k8s.cedille.club/club: algoets
-    includeSelectors: false
-    includeTemplates: true
+components:
+  - ../../../../../bases/club-labels/algoets
 commonAnnotations:
   k8s.cedille.club/club: algoets

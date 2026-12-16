@@ -54,10 +54,7 @@ patches:
       - op: replace
         path: /spec/template/spec/containers/0/readinessProbe/httpGet/path
         value: /accueil
-labels:
-  - pairs:
-      k8s.cedille.club/club: crabe
-    includeSelectors: false
-    includeTemplates: true
+components:
+  - ../../../../../bases/club-labels/crabe
 commonAnnotations:
   k8s.cedille.club/club: crabe

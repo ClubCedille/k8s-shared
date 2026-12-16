@@ -6,10 +6,7 @@ resources:
   - postgres.yaml
   - vault.yaml
   - ../base
-labels:
-  - pairs:
-      k8s.cedille.club/club: dci
-    includeSelectors: false
-    includeTemplates: true
+components:
+  - ../../../../../bases/club-labels/dci
 commonAnnotations:
   k8s.cedille.club/club: dci

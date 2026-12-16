@@ -9,8 +9,6 @@ metadata:
 spec:
   serviceName: omniroute
   replicas: 1
-  strategy:
-    type: Recreate
   selector:
     matchLabels:
       app: omniroute

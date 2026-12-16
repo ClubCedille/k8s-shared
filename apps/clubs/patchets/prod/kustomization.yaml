@@ -5,10 +5,7 @@ resources:
   - httpproxy.yaml
   - certificate.yaml
   - ../base
-labels:
-  - pairs:
-      k8s.cedille.club/club: patchets
-    includeSelectors: false
-    includeTemplates: true
+components:
+  - ../../../../bases/club-labels/patchets
 commonAnnotations:
   k8s.cedille.club/club: patchets

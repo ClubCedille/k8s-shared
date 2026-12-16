@@ -5,10 +5,7 @@ resources:
   - httpproxy.yaml
   - certificate.yaml
 namespace: habitek
-labels:
-  - pairs:
-      k8s.cedille.club/club: habitek
-    includeSelectors: false
-    includeTemplates: true
+components:
+  - ../../../../../bases/club-labels/habitek
 commonAnnotations:
   k8s.cedille.club/club: habitek

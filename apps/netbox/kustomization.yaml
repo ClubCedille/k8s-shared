@@ -14,3 +14,14 @@ helmCharts:
     releaseName: "netbox"
     namespace: netbox
     valuesFile: "helm/values.yaml"
+patches:
+  # Le chart rend toujours `subPath: ""` pour le montage media, mais l'API
+  # K8s omet ce champ vide -> drift permanent. On le retire explicitement.
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: netbox
+    patch: |-
+      - op: remove
+        path: /spec/template/spec/containers/0/volumeMounts/4/subPath

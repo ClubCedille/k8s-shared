@@ -10,8 +10,6 @@ metadata:
 spec:
   serviceName: ragflow
   replicas: 1
-  strategy:
-    type: Recreate
   selector:
     matchLabels:
       app: ragflow

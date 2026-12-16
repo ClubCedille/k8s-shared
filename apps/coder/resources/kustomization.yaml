@@ -13,3 +13,4 @@ resources:
   - postgres.yaml
   - vault.yaml
   - workspaces-namespace.yaml
+  - coder-poc-namespace.yaml

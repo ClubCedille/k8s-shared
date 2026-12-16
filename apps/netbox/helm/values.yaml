@@ -85,11 +85,29 @@ extraVolumeMounts:
 
 livenessProbe:
   enabled: true
-  path: "/"
   initialDelaySeconds: 360
   periodSeconds: 15
   timeoutSeconds: 5
   failureThreshold: 3
+
+# Explicite (sinon presets du chart) et aligné sur les valeurs vivantes :
+# la quantité mémoire 1Gi est canonique côté API (1024Mi y devient 1Gi).
+resources:
+  requests:
+    cpu: 500m
+    memory: 1Gi
+    ephemeral-storage: 50Mi
+  limits:
+    cpu: 750m
+    memory: 1536Mi
+    ephemeral-storage: 2Gi
+
+readinessProbe:
+  initialDelaySeconds: null
+
+podSecurityContext:
+  sysctls: null
+  supplementalGroups: null
 
 worker:
   livenessProbe:
