@@ -6,7 +6,10 @@ resources:
   - postgres.yaml
   - vault.yaml
   - ../base
-components:
-  - ../../../../../bases/club-labels/conjure
+labels:
+  - pairs:
+      k8s.cedille.club/club: conjure
+    includeSelectors: false
+    includeTemplates: true
 commonAnnotations:
   k8s.cedille.club/club: conjure

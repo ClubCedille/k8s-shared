@@ -27,7 +27,10 @@ patches:
           name: nginx-config
           mountPath: /etc/nginx/conf.d/default.conf
           subPath: default.conf
-components:
-  - ../../../../../bases/club-labels/dci
+labels:
+  - pairs:
+      k8s.cedille.club/club: dci
+    includeSelectors: false
+    includeTemplates: true
 commonAnnotations:
   k8s.cedille.club/club: dci
