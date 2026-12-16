@@ -62,7 +62,7 @@ spec:
                   ephemeral-storage: 128Mi
                 limits:
                   cpu: "1"
-                  memory: 512Mi
+                  memory: 4Gi
                   # Must comfortably exceed the "scratch" emptyDir's sizeLimit
                   # (20Gi): the kubelet counts the mounted emptyDir's usage
                   # against this container's ephemeral-storage limit too, on
@@ -101,7 +101,7 @@ spec:
                   ephemeral-storage: 128Mi
                 limits:
                   cpu: "1"
-                  memory: 512Mi
+                  memory: 4Gi
                   # See fetch-isos above: must comfortably exceed the
                   # scratch emptyDir's sizeLimit, not just this container's
                   # own writes.
@@ -137,7 +137,7 @@ spec:
                   ephemeral-storage: 128Mi
                 limits:
                   cpu: "1"
-                  memory: 512Mi
+                  memory: 4Gi
                   # See fetch-isos above: must comfortably exceed the
                   # scratch emptyDir's sizeLimit, not just this container's
                   # own writes.
@@ -184,7 +184,7 @@ spec:
                   ephemeral-storage: 256Mi
                 limits:
                   cpu: "1"
-                  memory: 1Gi
+                  memory: 2Gi
                   # Must comfortably exceed the "scratch" emptyDir's own
                   # sizeLimit below: kubelet counts a mounted emptyDir's
                   # usage against the container's ephemeral-storage limit
