@@ -126,7 +126,13 @@ deployment:
     affinity: {}
     volumeMounts: {}
     volumes: {}
-    resources: {}
+    resources:
+      requests:
+        cpu: 100m
+        memory: 512Mi
+      limits:
+        cpu: 500m
+        memory: 1Gi
 
   auth:
     enabled: true
@@ -143,7 +149,13 @@ deployment:
     affinity: {}
     volumeMounts: {}
     volumes: {}
-    resources: {}
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
 
   db:
     enabled: true
@@ -160,7 +172,13 @@ deployment:
     affinity: {}
     volumeMounts: {}
     volumes: {}
-    resources: {}
+    resources:
+      requests:
+        cpu: 250m
+        memory: 256Mi
+      limits:
+        cpu: "1"
+        memory: 1Gi
 
   functions:
     enabled: true
@@ -181,7 +199,13 @@ deployment:
     affinity: {}
     volumeMounts: {}
     volumes: {}
-    resources: {}
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
 
   imgproxy:
     enabled: true
@@ -198,7 +222,13 @@ deployment:
     affinity: {}
     volumeMounts: {}
     volumes: {}
-    resources: {}
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
 
   kong:
     enabled: true
@@ -221,7 +251,13 @@ deployment:
         configMap:
           name: kong-config
 
-    resources: {}
+    resources:
+      requests:
+        cpu: 250m
+        memory: 512Mi
+      limits:
+        cpu: "1"
+        memory: 4Gi
 
   meta:
     enabled: true
@@ -238,7 +274,13 @@ deployment:
     affinity: {}
     volumeMounts: {}
     volumes: {}
-    resources: {}
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
 
   minio:
     enabled: false
@@ -272,7 +314,13 @@ deployment:
     affinity: {}
     volumeMounts: {}
     volumes: {}
-    resources: {}
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
 
   rest:
     enabled: true
@@ -289,7 +337,13 @@ deployment:
     affinity: {}
     volumeMounts: {}
     volumes: {}
-    resources: {}
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
 
   storage:
     enabled: true
@@ -306,7 +360,13 @@ deployment:
     affinity: {}
     volumeMounts: {}
     volumes: {}
-    resources: {}
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
     ## Ignored by chart 0.8.x (env vars come from `environment.storage`
     ## and from the patches in ../../kustomization.yaml). Kept as reference.
     environment:
@@ -343,7 +403,13 @@ deployment:
             topologyKey: kubernetes.io/hostname
     volumeMounts: {}
     volumes: {}
-    resources: {}
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
 
   vector:
     enabled: true
@@ -360,7 +426,13 @@ deployment:
     affinity: {}
     volumeMounts: {}
     volumes: {}
-    resources: {}
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
 
 image:
   analytics:

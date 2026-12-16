@@ -1,22 +1,22 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: veloom-wordpress
+  name: evovelo-wordpress
   namespace: argocd
   annotations:
     link.argocd.argoproj.io/httpproxy: "evovelo.etsmtl.ca|https://evovelo.etsmtl.ca"
-    k8s.cedille.club/club: "veloom"
+    k8s.cedille.club/club: "evovelo"
     argocd.argoproj.io/sync-wave: "2"
   labels:
-    k8s.cedille.club/club: veloom
+    k8s.cedille.club/club: evovelo
 spec:
   project: k8s-shared
   destination:
     server: https://kubernetes.default.svc
-    namespace: veloom
+    namespace: evovelo
   source:
     repoURL: https://github.com/ClubCedille/k8s-shared
-    path: apps/clubs/veloom/wordpress/prod
+    path: apps/clubs/evovelo/wordpress/prod
     targetRevision: HEAD
   syncPolicy:
     syncOptions:
@@ -26,6 +26,6 @@ spec:
       prune: true
     managedNamespaceMetadata:
       labels:
-        k8s.cedille.club/club: veloom
+        k8s.cedille.club/club: evovelo
       annotations:
-        k8s.cedille.club/club: veloom
+        k8s.cedille.club/club: evovelo

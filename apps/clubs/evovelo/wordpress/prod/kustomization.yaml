@@ -3,8 +3,8 @@ kind: Kustomization
 resources:
   - ../base
   - httpproxy-etsmtl.yaml
-namespace: veloom
+namespace: evovelo
 components:
-  - ../../../../../bases/club-labels/veloom
+  - ../../../../../bases/club-labels/evovelo
 commonAnnotations:
-  k8s.cedille.club/club: veloom
+  k8s.cedille.club/club: evovelo

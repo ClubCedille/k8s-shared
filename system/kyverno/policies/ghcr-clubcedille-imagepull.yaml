@@ -10,6 +10,14 @@ metadata:
       Adds the ghcr-clubcedille-secret imagePullSecret to Pods that reference
       an image hosted on the ghcr.io/clubcedille registry.
 spec:
+  # Autogen rewrites matchConditions/ApplyConfiguration for Pod controllers,
+  # but leaves JSONPatch paths untouched. Generated Deployment/ReplicaSet rules
+  # would therefore patch /spec/imagePullSecrets instead of the pod template
+  # and emit "mutation is not applied" PolicyViolations. Pods themselves are
+  # still mutated by the original Pod rule.
+  autogen:
+    podControllers:
+      controllers: []
   matchConstraints:
     resourceRules:
       - apiGroups: [""]

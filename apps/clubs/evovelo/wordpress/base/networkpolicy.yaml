@@ -1,12 +1,12 @@
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: veloom-wordpress-allow-all
-  namespace: veloom
+  name: evovelo-wordpress-allow-all
+  namespace: evovelo
 spec:
   podSelector:
     matchLabels:
-      app: veloom
+      app: evovelo
       tier: frontend
   policyTypes:
     - Ingress
@@ -19,8 +19,8 @@ spec:
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
-  name: veloom-mysql-allow-all
-  namespace: veloom
+  name: evovelo-mysql-allow-all
+  namespace: evovelo
 spec:
   podSelector:
     matchLabels:

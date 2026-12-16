@@ -117,6 +117,21 @@ resource "authentik_group" "grandmaster_users" {
 }
 
 moved {
+  from = authentik_group.club["veloom"]
+  to   = authentik_group.club["evovelo"]
+}
+
+moved {
+  from = authentik_group.exec["veloom"]
+  to   = authentik_group.exec["evovelo"]
+}
+
+moved {
+  from = authentik_rbac_role.exec["veloom"]
+  to   = authentik_rbac_role.exec["evovelo"]
+}
+
+moved {
   from = authentik_group.formulemaster_capitaines
   to   = authentik_group.grandmaster_capitaines
 }

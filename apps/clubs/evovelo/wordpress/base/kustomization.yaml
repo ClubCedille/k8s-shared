@@ -8,4 +8,4 @@ resources:
   - db/statefulset.yaml
   - db/service.yaml
 
-namespace: veloom
+namespace: evovelo

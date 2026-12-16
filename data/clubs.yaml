@@ -37,6 +37,9 @@
 - name: eclipse
   external_sites: []
   quota: 8000
+- name: evovelo
+  external_sites: []
+  quota: 300
 - name: integrale
   external_sites: []
   quota: 200
@@ -61,6 +64,3 @@
 - name: synapse
   external_sites: []
   quota: 500
-- name: veloom
-  external_sites: []
-  quota: 300

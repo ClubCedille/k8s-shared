@@ -13,10 +13,8 @@ with the outliers called out and a target layout to converge on.
 
 > **Mise à jour du 2026-12-16 :** les clusters `k8s-cedille-production-v2` et
 > `k8s-cedille-sandbox` ont été entièrement retirés, ainsi que leurs dépôts et
-> Applications. Les constats résolus depuis l'audit initial (divergences de
-> chemins entre clusters, manifestes `.argoapp.yaml` manquants, suffixe
-> `-shared`, renommage des `ingress.yaml`, conversion de `data_acq`, migration
-> Ingress → HTTPProxy, question Nextcloud) ont été retirés de ce document.
+> Applications. Les constats résolus depuis l'audit initial ont été retirés de
+> ce document.
 
 ---
 
@@ -29,6 +27,10 @@ with the outliers called out and a target layout to converge on.
 
 `k8s-cedille-production-v2` and `k8s-cedille-sandbox` no longer exist; the
 cross-cluster path comparisons from the initial audit are therefore obsolete.
+
+ArgoCD projects are scoped per club on purpose, so each club can be granted
+access to its own Applications through RBAC and project scopes; the project
+breakdown is not an inconsistency.
 
 ---
 
@@ -99,22 +101,10 @@ the values half moved.
 
 Ranked by how much they cost you.
 
-### 4.1 ArgoCD projects are fragmented
-7 populated projects for 129 Applications: `k8s-shared` (104), `lanets` (9),
-`applets` (6), `dci` (5), `algoets` (3), `common` (1), `conjure` (1). The
-`default` and `k8s-foundation` projects exist but have no Applications in this
-cluster. Most apps should be in the repo's own project; the single-app projects
-add no value.
-
-### 4.2 Naming oddities and stale directories
-- `apps/clubs/veloom/wordpress/prod/httpproxy-etsmtl.yaml` sert
-  `evovelo.etsmtl.ca` malgré la différence entre le nom du dossier et celui du
-  site.
+### 4.1 Naming oddities
 - `apps/dify/prod/ingress.yaml` is a Contour `HTTPProxy` despite its filename.
-- `apps/kubero-ui` and `apps/kubero-operator` are unreferenced leftovers
-  (legacy `argo.txt` manifests, not registered in ArgoCD).
 
-### 4.3 `etsmtl.ca` is not covered by any external-dns instance
+### 4.2 `etsmtl.ca` is not covered by any external-dns instance
 `k8s-base/common/external-dns` is scoped to `etsmtl.club` and
 `external-dns-cedille` to `cedille.club`. Hosts on `etsmtl.ca`
 (`wiki.capra`, `conjure`, `synapsets`, `saveursdegenie`, `cedille`, plus apexes
@@ -161,9 +151,7 @@ Rules to make it hold:
 
 1. **Collapse the Helm shapes** (§3) onto Shape A. Largest change; do it app by
    app.
-2. **Normalise ArgoCD projects** (§4.1).
-3. **Clean up naming oddities and stale directories** (§4.2): rename
-   `apps/dify/prod/ingress.yaml`, retire `apps/kubero-*`, align veloom naming if
-   desired.
-4. **Decide `etsmtl.ca`** (§4.3): add an external-dns instance for the zone, or
+2. **Clean up the remaining naming oddity** (§4.1): rename
+   `apps/dify/prod/ingress.yaml`.
+3. **Decide `etsmtl.ca`** (§4.2): add an external-dns instance for the zone, or
    document the manual step in the app README.

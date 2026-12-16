@@ -6,7 +6,7 @@ spec:
   virtualhost:
     fqdn: evovelo.etsmtl.ca
     tls:
-      secretName: veloom-prod-tls
+      secretName: evovelo-prod-tls
     corsPolicy:
       allowOrigin:
         - "https://evovelo.etsmtl.ca"
@@ -19,7 +19,7 @@ spec:
     - conditions:
         - prefix: /
       services:
-        - name: veloom-svc
+        - name: evovelo-svc
           port: 80
       requestHeadersPolicy:
         set:
@@ -29,9 +29,9 @@ spec:
 apiVersion: cert-manager.io/v1
 kind: Certificate
 metadata:
-  name: veloom-prod-tls
+  name: evovelo-prod-tls
 spec:
-  secretName: veloom-prod-tls
+  secretName: evovelo-prod-tls
   issuerRef:
     name: letsencrypt-http
     kind: ClusterIssuer

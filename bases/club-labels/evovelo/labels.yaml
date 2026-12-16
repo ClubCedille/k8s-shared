@@ -3,7 +3,7 @@ kind: LabelTransformer
 metadata:
   name: club-label
 labels:
-  k8s.cedille.club/club: veloom
+  k8s.cedille.club/club: evovelo
 fieldSpecs:
   - path: metadata/labels
     create: true
