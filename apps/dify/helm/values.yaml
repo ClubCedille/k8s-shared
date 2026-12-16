@@ -71,11 +71,11 @@ worker:
     limits: {cpu: "1", memory: 2Gi, ephemeral-storage: 2Gi}
   extraEnv: *vaultAppEnv
 
-# A list replaces the chart default instead of merging. Only trigger-worker is
-# enabled by default (the other additional workers render nothing), so it's the
-# only entry restated here.
+# Chart >= 3.14 expects a map keyed by worker name (the key becomes the worker
+# name in the generated resources). This replaces the chart default map, so
+# only trigger-worker is restated here.
 additionalWorkers:
-  - name: trigger-worker
+  trigger-worker:
     enabled: true
     replicas: 1
     celeryQueues: "schedule_poller,schedule_executor,triggered_workflow_dispatcher,trigger_refresh_executor,trigger_refresh_publisher"
