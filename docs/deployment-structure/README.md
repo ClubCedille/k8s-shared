@@ -180,8 +180,7 @@ project; the single-app projects add no value.
 ### 4.5 Directories named `ingress.yaml` that contain HTTPProxy
 **Résolu :** les fichiers `preview-base`, `preci/wordpress/prod`,
 `veloom/wordpress/prod` et `system/argocd/resources` ont été renommés en
-`httpproxy.yaml` (`httpproxy-etsmtl.yaml` pour VeloOM, afin de ne pas écraser
-l'autre proxy du même dossier). `crd-schema-publisher` utilise déjà
+`httpproxy.yaml` (`httpproxy-etsmtl.yaml` pour VeloOM). `crd-schema-publisher` utilise déjà
 `resources/httpproxy.yaml`.
 
 ### 4.6 `data_acq` uses a raw directory as an ArgoCD source
@@ -191,9 +190,8 @@ that does this (the other two, `coder` and `planka`, are Shape D Helm apps, so
 they have a reason). Everything else goes through kustomize.
 
 ### 4.7 Naming oddities
-- `apps/clubs/veloom/wordpress/prod/httpproxy.yaml` sert
-  `evovelo.prodv2.cedille.club` — "veloom" directory, "evovelo" hostname, et
-  `httpproxy-etsmtl.yaml` sert `evovelo.etsmtl.ca`.
+- `apps/clubs/veloom/wordpress/prod/httpproxy-etsmtl.yaml` sert
+  `evovelo.etsmtl.ca` malgré la différence entre le nom du dossier et celui du site.
 - `apps/forgejo/base`, `apps/matomo/prod/mariadb`, `apps/kubero-ui/{base,prod}`
   are not referenced by any Application. `apps/kubero-operator` and
   `system/backups` likewise (`velero-backup` exists only in-cluster, see §4.2).
