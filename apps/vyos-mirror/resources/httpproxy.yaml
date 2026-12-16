@@ -1,0 +1,24 @@
+apiVersion: projectcontour.io/v1
+kind: HTTPProxy
+metadata:
+  name: vyos-mirror
+spec:
+  virtualhost:
+    fqdn: vyos.mirror.etsmtl.club
+    tls:
+      secretName: vyos-mirror-tls
+      minimumProtocolVersion: "1.3"
+  routes:
+    - conditions:
+        - prefix: /
+      # Envoy's default route timeout is 15s for the whole response, which
+      # cuts off large ISO/cloud-image downloads mid-transfer -- confirmed
+      # live (curl error 18, cut at exactly 15.09s / ~230MB into a 3.2GB
+      # ISO). 4h comfortably covers even a multi-gigabyte file on a slow
+      # connection without leaving truly-stuck transfers open forever.
+      timeoutPolicy:
+        response: 4h
+        idle: 4h
+      services:
+        - name: vyos-mirror-frontend
+          port: 80
