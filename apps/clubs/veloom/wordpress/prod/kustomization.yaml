@@ -3,8 +3,6 @@ kind: Kustomization
 resources:
   - ../base
   - httpproxy-etsmtl.yaml
-  - httpproxy.yaml
-  - certificate.yaml
 namespace: veloom
 components:
   - ../../../../../bases/club-labels/veloom
