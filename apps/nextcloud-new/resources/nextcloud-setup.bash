@@ -68,9 +68,9 @@ php /var/www/html/occ theming:config disable-user-theming 1
 groups_current=$(php /var/www/html/occ group:list --output=json | jq -r 'keys | .[]')
 # Extract 'name' from YAML
 yaml_names=$(yq -r '.[].name' "$YAML_FILE")
-# Extract 'mount_point' from JSON
+# Extract 'mountPoint' from JSON
 json_api=$(php /var/www/html/occ groupfolders:list --output=json)
-json_mounts=$(echo "$json_api" | jq -r '.[].mount_point')
+json_mounts=$(echo "$json_api" | jq -r '.[].mountPoint')
 
 # Compare
 for name in $yaml_names; do
@@ -92,9 +92,9 @@ for name in $yaml_names; do
     php /var/www/html/occ groupfolders:permissions "${folder_id}" -g club-cedille / +read +write +create +delete +share
     php /var/www/html/occ groupfolders:permissions "${folder_id}" -g exec-cedille / +read +write +create +delete +share
     php /var/www/html/occ groupfolders:quota  "${folder_id}" "${target_quota}"
-  elif  [[ $target_quota != $(echo "$json_api" | jq ".[] | select(.mount_point == \"$name\") | .quota") ]]; then
+  elif  [[ $target_quota != $(echo "$json_api" | jq ".[] | select(.mountPoint == \"$name\") | .quota") ]]; then
     echo "Updating groupfolder quota for $name"
-    folder_id=$(echo "$json_api" | jq -r ".[] | select(.mount_point == \"$name\") | .id")
+    folder_id=$(echo "$json_api" | jq -r ".[] | select(.mountPoint == \"$name\") | .id")
     php /var/www/html/occ groupfolders:quota  "${folder_id}" "${target_quota}"
   fi
 done

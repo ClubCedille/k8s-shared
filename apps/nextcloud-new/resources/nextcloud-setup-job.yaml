@@ -12,16 +12,27 @@ spec:
       serviceAccountName: backup-runner
       containers:
         - name: nextcloud-setup
-          image: registry.k8s.io/kubectl:v1.33.3
-          imagePullPolicy: Always
+          image: alpine:3.20
+          imagePullPolicy: IfNotPresent
           command:
-            - kubectl
-            - exec
-            - -n
-            - nextcloud-new
-            - deploy/nextcloud
-            - --
-            - /bin/bash
-            - /tmp/nextcloud-setup.bash
+            - /bin/sh
+            - -c
+            - |
+              set -eu
+              apk add --no-cache kubectl >/dev/null
+              for file in nextcloud-setup.bash nextcloud-external-sites.yaml clubs.yaml; do
+                kubectl exec -i -n nextcloud-new deploy/nextcloud -c nextcloud -- \
+                  sh -c "cat > /tmp/$file" < "/setup/$file"
+              done
+              kubectl exec -n nextcloud-new deploy/nextcloud -c nextcloud -- \
+                /bin/bash /tmp/nextcloud-setup.bash
+          volumeMounts:
+            - name: setup-files
+              mountPath: /setup
+              readOnly: true
+      volumes:
+        - name: setup-files
+          configMap:
+            name: nextcloud-setup-job
       restartPolicy: Never
   backoffLimit: 4
