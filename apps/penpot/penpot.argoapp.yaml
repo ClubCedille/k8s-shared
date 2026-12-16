@@ -4,7 +4,7 @@ metadata:
   name: penpot
   namespace: argocd
   annotations:
-    link.argocd.argoproj.io/httpproxy: "penpot.prodv2.cedille.club|https://penpot.prodv2.cedille.club"
+    link.argocd.argoproj.io/httpproxy: "penpot.cedille.club|https://penpot.cedille.club"
     argocd.argoproj.io/sync-wave: "2"
     k8s.cedille.club/club: penpot
   labels:
