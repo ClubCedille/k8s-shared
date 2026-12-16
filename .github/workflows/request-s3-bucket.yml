@@ -119,9 +119,7 @@ jobs:
           # team-reviewers: |
           #   deploiement
           labels: |
-            automated
             app:s3-bucket
-            workflow:s3-bucket
             club:${{ env.CLUB }}
           title: "Créer un S3 Bucket pour ${{ env.CLUB }}"
           body: |
@@ -129,6 +127,7 @@ jobs:
             Nom du club: `${{ env.CLUB }}`
             Identifiant du propriétaire: `${{ inputs.id }}`
             Club propriétaire: `${{ inputs.club }}`
+            Identifiant de la requête: `${{ inputs.request_id }}`
 
             **Changements inclus:**
             - Génération des manifestes K8s via Jinja2.
