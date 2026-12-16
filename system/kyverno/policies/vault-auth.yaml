@@ -26,7 +26,7 @@ spec:
   matchConditions:
     - name: not-system-namespace
       expression: |
-        !['kyverno', 'kube-system', 'kube-public', 'kube-node-lease', 'vault'].exists(
+        !['default', 'kyverno', 'kube-system', 'kube-public', 'kube-node-lease', 'vault'].exists(
           skip, skip == object.metadata.name)
   variables:
     - name: downstream

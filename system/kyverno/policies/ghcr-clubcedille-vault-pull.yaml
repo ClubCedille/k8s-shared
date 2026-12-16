@@ -96,7 +96,7 @@ spec:
     - name: allowedNamespaces
       expression: |
         variables.targetNamespaces.filter(ns,
-          !['kyverno', 'kube-system', 'kube-public', 'kube-node-lease', 'vault', 'argocd'].exists(
+          !['default', 'kyverno', 'kube-system', 'kube-public', 'kube-node-lease', 'vault', 'argocd'].exists(
             skip, skip == ns))
   generate:
     - expression: |
