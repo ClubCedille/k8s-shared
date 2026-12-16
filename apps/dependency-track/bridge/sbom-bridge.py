@@ -176,6 +176,13 @@ def main():
             continue
         try:
             report = get_report(ref["namespace"], ref["name"])
+        except urllib.error.HTTPError as exc:
+            if exc.code == 404:
+                # Rapport supprime entre la liste et la lecture (pod disparu).
+                continue
+            failed += 1
+            print(f"ERREUR lecture {ref['namespace']}/{ref['name']}: {exc}", file=sys.stderr)
+            continue
         except Exception as exc:  # noqa: BLE001 - rapport supprime entre-temps
             failed += 1
             print(f"ERREUR lecture {ref['namespace']}/{ref['name']}: {exc}", file=sys.stderr)
