@@ -6,9 +6,10 @@
 # Docs: https://github.com/fjogeleit/trivy-operator-polr-adapter
 
 crds:
-  # CRDs wgpolicyk8s.io/v1alpha2 (PolicyReport/ClusterPolicyReport) --
-  # lues nativement par policy-reporter 3.x.
-  install: true
+  # Les CRDs wgpolicyk8s.io sont fournis par Kyverno (system/kyverno).
+  # Ne pas les installer ici : deux Applications ArgoCD ne doivent pas
+  # posséder les mêmes CRDs avec des versions différentes.
+  install: false
 
 # WatchList (client-go, defaut du chart : true) : la ConfigAuditReport n'
 # atteint jamais HasSynced avec ce mode -- le reflector log "Caches

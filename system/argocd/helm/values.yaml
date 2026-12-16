@@ -170,13 +170,12 @@ configs:
     create: true
     kustomize.buildOptions: --enable-helm --load-restrictor LoadRestrictionsNone
 
-    # Ignore defaulted apiVersion/kind on StatefulSet volumeClaimTemplates.
-    # Argo CD 3.6 started diffing these immutable fields; patching them is
-    # rejected by the API server and blocks syncs.
+    # volumeClaimTemplates is immutable on StatefulSets. Argo CD 3.6 started
+    # diffing defaulted/label fields there, which the API server rejects on
+    # patch and blocks syncs.
     resource.customizations.ignoreDifferences.apps_StatefulSet: |
       jqPathExpressions:
-        - '.spec.volumeClaimTemplates[]?.apiVersion'
-        - '.spec.volumeClaimTemplates[]?.kind'
+        - '.spec.volumeClaimTemplates'
 
     # -- Annotations to be added to argocd-cm configmap
     annotations: {}
