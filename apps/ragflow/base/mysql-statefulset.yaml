@@ -32,7 +32,9 @@ spec:
             - --max_connections=1000
             - --character-set-server=utf8mb4
             - --collation-server=utf8mb4_unicode_ci
-            - --default-authentication-plugin=mysql_native_password
+            # MySQL 8.4 a supprime default-authentication-plugin ; le plugin
+            # mysql_native_password existe encore mais doit etre active.
+            - --mysql-native-password=ON
             - --innodb-buffer-pool-size=1G
           env:
             - name: MYSQL_DATABASE
