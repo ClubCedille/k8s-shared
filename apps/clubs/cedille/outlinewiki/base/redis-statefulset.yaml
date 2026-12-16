@@ -78,6 +78,8 @@ spec:
         - name: dockerhub-pull
   volumeClaimTemplates:
     - metadata:
+        labels:
+          k8s.cedille.club/club: cedille
         name: redis-cedille-pv-claim
       spec:
         accessModes: ["ReadWriteOnce"]

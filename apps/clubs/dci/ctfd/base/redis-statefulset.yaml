@@ -76,6 +76,8 @@ spec:
             allowPrivilegeEscalation: false
   volumeClaimTemplates:
     - metadata:
+        labels:
+          k8s.cedille.club/club: dci
         name: redis-pv-claim
       spec:
         accessModes: ["ReadWriteOnce"]

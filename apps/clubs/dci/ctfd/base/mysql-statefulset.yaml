@@ -66,6 +66,8 @@ spec:
               ephemeral-storage: 1Gi
   volumeClaimTemplates:
     - metadata:
+        labels:
+          k8s.cedille.club/club: dci
         name: mysql-pv-claim
       spec:
         storageClassName: cephfs

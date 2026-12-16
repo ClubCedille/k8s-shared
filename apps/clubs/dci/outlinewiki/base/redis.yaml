@@ -78,6 +78,8 @@ spec:
         - name: dockerhub-secret
   volumeClaimTemplates:
     - metadata:
+        labels:
+          k8s.cedille.club/club: dci
         name: dci-redis-pv-claim
       spec:
         accessModes: ["ReadWriteOnce"]

@@ -78,6 +78,8 @@ spec:
         - name: dockerhub-secret
   volumeClaimTemplates:
     - metadata:
+        labels:
+          k8s.cedille.club/club: integrale
         name: integrale-redis-pv-claim
       spec:
         accessModes: ["ReadWriteOnce"]
