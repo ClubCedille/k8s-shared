@@ -21,7 +21,3 @@ helmCharts:
     releaseName: "penpot"
     namespace: penpot
     valuesFile: "helm/values.yaml"
-components:
-  - ../../bases/club-labels/penpot
-commonAnnotations:
-  k8s.cedille.club/club: penpot
