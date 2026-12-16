@@ -36,7 +36,7 @@ locals {
   app_slug     = "penpot"
   app_name     = "Penpot"
   namespace    = "penpot"
-  hostname     = "penpot.prodv2.cedille.club"
+  hostname     = "penpot.cedille.club"
   vault_secret = "kv/data/${local.namespace}/default/penpot-oidc-secret"
 }
 

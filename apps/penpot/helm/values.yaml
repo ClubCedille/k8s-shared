@@ -4,7 +4,7 @@
 # ../charts/penpot-1.11.3/values.yaml for the full reference.
 
 config:
-  publicUri: "https://penpot.prodv2.cedille.club"
+  publicUri: "https://penpot.cedille.club"
 
   # OIDC login against Authentik; the provider/secret are managed by
   # terraform/penpot/authentik-vault and synced into penpot-oidc-secret.
