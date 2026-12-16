@@ -13,6 +13,8 @@ import json
 import os
 import subprocess
 import sys
+import urllib.parse
+import urllib.request
 from pathlib import PurePosixPath
 
 BUCKET = os.environ["BUCKET_NAME"]
@@ -70,11 +72,17 @@ def build_tree(objects):
 def load_checksums(path):
     if path is None:
         return {}
-    out = subprocess.run(
-        ["rclone", "cat", f"s3:{BUCKET}/{path}", "--s3-no-check-bucket"],
-        capture_output=True, check=True, text=True,
-    ).stdout
-    return json.loads(out)
+    # Les objets transitionnes vers GARAGE_COLD ont une taille HEAD a 0, ce
+    # qui fait echouer/attendre `rclone cat` indefiniment. Le bucket est en
+    # lecture publique : un GET HTTP simple declenche le read-through RGW.
+    endpoint = f"http://{os.environ['BUCKET_HOST']}:{os.environ['BUCKET_PORT']}"
+    url = f"{endpoint}/{urllib.parse.quote(BUCKET)}/{urllib.parse.quote(path)}"
+    try:
+        with urllib.request.urlopen(url, timeout=20) as response:
+            return json.loads(response.read().decode("utf-8"))
+    except Exception as exc:  # noqa: BLE001 - un checksum manquant ne doit pas casser le job
+        print(f"warning: could not load checksums for {path}: {exc}", file=sys.stderr)
+        return {}
 
 
 CHECKSUM_ALGOS = ("sha256", "sha1", "md5")
