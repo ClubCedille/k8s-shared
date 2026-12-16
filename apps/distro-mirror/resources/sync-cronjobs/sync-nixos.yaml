@@ -55,7 +55,7 @@ spec:
                   ephemeral-storage: 128Mi
                 limits:
                   cpu: "1"
-                  memory: 512Mi
+                  memory: 4Gi
                   ephemeral-storage: 512Mi
           containers:
             - name: push-to-bucket
@@ -99,7 +99,7 @@ spec:
                   ephemeral-storage: 256Mi
                 limits:
                   cpu: "1"
-                  memory: 1Gi
+                  memory: 2Gi
                   # Must comfortably exceed the "scratch" emptyDir's own
                   # sizeLimit below: kubelet counts a mounted emptyDir's
                   # usage against the container's ephemeral-storage limit
