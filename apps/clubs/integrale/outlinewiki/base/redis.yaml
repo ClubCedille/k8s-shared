@@ -80,6 +80,7 @@ spec:
     - metadata:
         labels:
           k8s.cedille.club/club: integrale
+          k8s.cedille.club/id: "abf48f98c19c16143efd0a76d7b2aaa16c203648"
         name: integrale-redis-pv-claim
       spec:
         accessModes: ["ReadWriteOnce"]
