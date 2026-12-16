@@ -4,7 +4,7 @@ metadata:
   name: synapsets-wikijs
   namespace: argocd
   annotations:
-    link.argocd.argoproj.io/httpproxy: "wiki.synapsets.prodv2.cedille.club|https://wiki.synapsets.prodv2.cedille.club"
+    link.argocd.argoproj.io/httpproxy: "wiki.synapsets.etsmtl.club|https://wiki.synapsets.etsmtl.club"
     k8s.cedille.club/club: "synapsets"
     argocd.argoproj.io/sync-wave: "2"
   labels:
