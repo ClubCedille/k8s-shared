@@ -168,9 +168,7 @@ jobs:
           # team-reviewers: |
           #   deploiement
           labels: |
-            automated
             app:outline
-            workflow:outlinewiki
             club:${{ env.CLUB }}
           title: "Créer un wiki Outline pour ${{ env.CLUB }}"
           body: |
@@ -178,6 +176,7 @@ jobs:
             Nom du club: `${{ env.CLUB }}`
             Identifiant du propriétaire: `${{ inputs.id }}`
             Club propriétaire: `${{ inputs.club }}`
+            Identifiant de la requête: `${{ inputs.request_id }}`
 
             **Changements inclus:**
             - Ajout du club à `clubs.json` pour Terraform (Authentik/Vault).

@@ -145,9 +145,7 @@ jobs:
           # team-reviewers: |
           #   deploiement
           labels: |
-            automated
             app:grav
-            workflow:grav
             club:${{ env.CLUB }}
           body: |
             PR automatisée pour la création d'un site web GRAV.
@@ -158,6 +156,7 @@ jobs:
             Squelette: ${{ inputs.skeleton_url || 'Base Grav Admin (défaut)' }}
             Identifiant du propriétaire: `${{ inputs.id }}`
             Club propriétaire: `${{ inputs.club }}`
+            Identifiant de la requête: `${{ inputs.request_id }}`
 
             **Changements inclus:**
             - Manifestes K8s (kustomize + Argo Application) dans `${{ env.ROOT_DIR }}`.
