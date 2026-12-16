@@ -18,7 +18,9 @@ spec:
       secret:
         name: cnpg-secret
   storage:
-    size: 5Gi
+    # 10 Gi : les instances ont atteint la limite de 5 Gi (WAL accumulés après
+    # un failover bloqué), ce qui empêchait PostgreSQL de redémarrer.
+    size: 10Gi
     storageClass: cephfs
   postgresql:
     parameters:

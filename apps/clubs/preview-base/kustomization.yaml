@@ -3,8 +3,5 @@ kind: Kustomization
 resources:
   - namespace.yaml
   - httpproxy.yaml
-labels:
-  - pairs:
-      k8s.cedille.club/club: preview-base
-    includeSelectors: false
-    includeTemplates: true
+components:
+  - ../../../bases/club-labels/preview-base

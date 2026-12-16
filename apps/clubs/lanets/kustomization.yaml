@@ -5,10 +5,7 @@ metadata:
   namespace: lanets-shared
 resources:
   - resources/certificate.yaml
-labels:
-  - pairs:
-      k8s.cedille.club/club: lanets
-    includeSelectors: false
-    includeTemplates: true
+components:
+  - ../../../bases/club-labels/lanets
 commonAnnotations:
   k8s.cedille.club/club: lanets

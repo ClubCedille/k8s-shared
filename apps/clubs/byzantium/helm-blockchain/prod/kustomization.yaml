@@ -5,10 +5,7 @@ resources:
   - httpproxy.yaml
   - certificate.yaml
   - vault-secret.yaml
-labels:
-  - pairs:
-      k8s.cedille.club/club: byzantium
-    includeSelectors: false
-    includeTemplates: true
+components:
+  - ../../../../../bases/club-labels/byzantium
 commonAnnotations:
   k8s.cedille.club/club: byzantium

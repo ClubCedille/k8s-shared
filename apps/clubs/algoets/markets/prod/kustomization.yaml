@@ -8,10 +8,7 @@ resources:
   - vault-secret.yaml
 patches:
   - path: patch-api-token-salt.yaml
-labels:
-  - pairs:
-      k8s.cedille.club/club: algoets
-    includeSelectors: false
-    includeTemplates: true
+components:
+  - ../../../../../bases/club-labels/algoets
 commonAnnotations:
   k8s.cedille.club/club: algoets

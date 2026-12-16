@@ -5,10 +5,7 @@ resources:
   - certificate.yaml
   - vault.yaml
   - ../base/
-labels:
-  - pairs:
-      k8s.cedille.club/club: piranha
-    includeSelectors: false
-    includeTemplates: true
+components:
+  - ../../../../../bases/club-labels/piranha
 commonAnnotations:
   k8s.cedille.club/club: piranha

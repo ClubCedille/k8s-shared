@@ -41,8 +41,5 @@ patches:
       - op: replace
         path: /spec/path
         value: kv/data/grav-smoke-test-grav/default/grav
-labels:
-  - pairs:
-      k8s.cedille.club/club: grav-smoke-test
-    includeSelectors: false
-    includeTemplates: true
+components:
+  - ../../../../../bases/club-labels/grav-smoke-test

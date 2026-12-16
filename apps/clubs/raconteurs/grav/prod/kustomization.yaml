@@ -65,10 +65,7 @@ patches:
           periodSeconds: 30
           timeoutSeconds: 30
           failureThreshold: 6
-labels:
-  - pairs:
-      k8s.cedille.club/club: raconteursdangle
-    includeSelectors: false
-    includeTemplates: true
+components:
+  - ../../../../../bases/club-labels/raconteursdangle
 commonAnnotations:
   k8s.cedille.club/club: raconteursdangle

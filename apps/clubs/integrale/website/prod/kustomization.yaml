@@ -4,10 +4,7 @@ resources:
   - ../base/
   - httpproxy.yaml
   - certificate.yaml
-labels:
-  - pairs:
-      k8s.cedille.club/club: integrale
-    includeSelectors: false
-    includeTemplates: true
+components:
+  - ../../../../../bases/club-labels/integrale
 commonAnnotations:
   k8s.cedille.club/club: integrale

@@ -4,10 +4,7 @@ resources:
   - ../base/
   - httpproxy.yaml
   - certificate.yaml
-labels:
-  - pairs:
-      k8s.cedille.club/club: esports
-    includeSelectors: false
-    includeTemplates: true
+components:
+  - ../../../../../bases/club-labels/esports
 commonAnnotations:
   k8s.cedille.club/club: esports

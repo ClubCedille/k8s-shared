@@ -7,10 +7,7 @@ resources:
   #  - connector.yaml
   - postgres.yaml
   - ../base
-labels:
-  - pairs:
-      k8s.cedille.club/club: jdgets
-    includeSelectors: false
-    includeTemplates: true
+components:
+  - ../../../../../bases/club-labels/jdgets
 commonAnnotations:
   k8s.cedille.club/club: jdgets

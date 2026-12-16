@@ -4,10 +4,7 @@ resources:
   - ../base
   - httpproxy.yaml
   - certificate.yaml
-labels:
-  - pairs:
-      k8s.cedille.club/club: conjure
-    includeSelectors: false
-    includeTemplates: true
+components:
+  - ../../../../../bases/club-labels/conjure
 commonAnnotations:
   k8s.cedille.club/club: conjure

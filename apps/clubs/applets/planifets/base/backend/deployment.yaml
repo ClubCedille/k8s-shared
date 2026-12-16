@@ -89,7 +89,6 @@ spec:
           readinessProbe:
             tcpSocket:
               port: 3000
-              scheme: HTTP
             initialDelaySeconds: 5
             periodSeconds: 10
           resources:
@@ -98,7 +97,7 @@ spec:
               memory: 700Mi
               ephemeral-storage: 256Mi
             limits:
-              cpu: 2000m
+              cpu: "2"
               memory: 3Gi
               ephemeral-storage: 1Gi
           securityContext:

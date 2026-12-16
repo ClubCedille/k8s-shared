@@ -5,10 +5,7 @@ resources:
   - httpproxy.yaml
   - certificate.yaml
   - vault-secret.yaml
-labels:
-  - pairs:
-      k8s.cedille.club/club: ingenieuses
-    includeSelectors: false
-    includeTemplates: true
+components:
+  - ../../../../../bases/club-labels/ingenieuses
 commonAnnotations:
   k8s.cedille.club/club: ingenieuses
