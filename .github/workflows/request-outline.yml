@@ -19,6 +19,10 @@ on:
         type: string
         required: false
         description: "Club propriétaire de la ressource (fourni par Calidum Rotae)"
+      request_id:
+        type: string
+        required: false
+        description: "Identifiant de corrélation de la demande (fourni par Tilde/Calidum)"
 jobs:
   create_pr:
     runs-on: ubuntu-latest
