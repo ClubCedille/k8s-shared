@@ -48,3 +48,16 @@ backgroundController:
             - update
             - patch
             - delete
+
+# Les GeneratingPolicy qui référencent des Secrets (ghcr/git pull secrets)
+# exigent que le reports-controller puisse les lire pour produire les
+# PolicyReports ; sinon leur statut RBACPermissionsGranted reste False et
+# ArgoCD les considère non prêtes.
+reportsController:
+  rbac:
+    clusterRole:
+      extraResources:
+        - apiGroups:
+            - ""
+          resources:
+            - secrets
