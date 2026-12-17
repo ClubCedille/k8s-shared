@@ -11,9 +11,9 @@ spec:
   issuerRef:
     name: letsencrypt-http
     kind: ClusterIssuer
-  commonName: grafana.prodv2.cedille.club
+  commonName: grafana.comets-ets.com
   dnsNames:
-    - grafana.prodv2.cedille.club
+    - grafana.comets-ets.com
 ---
 apiVersion: cert-manager.io/v1
 kind: Certificate
