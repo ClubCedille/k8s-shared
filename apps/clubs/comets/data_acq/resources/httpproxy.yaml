@@ -8,7 +8,7 @@ metadata:
     k8s.cedille.club/club: comets
 spec:
   virtualhost:
-    fqdn: grafana.prodv2.cedille.club
+    fqdn: grafana.comets-ets.com
     tls:
       secretName: grafana-tls
       minimumProtocolVersion: "1.3"
