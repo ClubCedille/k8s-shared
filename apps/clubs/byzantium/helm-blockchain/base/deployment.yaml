@@ -26,9 +26,11 @@ spec:
             - name: RUST_LOG
               value: debug
             - name: HELM_INDEX_DB_PATH
-              value: /data/.helm-index.db
+              value: /data/helm-testnet-index.db
             - name: HELM_BLOCK_FILE
-              value: /data/.helm-block-data.dat
+              value: /data/helm-testnet-blocks.dat
+            - name: HELM_API_BIND
+              value: "0.0.0.0"
             - name: HELM_SECRET_KEY
               valueFrom:
                 secretKeyRef:
@@ -53,6 +55,7 @@ spec:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: false
             runAsNonRoot: false
+            runAsUser: 0
             capabilities:
               drop:
                 - ALL
