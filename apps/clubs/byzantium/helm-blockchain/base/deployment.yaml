@@ -25,10 +25,12 @@ spec:
           env:
             - name: RUST_LOG
               value: debug
+            - name: HELM_API_BIND
+              value: 0.0.0.0:3333
             - name: HELM_INDEX_DB_PATH
-              value: /data/.helm-index.db
+              value: /data/.helm-index-v2.db
             - name: HELM_BLOCK_FILE
-              value: /data/.helm-block-data.dat
+              value: /data/.helm-block-data-v2.dat
             - name: HELM_SECRET_KEY
               valueFrom:
                 secretKeyRef:
