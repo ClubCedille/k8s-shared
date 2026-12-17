@@ -23,6 +23,18 @@ spec:
       wal_compression: "on"
       wal_keep_size: "1GB"
       max_slot_wal_keep_size: "10GB"
+      # Nextcloud uses persistent DB connections (dbpersistent => true) on 3
+      # Apache replicas. When a pod is SIGKILLed after a failed startup probe,
+      # its server-side backends stay `idle` for the OS TCP keepalive default
+      # (~2h); repeated restarts accumulate them until all non-superuser slots
+      # are exhausted and even `occ`/`status.php` cannot connect. Reap dead
+      # peers in ~3min instead, and give some headroom over the 100/3 default
+      # (aligned with the other CNPG clusters in this repo).
+      max_connections: "200"
+      superuser_reserved_connections: "5"
+      tcp_keepalives_idle: "60"
+      tcp_keepalives_interval: "15"
+      tcp_keepalives_count: "10"
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       isWALArchiver: true
