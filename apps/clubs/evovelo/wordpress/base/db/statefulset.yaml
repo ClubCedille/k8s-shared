@@ -21,6 +21,7 @@ spec:
     spec:
       securityContext:
         fsGroup: 999
+        fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: mysql
           image: mysql:9.6.0
