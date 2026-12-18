@@ -34,17 +34,15 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       containers:
         - name: grandmaster
-          image: ghcr.io/canoe-beton-ets/grandmaster@sha256:5ba1219b342c312496d52bbe4a37ea76fa5a57e609c14f9a7a4d0ea4605d9ea7
+          image: ghcr.io/canoe-beton-ets/grandmaster@sha256:a2c784c7874016b677fc4e399ae6bfd09f61b375d8f20c0deccf2892cb22b714
           imagePullPolicy: Always
           env:
             - name: PUBLIC_ORIGIN
               value: https://grandmaster.etsmtl.club
-            - name: GRANDMASTER_CAPTAIN_GROUP
-              value: grandmaster-capitaines
             - name: GRANDMASTER_CONCRETE_MANAGER_GROUP
-              value: grandmaster-gestionnaires-beton
+              value: grandmaster-gestionnaire-beton
             - name: GRANDMASTER_USER_GROUP
-              value: grandmaster-users
+              value: grandmaster-user
           ports:
             - name: http
               containerPort: 3000

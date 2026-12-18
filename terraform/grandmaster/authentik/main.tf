@@ -27,37 +27,40 @@ provider "authentik" {
 }
 
 locals {
-  grandmaster_groups = [
-    "grandmaster-capitaines",
-    "grandmaster-gestionnaires-beton",
-    "grandmaster-users",
-  ]
+  # Ces deux groupes sont renommés par le module Authentik, qui s'applique en parallèle.
+  grandmaster_group_aliases = {
+    "grandmaster-capitaine-administratif" = []
+    "grandmaster-capitaine-technique"     = []
+    "grandmaster-gestionnaire-beton"      = ["grandmaster-gestionnaires-beton", "formulemaster-gestionnaires-beton"]
+    "grandmaster-user"                    = ["grandmaster-users", "formulemaster-users"]
+  }
   grandmaster_sphere_groups = [
-    "grandmaster-gestionnaires-conception",
-    "grandmaster-gestionnaires-fabrication",
-    "grandmaster-gestionnaires-esthetique",
-    "grandmaster-gestionnaires-controle-qualite",
-    "grandmaster-gestionnaires-pagayage",
-    "grandmaster-gestionnaires-academique",
-    "grandmaster-gestionnaires-tresorerie",
-    "grandmaster-gestionnaires-evenementiel",
-    "grandmaster-gestionnaires-multimedia",
+    "grandmaster-gestionnaire-conception",
+    "grandmaster-gestionnaire-fabrication",
+    "grandmaster-gestionnaire-esthetique",
+    "grandmaster-gestionnaire-controle-qualite",
+    "grandmaster-gestionnaire-pagayage",
+    "grandmaster-gestionnaire-academique",
+    "grandmaster-gestionnaire-tresorerie",
+    "grandmaster-gestionnaire-evenementiel",
+    "grandmaster-gestionnaire-multimedia",
   ]
 
-  legacy_group_names = {
-    for name in local.grandmaster_groups : name => replace(name, "grandmaster-", "formulemaster-")
-  }
+  directory_groups = concat(
+    data.authentik_groups.directory["grandmaster"].groups,
+    data.authentik_groups.directory["formulemaster"].groups,
+  )
   grandmaster_group_matches = {
-    for name, legacy_name in local.legacy_group_names : name => concat(
-      data.authentik_groups.grandmaster[name].groups,
-      data.authentik_groups.grandmaster[legacy_name].groups,
-    )
+    for name, aliases in local.grandmaster_group_aliases : name => [
+      for group in local.directory_groups : group
+      if contains(concat([name], aliases), group.name)
+    ]
   }
 }
 
-data "authentik_groups" "grandmaster" {
-  for_each      = toset(concat(local.grandmaster_groups, values(local.legacy_group_names)))
-  name          = each.key
+data "authentik_groups" "directory" {
+  for_each      = toset(["grandmaster", "formulemaster"])
+  search        = each.key
   include_users = false
 }
 
@@ -100,12 +103,12 @@ resource "authentik_policy_binding" "grandmaster" {
 
   target = authentik_application.grandmaster.uuid
   group  = try(one(each.value).pk, null)
-  order  = index(local.grandmaster_groups, each.key)
+  order  = index(keys(local.grandmaster_group_aliases), each.key)
 
   lifecycle {
     precondition {
       condition     = length(each.value) == 1
-      error_message = "Authentik doit contenir exactement un groupe nommé ${each.key} ou ${local.legacy_group_names[each.key]}."
+      error_message = "Authentik doit contenir exactement un des groupes suivants : ${join(", ", concat([each.key], local.grandmaster_group_aliases[each.key]))}."
     }
   }
 }
@@ -115,7 +118,7 @@ resource "authentik_policy_binding" "grandmaster_sphere" {
 
   target = authentik_application.grandmaster.uuid
   group  = each.value.id
-  order  = length(local.grandmaster_groups) + index(local.grandmaster_sphere_groups, each.key)
+  order  = length(local.grandmaster_group_aliases) + index(local.grandmaster_sphere_groups, each.key)
 }
 
 resource "authentik_outpost_provider_attachment" "grandmaster" {
