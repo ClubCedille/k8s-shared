@@ -4,7 +4,7 @@ metadata:
   name: esports
 spec:
   virtualhost:
-    fqdn: esports.prodv2.cedille.club
+    fqdn: esports.cedille.club
     tls:
       secretName: esports-tls
       minimumProtocolVersion: "1.3"

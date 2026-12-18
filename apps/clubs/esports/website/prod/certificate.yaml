@@ -7,6 +7,6 @@ spec:
   issuerRef:
     name: letsencrypt-http
     kind: ClusterIssuer
-  commonName: esports.prodv2.cedille.club
+  commonName: esports.cedille.club
   dnsNames:
-    - esports.prodv2.cedille.club
+    - esports.cedille.club
