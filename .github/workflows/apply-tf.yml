@@ -52,6 +52,8 @@ jobs:
             dir: terraform/dependency-track/authentik-vault
           - name: dci-remboursements
             dir: terraform/dci-remboursements/authentik
+          - name: vyos-mirror
+            dir: terraform/vyos-mirror/authentik
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -170,6 +172,8 @@ jobs:
             dir: terraform/dependency-track/authentik-vault
           - name: dci-remboursements
             dir: terraform/dci-remboursements/authentik
+          - name: vyos-mirror
+            dir: terraform/vyos-mirror/authentik
     steps:
       - name: Checkout
         uses: actions/checkout@v4

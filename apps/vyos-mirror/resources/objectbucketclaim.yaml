@@ -1,0 +1,9 @@
+# Bucket dédié aux images VyOS pour le miroir vyos-mirror.etsmtl.club.
+# Séparé du bucket distro-mirror : le cycle de vie et la politique anonymes du distro-mirror ne s'appliquent pas ici.
+apiVersion: objectbucket.io/v1alpha1
+kind: ObjectBucketClaim
+metadata:
+  name: vyos-mirror
+spec:
+  generateBucketName: vyos-mirror
+  storageClassName: ceph-bucket
