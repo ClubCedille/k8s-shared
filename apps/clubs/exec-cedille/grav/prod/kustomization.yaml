@@ -1,0 +1,56 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namePrefix: exec-cedille-
+
+resources:
+  - ../../../../../bases/grav
+  - vault-secret.yaml
+labels:
+  - pairs:
+      k8s.cedille.club/club: "exec-cedille"
+      k8s.cedille.club/id: "1628e560f30ac5c8995e012607f706d73c3230db"
+    includeSelectors: false
+    includeTemplates: true
+
+commonAnnotations:
+  k8s.cedille.club/id: "1628e560f30ac5c8995e012607f706d73c3230db"
+  k8s.cedille.club/club: "exec-cedille"
+
+patches:
+  - path: vault-patch.yaml
+  - target:
+      kind: HTTPProxy
+      name: grav-ingress
+    patch: |-
+      - op: replace
+        path: /spec/virtualhost/fqdn
+        value: grav-cedille2.etsmtl.club
+      - op: replace
+        path: /spec/virtualhost/tls/secretName
+        value: exec-cedille-grav-tls
+      - op: replace
+        path: /spec/routes/0/services/0/name
+        value: exec-cedille-grav
+  - target:
+      kind: Certificate
+      name: grav-tls
+    patch: |-
+      - op: replace
+        path: /spec/secretName
+        value: exec-cedille-grav-tls
+      - op: replace
+        path: /spec/commonName
+        value: grav-cedille2.etsmtl.club
+      - op: replace
+        path: /spec/dnsNames/0
+        value: grav-cedille2.etsmtl.club
+      - op: replace
+        path: /spec/issuerRef/name
+        value: letsencrypt-http
+  - target:
+      kind: RandomSecret
+    patch: |-
+      - op: replace
+        path: /spec/path
+        value: kv/data/exec-cedille-grav/default/grav
