@@ -5,6 +5,7 @@ namespace: ragflow
 
 resources:
   - configmap.yaml
+  - ragflow-nginx-confmap.yaml
   - ragflow-statefulset.yaml
   - ragflow-service.yaml
   - mysql-statefulset.yaml
