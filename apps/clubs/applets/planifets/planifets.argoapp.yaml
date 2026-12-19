@@ -5,7 +5,6 @@ metadata:
   namespace: argocd
   annotations:
     link.argocd.argoproj.io/httpproxy: "planifets.clubapplets.ca|https://planifets.clubapplets.ca"
-    link.argocd.argoproj.io/httpproxy-2: "planifets.prodv2.cedille.club|https://planifets.prodv2.cedille.club"
     k8s.cedille.club/club: "applets"
     argocd.argoproj.io/sync-wave: "2"
     argocd-image-updater.argoproj.io/image-list: website=ghcr.io/applets/planifets-frontend:latest, backend=ghcr.io/applets/planifets-backend:latest
