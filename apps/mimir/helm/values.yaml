@@ -43,6 +43,14 @@ mimir:
     multitenancy_enabled: false
     ingest_storage:
       enabled: false
+    # Le défaut du chart (5s) est trop court pour les pushs gRPC
+    # distributor -> ingester (~1 MiB) lorsque le VXLAN inter-nœuds est lent
+    # (w4/w6/w7) : le distributor renvoyait des HTTP 500 "context deadline
+    # exceeded" et l'ingestion restait bloquée. 30s comme le remoteTimeout
+    # de Prometheus pour laisser passer ces pushs tant que le réseau n'est
+    # pas corrigé.
+    distributor:
+      remote_timeout: 30s
     # There is no single "common" replication_factor field -- confirmed live
     # ("can't unmarshal common config: field replication_factor not found in
     # type mimir.commonConfigUnmarshaler"). It has to be set per-ring:
@@ -167,6 +175,11 @@ compactor:
     config.expand-env: "true"
   persistentVolume:
     storageClass: ceph-rbd
+    # 2Gi (défaut du chart) était plein : le compactor bouclait sur
+    # "write chunks: preallocate: no space left on device" en compactant un
+    # groupe de 6 blocs de ~961 Mo. 20Gi laisse la place aux entrées + à la
+    # sortie du compaction et aux fichiers temporaires.
+    size: 20Gi
   resources:
     requests:
       cpu: 200m
