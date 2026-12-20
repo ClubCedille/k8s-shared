@@ -14,10 +14,14 @@ spec:
       labels:
         app: esports
     spec:
+      securityContext:
+        fsGroup: 10001
       volumes:
         - name: nginx-cache
           emptyDir: {}
         - name: nginx-run
+          emptyDir: {}
+        - name: tmp
           emptyDir: {}
       containers:
         - name: esports
@@ -34,6 +38,8 @@ spec:
               mountPath: /var/cache/nginx
             - name: nginx-run
               mountPath: /run
+            - name: tmp
+              mountPath: /tmp
           ports:
             - containerPort: 5000
           resources:
@@ -47,8 +53,10 @@ spec:
               ephemeral-storage: 1Gi
           securityContext:
             allowPrivilegeEscalation: false
-            readOnlyRootFilesystem: false
-            runAsNonRoot: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
             capabilities:
               drop:
                 - ALL
