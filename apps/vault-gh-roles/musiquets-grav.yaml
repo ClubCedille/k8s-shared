@@ -1,0 +1,18 @@
+apiVersion: redhatcop.redhat.io/v1alpha1
+kind: GitHubSecretEngineRole
+metadata:
+  name: musiquets-grav
+  labels:
+    k8s.cedille.club/club: "musiquets"
+    k8s.cedille.club/id: "abf48f98c19c16143efd0a76d7b2aaa16c203648"
+  annotations:
+    k8s.cedille.club/id: "abf48f98c19c16143efd0a76d7b2aaa16c203648"
+    k8s.cedille.club/club: "musiquets"
+spec:
+  authentication:
+    path: kubernetes
+    role: config-admin
+  path: github
+  repositories:
+    - musique.etsmtl.club
+  organizationName: ClubCedille

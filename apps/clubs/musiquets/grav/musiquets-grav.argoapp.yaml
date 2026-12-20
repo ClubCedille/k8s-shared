@@ -1,0 +1,37 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: musiquets-grav
+  namespace: argocd
+  labels:
+    k8s.cedille.club/club: "musiquets"
+    k8s.cedille.club/id: "abf48f98c19c16143efd0a76d7b2aaa16c203648"
+  annotations:
+    k8s.cedille.club/id: "abf48f98c19c16143efd0a76d7b2aaa16c203648"
+    k8s.cedille.club/club: "musiquets"
+    argocd.argoproj.io/sync-wave: "2"
+    link.argocd.argoproj.io/httpproxy: "musique.etsmtl.club|https://musique.etsmtl.club"
+    argocd-image-updater.argoproj.io/image-list: website=ghcr.io/clubcedille/grav:latest
+    argocd-image-updater.argoproj.io/website.update-strategy: digest
+spec:
+  project: k8s-shared
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: musiquets-grav
+  source:
+    repoURL: https://github.com/ClubCedille/k8s-shared
+    path: apps/clubs/musiquets/grav/prod
+    targetRevision: HEAD
+  syncPolicy:
+    managedNamespaceMetadata:
+      labels:
+        k8s.cedille.club/club: "musiquets"
+        k8s.cedille.club/id: "abf48f98c19c16143efd0a76d7b2aaa16c203648"
+      annotations:
+        k8s.cedille.club/id: "abf48f98c19c16143efd0a76d7b2aaa16c203648"
+        k8s.cedille.club/club: "musiquets"
+    syncOptions:
+      - CreateNamespace=true
+    automated:
+      selfHeal: true
+      prune: true
