@@ -25,10 +25,12 @@ pod (voir plus bas pourquoi) :
 ## Exclusion des déploiements de PR
 
 Les namespaces éphémères créés automatiquement par les PR
-(`cedille-pr-<numéro>`, par exemple `cedille-pr-302`) ne doivent pas générer
-d'alertes : ils sont temporaires et leur état ne reflète pas la santé du cluster.
-L'exclusion est appliquée **dans les requêtes PromQL** des règles, avec
-`namespace!~"cedille-pr-.*"`, dans `helm/values.yaml` (groupe `kubernetes`).
+(`cedille-pr-<numéro>`, `synapse-pr-<numéro>`, `saveursdegenie-pr-<numéro>`)
+ne doivent pas générer d'alertes : ils sont temporaires et leur état ne reflète
+pas la santé du cluster. L'exclusion est appliquée **dans les requêtes PromQL**
+des règles, avec
+`namespace!~"cedille-pr-.*|synapse-pr-.*|saveursdegenie-pr-.*"`, dans
+`helm/values.yaml` (groupe `kubernetes`).
 
 Sept règles sur onze portent un label `namespace` et sont filtrées :
 `target-down` (labels `up`), `pod-restarting`, `container-oom`,
@@ -44,7 +46,7 @@ séries sans label `namespace`, donc les alertes de nœud ne sont pas affectées
 
 Si de nouveaux préfixes de namespaces de PR apparaissent, il faut les ajouter au
 motif dans **toutes** les requêtes concernées (une seule expression, par exemple
-`namespace!~"cedille-pr-.*|autre-pr-.*"`). Une alternative plus centralisée mais
+`namespace!~"cedille-pr-.*|synapse-pr-.*|saveursdegenie-pr-.*|autre-pr-.*"`). Une alternative plus centralisée mais
 moins complète serait une policy de notification avec un contact point « vide »
 : elle empêcherait les messages Discord mais laisserait les alertes firing dans
 l'UI.

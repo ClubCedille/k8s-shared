@@ -96,8 +96,6 @@ spec:
   destinations:
     - namespace: 'applets-*'
       server: 'https://kubernetes.default.svc'
-    - namespace: 'planifets*'
-      server: 'https://kubernetes.default.svc'
   clusterResourceWhitelist:
     - group: '*'
       kind: '*'
