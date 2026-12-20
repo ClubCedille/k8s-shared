@@ -100,13 +100,13 @@ kubectl logs -n rook-ceph "$NP" -c csi-cephfsplugin --since=5m 2>&1 \
 redémarrer, vérifier qu'il passe `1/1 Ready`, puis retirer l'épinglage :
 
 ```sh
-kubectl patch deploy grafana -n data-acq --type=strategic \
+kubectl patch deploy grafana -n comets-data --type=strategic \
   -p '{"spec":{"template":{"spec":{"nodeName":"<NODE>"}}}}'
-kubectl delete pod -n data-acq -l app.kubernetes.io/name=grafana
+kubectl delete pod -n comets-data -l app.kubernetes.io/name=grafana
 
-kubectl get pods -n data-acq -l app.kubernetes.io/name=grafana -w   # attendre 1/1 Ready
+kubectl get pods -n comets-data -l app.kubernetes.io/name=grafana -w   # attendre 1/1 Ready
 
-kubectl patch deploy grafana -n data-acq --type=strategic \
+kubectl patch deploy grafana -n comets-data --type=strategic \
   -p '{"spec":{"template":{"spec":{"nodeName":null}}}}'
 ```
 

@@ -14,7 +14,7 @@ spec:
   project: k8s-shared
   destination:
     server: https://kubernetes.default.svc
-    namespace: data-acq
+    namespace: comets-data
   source:
     repoURL: https://github.com/ClubCedille/k8s-shared
     targetRevision: HEAD

@@ -82,7 +82,7 @@ resource "authentik_provider_proxy" "grandmaster" {
   name                  = "GrandMaster"
   mode                  = "proxy"
   external_host         = "https://grandmaster.etsmtl.club"
-  internal_host         = "http://grandmaster.grandmaster.svc.cluster.local:3000"
+  internal_host         = "http://grandmaster.canoe-grandmaster.svc.cluster.local:3000"
   authorization_flow    = data.authentik_flow.grandmaster_authorization.id
   invalidation_flow     = data.authentik_flow.grandmaster_invalidation.id
   intercept_header_auth = false

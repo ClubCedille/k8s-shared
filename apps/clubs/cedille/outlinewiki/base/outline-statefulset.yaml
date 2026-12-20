@@ -21,9 +21,9 @@ spec:
             - name: URL
               value: https://cedille.etsmtl.club
             - name: REDIS_URL
-              value: redis://redis-cedille.outline-cedille.svc.cluster.local:6379
+              value: redis://redis-cedille.cedille-outline.svc.cluster.local:6379
             - name: REDIS_COLLABORATION_URL
-              value: redis://redis-cedille.outline-cedille.svc.cluster.local:6379
+              value: redis://redis-cedille.cedille-outline.svc.cluster.local:6379
             - name: WEB_CONCURRENCY
               value: "1"
             - name: FILE_STORAGE

@@ -12,7 +12,7 @@ metadata:
     k8s.cedille.club/club: cedille
 spec:
   destination:
-    namespace: outline-cedille
+    namespace: cedille-outline
     server: https://kubernetes.default.svc
   project: k8s-shared
   source:

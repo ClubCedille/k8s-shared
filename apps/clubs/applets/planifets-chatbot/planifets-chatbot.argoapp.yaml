@@ -12,7 +12,7 @@ spec:
   project: applets
   destination:
     server: https://kubernetes.default.svc
-    namespace: planifets
+    namespace: applets-planifets
   source:
     repoURL: https://github.com/ClubCedille/k8s-shared
     path: apps/clubs/applets/planifets-chatbot/prod
@@ -44,7 +44,7 @@ spec:
   project: applets
   destination:
     server: https://kubernetes.default.svc
-    namespace: planifets-staging
+    namespace: applets-planifets-staging
   source:
     repoURL: https://github.com/ClubCedille/k8s-shared
     path: apps/clubs/applets/planifets-chatbot/staging
@@ -76,7 +76,7 @@ spec:
   project: applets
   destination:
     server: https://kubernetes.default.svc
-    namespace: planifets-dev
+    namespace: applets-planifets-dev
   source:
     repoURL: https://github.com/ClubCedille/k8s-shared
     path: apps/clubs/applets/planifets-chatbot/dev

@@ -2,7 +2,7 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Backup
 metadata:
   name: cnpg-backup-outline-cedille
-  namespace: outline-cedille
+  namespace: cedille-outline
 spec:
   backupOwnerReference: self
   cluster:

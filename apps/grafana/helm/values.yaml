@@ -162,8 +162,9 @@ sidecar:
 # Notification templates are provisioned from a ConfigMap (see below and
 # docs/grafana-alerting).
 #
-# Les déploiements éphémères créés par les PR (`cedille-pr-<numéro>`) sont
-# exclus via `namespace!~"cedille-pr-.*"` dans chaque requête : ils ne doivent
+# Les déploiements éphémères créés par les PR (`cedille-pr-*`,
+# `synapse-pr-*`, `saveursdegenie-pr-*`) sont exclus via le filtre
+# `namespace!~"..."` dans chaque requête : ils ne doivent
 # jamais déclencher d'alerte. Voir docs/grafana-alerting/README.md.
 alerting:
   contactpoints.yaml:
@@ -335,7 +336,7 @@ alerting:
                 datasourceUid: PAE45454D0EDB9216
                 model:
                   editorMode: code
-                  expr: up{namespace!~"cedille-pr-.*",job=~"kube-state-metrics|coredns|loki|prometheus|prometheus-kube-prometheus-operator|garagehq|trivy-operator|policy-reporter"} == bool 0
+                  expr: up{namespace!~"cedille-pr-.*|synapse-pr-.*|saveursdegenie-pr-.*",job=~"kube-state-metrics|coredns|loki|prometheus|prometheus-kube-prometheus-operator|garagehq|trivy-operator|policy-reporter"} == bool 0
                   instant: true
                   range: false
                   intervalMs: 1000
@@ -395,7 +396,7 @@ alerting:
                 datasourceUid: PAE45454D0EDB9216
                 model:
                   editorMode: code
-                  expr: increase(kube_pod_container_status_restarts_total{namespace!~"cedille-pr-.*"}[15m]) > 5
+                  expr: increase(kube_pod_container_status_restarts_total{namespace!~"cedille-pr-.*|synapse-pr-.*|saveursdegenie-pr-.*"}[15m]) > 5
                   instant: true
                   range: false
                   intervalMs: 1000
@@ -455,7 +456,7 @@ alerting:
                 datasourceUid: PAE45454D0EDB9216
                 model:
                   editorMode: code
-                  expr: increase(container_oom_events_total{namespace!~"cedille-pr-.*"}[10m]) > 0
+                  expr: increase(container_oom_events_total{namespace!~"cedille-pr-.*|synapse-pr-.*|saveursdegenie-pr-.*"}[10m]) > 0
                   instant: true
                   range: false
                   intervalMs: 1000
@@ -515,7 +516,7 @@ alerting:
                 datasourceUid: PAE45454D0EDB9216
                 model:
                   editorMode: code
-                  expr: kube_deployment_status_replicas_unavailable{namespace!~"cedille-pr-.*"} > 0
+                  expr: kube_deployment_status_replicas_unavailable{namespace!~"cedille-pr-.*|synapse-pr-.*|saveursdegenie-pr-.*"} > 0
                   instant: true
                   range: false
                   intervalMs: 1000
@@ -575,7 +576,7 @@ alerting:
                 datasourceUid: PAE45454D0EDB9216
                 model:
                   editorMode: code
-                  expr: kube_pod_container_status_waiting_reason{namespace!~"cedille-pr-.*",reason="CreateContainerError"} > 0
+                  expr: kube_pod_container_status_waiting_reason{namespace!~"cedille-pr-.*|synapse-pr-.*|saveursdegenie-pr-.*",reason="CreateContainerError"} > 0
                   instant: true
                   range: false
                   intervalMs: 1000
@@ -635,7 +636,7 @@ alerting:
                 datasourceUid: PAE45454D0EDB9216
                 model:
                   editorMode: code
-                  expr: kube_statefulset_status_replicas_ready{namespace!~"cedille-pr-.*"} < bool kube_statefulset_status_replicas{namespace!~"cedille-pr-.*"}
+                  expr: kube_statefulset_status_replicas_ready{namespace!~"cedille-pr-.*|synapse-pr-.*|saveursdegenie-pr-.*"} < bool kube_statefulset_status_replicas{namespace!~"cedille-pr-.*|synapse-pr-.*|saveursdegenie-pr-.*"}
                   instant: true
                   range: false
                   intervalMs: 1000
@@ -695,7 +696,7 @@ alerting:
                 datasourceUid: PAE45454D0EDB9216
                 model:
                   editorMode: code
-                  expr: kube_persistentvolumeclaim_status_phase{namespace!~"cedille-pr-.*",phase="Pending"} == 1
+                  expr: kube_persistentvolumeclaim_status_phase{namespace!~"cedille-pr-.*|synapse-pr-.*|saveursdegenie-pr-.*",phase="Pending"} == 1
                   instant: true
                   range: false
                   intervalMs: 1000

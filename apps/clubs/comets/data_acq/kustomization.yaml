@@ -1,7 +1,7 @@
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
-namespace: data-acq
+namespace: comets-data
 
 resources:
   - resources/certificate.yaml
@@ -12,13 +12,13 @@ helmCharts:
     version: 2.1.2
     repo: https://helm.influxdata.com
     releaseName: influxdb2
-    namespace: data-acq
+    namespace: comets-data
     valuesFile: values.influxdb.yaml
   - name: grafana
     version: 10.5.15
     repo: https://grafana.github.io/helm-charts
     releaseName: grafana
-    namespace: data-acq
+    namespace: comets-data
     valuesFile: values.grafana.yaml
 
 components:

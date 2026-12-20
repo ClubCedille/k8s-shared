@@ -9,5 +9,5 @@ spec:
   template:
     ttl: 168h
     includedNamespaces:
-      - outline-cedille
+      - cedille-outline
     snapshotVolumes: true

@@ -11,7 +11,7 @@ spec:
   project: k8s-shared
   destination:
     server: https://kubernetes.default.svc
-    namespace: grandmaster
+    namespace: canoe-grandmaster
   source:
     repoURL: https://github.com/ClubCedille/k8s-shared
     targetRevision: main
