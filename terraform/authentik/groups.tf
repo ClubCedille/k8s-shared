@@ -108,6 +108,14 @@ resource "authentik_group" "grandmaster_capitaines" {
   name = "grandmaster-capitaines"
 }
 
+resource "authentik_group" "grandmaster_capitaine_administratif" {
+  name = "grandmaster-capitaine-administratif"
+}
+
+resource "authentik_group" "grandmaster_capitaine_technique" {
+  name = "grandmaster-capitaine-technique"
+}
+
 resource "authentik_group" "grandmaster_gestionnaires_beton" {
   name = "grandmaster-gestionnaires-beton"
 }
