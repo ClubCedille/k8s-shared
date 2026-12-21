@@ -31,7 +31,7 @@ spec:
               name: vaultwarden-storage
       containers:
         - name: vaultwarden
-          image: vaultwarden/server:1.37.0
+          image: vaultwarden/server:1.38.0
           imagePullPolicy: Always
           ports:
             - containerPort: 80
@@ -73,6 +73,10 @@ spec:
               value: "true"
             - name: DOMAIN
               value: "https://vaultwarden.etsmtl.club"
+            ## Keep the pre-1.38 behaviour: allow users to join multiple orgs
+            ## even when the Reset Password policy is enabled.
+            - name: ENFORCE_SINGLE_ORG_WITH_RESET_PW_POLICY
+              value: "false"
           securityContext:
             runAsUser: 10001
             runAsGroup: 10001
