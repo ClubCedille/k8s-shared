@@ -1,0 +1,18 @@
+apiVersion: redhatcop.redhat.io/v1alpha1
+kind: GitHubSecretEngineRole
+metadata:
+  name: exec-cedille-grav
+  labels:
+    k8s.cedille.club/club: "exec-cedille"
+    k8s.cedille.club/id: "1628e560f30ac5c8995e012607f706d73c3230db"
+  annotations:
+    k8s.cedille.club/id: "1628e560f30ac5c8995e012607f706d73c3230db"
+    k8s.cedille.club/club: "exec-cedille"
+spec:
+  authentication:
+    path: kubernetes
+    role: config-admin
+  path: github
+  repositories:
+    - grav-cedille2.etsmtl.club
+  organizationName: ClubCedille
