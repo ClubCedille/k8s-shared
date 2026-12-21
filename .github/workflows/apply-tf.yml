@@ -2,27 +2,34 @@ name: Terraform Plan & Apply
 
 on:
   workflow_dispatch:
+    inputs:
+      apply:
+        description: Apply after all module checks succeed
+        type: boolean
+        default: false
   pull_request:
     paths:
       - "terraform/**"
       - "data/**"
+      - "scripts/reconcile-exec-perms.sh"
+      - ".github/workflows/apply-tf.yml"
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
       - "terraform/**"
       - "data/**"
 
 permissions:
   contents: read
-  pull-requests: write
-  actions: read
-  id-token: write
+
+env:
+  TF_IN_AUTOMATION: "true"
 
 jobs:
-  plan:
+  validate:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
-    strategy:
+    strategy: &modules
       fail-fast: false
       matrix:
         include:
@@ -53,23 +60,44 @@ jobs:
           - name: dci-remboursements
             dir: terraform/dci-remboursements/authentik
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - &checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
-          fetch-depth: 0
-
-      - name: Setup OpenTofu
-        uses: opentofu/setup-opentofu@v2
-
-      - name: Setup Kubeconfig
-        env:
-          KUBECONFIG_SECRET: ${{ secrets.KUBECONFIG }}
+          persist-credentials: false
+      - &tofu
+        uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2
+        with:
+          tofu_wrapper: false
+      - name: Check format and validate without remote state
+        working-directory: ${{ matrix.dir }}
+        shell: bash
         run: |
-          mkdir -p ~/.kube
-          echo "$KUBECONFIG_SECRET" > ~/.kube/config
-          chmod 600 ~/.kube/config
+          set -euo pipefail
+          exec >/dev/null 2>&1
+          tofu fmt -check
+          tofu init -backend=false -input=false -no-color
+          tofu validate -no-color
 
-      - name: Authenticate to Vault with GitHub OIDC
+  plan:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    environment: opentofu-production
+    permissions: &vault_permissions
+      contents: read
+      id-token: write
+    strategy: *modules
+    steps:
+      - *checkout
+      - *tofu
+      - &current
+        name: Check that the deployment inputs are still current
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin refs/heads/main
+          git diff --quiet "$GITHUB_SHA" FETCH_HEAD -- terraform data scripts/reconcile-exec-perms.sh .github/workflows/apply-tf.yml
+      - &vault
+        name: Authenticate to Vault with GitHub OIDC
         uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
         with:
           url: https://vault.etsmtl.club
@@ -78,139 +106,64 @@ jobs:
           role: k8s-shared-terraform
           jwtGithubAudience: https://vault.etsmtl.club
           exportToken: true
-
-      - name: Tofu Plan
-        id: plan
-        continue-on-error: true
-        env:
-          TF_IN_AUTOMATION: "true"
+      - name: Check plan without saving it
+        working-directory: ${{ matrix.dir }}
+        env: &credentials
+          KUBECONFIG_SECRET: ${{ secrets.KUBECONFIG }}
           TF_VAR_AUTHENTIK_API_TOKEN: ${{ secrets.AUTHENTIK_TOKEN }}
-          TF_VAR_db_user: ${{ secrets.OUTLINE_DB_USER }}
-          TF_VAR_db_password: ${{ secrets.OUTLINE_DB_PASSWORD }}
+          MODULE: ${{ matrix.name }}
+          TF_VAR_db_user: ${{ matrix.name == 'outline' && secrets.OUTLINE_DB_USER || '' }}
+          TF_VAR_db_password: ${{ matrix.name == 'outline' && secrets.OUTLINE_DB_PASSWORD || '' }}
+        shell: bash
         run: |
           set -euo pipefail
-          cd "${{ matrix.dir }}"
-          tofu init -input=false -no-color 2>&1 | tee plan.log
-          tofu plan -input=false -no-color -lock-timeout=5m -out=plan.tfplan 2>&1 | tee -a plan.log
-          tofu show -no-color plan.tfplan > plan.txt
-          tofu show -json plan.tfplan > plan.json
-
-      - name: Upload plan
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: tfplan-${{ matrix.name }}
-          if-no-files-found: ignore
-          path: |
-            ${{ matrix.dir }}/plan.tfplan
-            ${{ matrix.dir }}/plan.txt
-            ${{ matrix.dir }}/plan.json
-            ${{ matrix.dir }}/plan.log
-
-      - name: Fail if plan failed
-        if: steps.plan.outcome == 'failure'
-        run: exit 1
-
-  summary:
-    needs: plan
-    if: always() && github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
-      actions: read
-    steps:
-      - name: Download plan artifacts
-        uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          pattern: tfplan-*
-          path: plans
-
-      - name: Post consolidated plan summary
-        uses: clubcedille/cedille-workflows/.github/actions/tofu-plan-summary@master
-        with:
-          plans-dir: plans
-          expected-modules: "authentik,grandmaster,outline,nodered,coder,coroot,matomo,penpot,inventree,hi-events,policy-reporter,dependency-track,dci-remboursements"
+          # Production diagnostics can include state, provider errors and input values.
+          exec >/dev/null 2>&1
+          [[ -n "$TF_VAR_AUTHENTIK_API_TOKEN" && -n "$VAULT_TOKEN" ]]
+          if [[ "$MODULE" == outline ]]; then
+            [[ -n "$TF_VAR_db_user" && -n "$TF_VAR_db_password" ]]
+          fi
+          umask 077
+          mkdir -p ~/.kube
+          trap 'rm -f ~/.kube/config' EXIT
+          printf '%s' "${KUBECONFIG_SECRET:?}" > ~/.kube/config
+          tofu init -input=false -no-color
+          tofu plan -input=false -no-color -lock-timeout=5m
 
   apply:
     needs: plan
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.apply))
     runs-on: ubuntu-latest
+    environment: opentofu-production
+    permissions: *vault_permissions
+    strategy: *modules
     concurrency:
       group: tofu-apply-${{ matrix.name }}
       cancel-in-progress: false
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: authentik
-            dir: terraform/authentik
-          - name: grandmaster
-            dir: terraform/grandmaster/authentik
-          - name: outline
-            dir: terraform/outline/authentik-vault
-          - name: nodered
-            dir: terraform/nodered/authentik-vault
-          - name: coder
-            dir: terraform/coder/authentik-vault
-          - name: coroot
-            dir: terraform/coroot/authentik-vault
-          - name: matomo
-            dir: terraform/matomo/authentik-vault
-          - name: penpot
-            dir: terraform/penpot/authentik-vault
-          - name: inventree
-            dir: terraform/inventree/authentik-vault
-          - name: hi-events
-            dir: terraform/hi-events/authentik-vault
-          - name: policy-reporter
-            dir: terraform/policy-reporter/authentik-vault
-          - name: dependency-track
-            dir: terraform/dependency-track/authentik-vault
-          - name: dci-remboursements
-            dir: terraform/dci-remboursements/authentik
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Setup OpenTofu
-        uses: opentofu/setup-opentofu@v2
-
-      - name: Setup Kubeconfig
-        env:
-          KUBECONFIG_SECRET: ${{ secrets.KUBECONFIG }}
+      - *checkout
+      - *tofu
+      - *current
+      - *vault
+      - name: Apply with a fresh local plan
+        working-directory: ${{ matrix.dir }}
+        env: *credentials
+        shell: bash
         run: |
+          set -euo pipefail
+          exec >/dev/null 2>&1
+          [[ -n "$TF_VAR_AUTHENTIK_API_TOKEN" && -n "$VAULT_TOKEN" ]]
+          if [[ "$MODULE" == outline ]]; then
+            [[ -n "$TF_VAR_db_user" && -n "$TF_VAR_db_password" ]]
+          fi
+          umask 077
           mkdir -p ~/.kube
-          echo "$KUBECONFIG_SECRET" > ~/.kube/config
-          chmod 600 ~/.kube/config
-
-      - name: Authenticate to Vault with GitHub OIDC
-        uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
-        with:
-          url: https://vault.etsmtl.club
-          method: jwt
-          path: jwt/github-actions
-          role: k8s-shared-terraform
-          jwtGithubAudience: https://vault.etsmtl.club
-          exportToken: true
-
-      - name: Tofu Apply
-        env:
-          TF_IN_AUTOMATION: "true"
-          TF_VAR_AUTHENTIK_API_TOKEN: ${{ secrets.AUTHENTIK_TOKEN }}
-          TF_VAR_db_user: ${{ secrets.OUTLINE_DB_USER }}
-          TF_VAR_db_password: ${{ secrets.OUTLINE_DB_PASSWORD }}
-        run: |
-          cd "${{ matrix.dir }}"
-          tofu init -input=false
-          tofu apply -auto-approve -lock-timeout=5m
-
+          trap 'rm -f ~/.kube/config' EXIT
+          printf '%s' "${KUBECONFIG_SECRET:?}" > ~/.kube/config
+          tofu init -input=false -no-color
+          tofu apply -input=false -no-color -auto-approve -lock-timeout=5m
       - name: Reconcile exec role permissions
         if: matrix.name == 'authentik'
         env:
           AUTHENTIK_API_TOKEN: ${{ secrets.AUTHENTIK_TOKEN }}
-        run: |
-          "${{ github.workspace }}/scripts/reconcile-exec-perms.sh" --apply
+        run: ./scripts/reconcile-exec-perms.sh --apply >/dev/null 2>&1
