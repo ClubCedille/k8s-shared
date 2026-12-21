@@ -4,7 +4,7 @@ metadata:
   name: wikijs
 spec:
   virtualhost:
-    fqdn: wiki.synapsets.prodv2.cedille.club
+    fqdn: wiki.synapsets.etsmtl.club
     tls:
       secretName: wikijs-cert-tls
       minimumProtocolVersion: "1.3"
