@@ -93,6 +93,15 @@ spec:
           envFrom:
             - secretRef:
                 name: markets-env-secret
+          # Le verrou du scheduler est un advisory lock PostgreSQL de session,
+          # conservé sur une connexion dédiée (#337). pgbouncer en mode
+          # transaction renvoie une autre session serveur à chaque requête :
+          # is_held() ne retrouve plus le verrou et le scheduler s'arrête en
+          # boucle ("Scheduler lock lost"). On force donc la connexion directe
+          # au primary CNPG, résolu par DNS dans le namespace de l'environnement.
+          env:
+            - name: POSTGRES_HOST
+              value: cnpg-rw
           resources:
             requests:
               cpu: "300m"
