@@ -12,7 +12,7 @@ patches:
     patch: |-
       - op: replace
         path: /spec/virtualhost/fqdn
-        value: grav-smoke-test.prodv2.cedille.club
+        value: grav-smoke-test.cedille.club
       - op: replace
         path: /spec/virtualhost/tls/secretName
         value: grav-smoke-test-grav-tls
@@ -28,10 +28,10 @@ patches:
         value: grav-smoke-test-grav-tls
       - op: replace
         path: /spec/commonName
-        value: grav-smoke-test.prodv2.cedille.club
+        value: grav-smoke-test.cedille.club
       - op: replace
         path: /spec/dnsNames/0
-        value: grav-smoke-test.prodv2.cedille.club
+        value: grav-smoke-test.cedille.club
       - op: replace
         path: /spec/issuerRef/name
         value: letsencrypt-http
