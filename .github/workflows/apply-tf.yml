@@ -54,7 +54,7 @@ jobs:
             kv/kubernetes/terraform OMNI_SERVICE_ACCOUNT_KEY | OMNI_SERVICE_ACCOUNT_KEY ;
 
       - name: Setup Kubeconfig
-        uses: ./.github/actions/setup-omni-kubeconfig
+        uses: clubcedille/cedille-workflows/.github/actions/setup-omni-kubeconfig@master
         with:
           cluster: k8s-shared
           user: tofu-ci
@@ -159,7 +159,7 @@ jobs:
             kv/kubernetes/terraform OMNI_SERVICE_ACCOUNT_KEY | OMNI_SERVICE_ACCOUNT_KEY ;
 
       - name: Setup Kubeconfig
-        uses: ./.github/actions/setup-omni-kubeconfig
+        uses: clubcedille/cedille-workflows/.github/actions/setup-omni-kubeconfig@master
         with:
           cluster: k8s-shared
           user: tofu-ci
