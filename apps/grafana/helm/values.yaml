@@ -47,7 +47,7 @@ envValueFrom:
     secretKeyRef:
       name: grafana-pg-app
       key: password
-  # OIDC (Authentik) -- see terraform/grafana/authentik-vault. Grafana reads
+  # OIDC (Authentik) -- see terraform/authentik/apps/grafana. Grafana reads
   # any grafana.ini value from GF_<SECTION>_<KEY> env vars, which keeps the
   # client secret out of this values.yaml.
   GF_AUTH_GENERIC_OAUTH_CLIENT_ID:

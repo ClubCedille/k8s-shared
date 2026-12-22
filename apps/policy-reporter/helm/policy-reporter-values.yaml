@@ -11,7 +11,7 @@
 # `policy-reporter-oidc-secret` (discoveryUrl/clientId/clientSecret +
 # groupClaim) est synchronise depuis Vault via resources/vault.yaml.
 # L'application Authentik + l'acces groupe sont geres par
-# terraform/policy-reporter/authentik-vault/ (apply manuel, hor ArgoCD).
+# terraform/authentik/apps/policy_reporter/ (apply manuel, hor ArgoCD).
 
 fullnameOverride: policy-reporter
 

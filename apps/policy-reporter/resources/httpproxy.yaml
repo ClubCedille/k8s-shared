@@ -1,5 +1,5 @@
 # Exposition externe -- l'acces est protege par le SSO OIDC natif du UI
-# Policy Reporter (voir helm/policy-reporter-values.yaml + terraform/policy-reporter).
+# Policy Reporter (voir helm/policy-reporter-values.yaml + terraform/authentik/apps/policy_reporter).
 # Sans ce SSO, ce proxy donnerait un acces non authentifie aux CVE/findings du cluster.
 apiVersion: projectcontour.io/v1
 kind: HTTPProxy

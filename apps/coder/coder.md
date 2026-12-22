@@ -9,7 +9,7 @@ plane) + `coder-workspaces` (pods des workspaces).
 ## Auth
 
 OIDC via Authentik, provider provisionné par
-`terraform/coder/authentik-vault` (appliqué par `.github/workflows/apply-tf.yml`,
+`terraform/authentik/apps/coder` (appliqué par `.github/workflows/apply-tf.yml`,
 module `coder`). Le secret `coder-oidc-secret` (kv Vault
 `kv/data/coder/default/coder-oidc-secret`) est synchronisé dans le namespace
 `coder` par `apps/coder/resources/vault.yaml`.
@@ -31,7 +31,7 @@ coder users edit-roles <username> --site-role owner
 ## Rotation du secret OIDC
 
 Le client secret est généré par `random_password` dans
-`terraform/coder/authentik-vault/main.tf`. Pour le faire tourner : `terraform
+`terraform/authentik/apps/coder/main.tf`. Pour le faire tourner : `terraform
 taint`/re-`apply` la ressource `random_password.coder_client_secret` (ou
 relancer le workflow `apply-tf.yml` après un changement du module), ce qui
 régénère le secret côté Authentik et le réécrit dans Vault. Le

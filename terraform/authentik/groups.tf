@@ -51,7 +51,7 @@ resource "authentik_group" "authentik_read-only" {
   name  = "authentik Read-only"
   roles = [authentik_rbac_role.authentik_read-only.id]
   attributes = jsonencode({
-    notes =  <<-EOT
+    notes = <<-EOT
       A group with an auto-generated role that allows read-only permissions on all objects.
     EOT
   })
@@ -67,7 +67,7 @@ resource "authentik_group" "gcp-viewers" {
 
 # Membership in either group grants the Grafana "Editor" role on next login
 # via role_attribute_path in apps/grafana/helm/values.yaml. Managed centrally
-# because terraform/grafana/authentik-vault reads these groups.
+# because terraform/authentik/apps/grafana reads these groups.
 resource "authentik_group" "grafana-dashboard-creators" {
   name = "grafana-dashboard-creators"
 }

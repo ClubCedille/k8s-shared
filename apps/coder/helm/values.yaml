@@ -40,7 +40,7 @@ coder:
     - name: CODER_WILDCARD_ACCESS_URL
       value: "*.coder.etsmtl.club"
 
-    # OIDC (Authentik) -- voir terraform/coder/authentik-vault
+    # OIDC (Authentik) -- voir terraform/authentik/apps/coder
     - name: CODER_OIDC_ISSUER_URL
       value: "https://auth.etsmtl.club/application/o/coder/"
     - name: CODER_OIDC_CLIENT_ID
@@ -61,7 +61,7 @@ coder:
       value: "true"
 
     # Group sync (OSS) : les groupes Authentik (claim `groups`, voir le scope
-    # mapping custom dans terraform/coder/authentik-vault) sont répliqués en
+    # mapping custom dans terraform/authentik/apps/coder) sont répliqués en
     # groupes Coder. Pas de role sync (Owner/Auditor/Template Admin) --
     # fonctionnalité Premium/Enterprise, non disponible en Community.
     # Les rôles site restent assignés manuellement (voir docs/coder-deployment.md).

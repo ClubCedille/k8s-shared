@@ -39,7 +39,7 @@ plugin does not rely on `ON DELETE CASCADE` (it deletes links explicitly in
 
 ### Credentials
 
-The Authentik provider is created by `terraform/matomo/authentik-vault` and its
+The Authentik provider is created by `terraform/authentik/apps/matomo` and its
 client id/secret are stored in Vault at
 `kv/matomo/default/matomo-oidc-secret`. `prod/vault-secret.yaml` syncs them into
 the `matomo` namespace as `matomo-oidc-secret`; the `matomo-init` container

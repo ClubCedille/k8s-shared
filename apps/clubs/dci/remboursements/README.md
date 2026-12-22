@@ -17,7 +17,7 @@ L'accès public passe par Authentik : le HTTPProxy de `remboursements.dciets.com
 vit dans le namespace `authentik` (`apps/authentik/resources/dci-remboursements.yaml`)
 et envoie le trafic à l'outpost embarqué, qui forwarde vers le service `frontend`.
 Seuls les membres du groupe Authentik `summercamp-chal-designers` (rôle du même
-nom, gérés dans `terraform/dci-remboursements/authentik/`) peuvent entrer.
+nom, gérés dans `terraform/authentik/apps/dci_remboursements/`) peuvent entrer.
 L'application conserve son login Microsoft Entra pour ses intégrations
 Sharepoint/Graph : l'usager peut
 donc avoir deux connexions à faire. Les timeouts 600s sur `/api` sont conservés

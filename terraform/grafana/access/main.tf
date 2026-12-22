@@ -79,7 +79,7 @@ data "grafana_folder" "k8s_app_logs" {
 
 # role_attribute_path (apps/grafana/helm/values.yaml) accorde déjà le rôle
 # intégré "Editor" aux deux seuls groupes Authentik staff (voir
-# terraform/grafana/authentik-vault) -- restreindre par rôle intégré plutôt
+# terraform/authentik/apps/grafana) -- restreindre par rôle intégré plutôt
 # que par Team contourne l'absence de Team Sync en Grafana OSS (Enterprise
 # uniquement, déjà noté dans ce module authentik-vault).
 #

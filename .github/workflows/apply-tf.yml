@@ -28,30 +28,6 @@ jobs:
         include:
           - name: authentik
             dir: terraform/authentik
-          - name: grandmaster
-            dir: terraform/grandmaster/authentik
-          - name: outline
-            dir: terraform/outline/authentik-vault
-          - name: nodered
-            dir: terraform/nodered/authentik-vault
-          - name: coder
-            dir: terraform/coder/authentik-vault
-          - name: coroot
-            dir: terraform/coroot/authentik-vault
-          - name: matomo
-            dir: terraform/matomo/authentik-vault
-          - name: penpot
-            dir: terraform/penpot/authentik-vault
-          - name: inventree
-            dir: terraform/inventree/authentik-vault
-          - name: hi-events
-            dir: terraform/hi-events/authentik-vault
-          - name: policy-reporter
-            dir: terraform/policy-reporter/authentik-vault
-          - name: dependency-track
-            dir: terraform/dependency-track/authentik-vault
-          - name: dci-remboursements
-            dir: terraform/dci-remboursements/authentik
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -60,14 +36,8 @@ jobs:
 
       - name: Setup OpenTofu
         uses: opentofu/setup-opentofu@v2
-
-      - name: Setup Kubeconfig
-        env:
-          KUBECONFIG_SECRET: ${{ secrets.KUBECONFIG }}
-        run: |
-          mkdir -p ~/.kube
-          echo "$KUBECONFIG_SECRET" > ~/.kube/config
-          chmod 600 ~/.kube/config
+        with:
+          tofu_wrapper: false
 
       - name: Authenticate to Vault with GitHub OIDC
         uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
@@ -78,6 +48,17 @@ jobs:
           role: k8s-shared-terraform
           jwtGithubAudience: https://vault.etsmtl.club
           exportToken: true
+          exportEnv: true
+          secrets: |
+            kv/kubernetes/terraform OMNI_ENDPOINT | OMNI_ENDPOINT ;
+            kv/kubernetes/terraform OMNI_SERVICE_ACCOUNT_KEY | OMNI_SERVICE_ACCOUNT_KEY ;
+
+      - name: Setup Kubeconfig
+        uses: clubcedille/cedille-workflows/.github/actions/setup-omni-kubeconfig@master
+        with:
+          cluster: k8s-shared
+          user: tofu-ci
+          ttl: 1h
 
       - name: Tofu Plan
         id: plan
@@ -90,7 +71,7 @@ jobs:
         run: |
           set -euo pipefail
           cd "${{ matrix.dir }}"
-          tofu init -input=false -no-color 2>&1 | tee plan.log
+          tofu init -input=false -no-color -backend-config="config_path=${KUBE_CONFIG_PATH}" 2>&1 | tee plan.log
           tofu plan -input=false -no-color -lock-timeout=5m -out=plan.tfplan 2>&1 | tee -a plan.log
           tofu show -no-color plan.tfplan > plan.txt
           tofu show -json plan.tfplan > plan.json
@@ -110,6 +91,12 @@ jobs:
       - name: Fail if plan failed
         if: steps.plan.outcome == 'failure'
         run: exit 1
+
+      - name: Clean up plan artifacts
+        if: always()
+        run: |
+          rm -f "${{ matrix.dir }}/plan.tfplan" "${{ matrix.dir }}/plan.txt" "${{ matrix.dir }}/plan.json" "${{ matrix.dir }}/plan.log"
+          rm -rf "${{ matrix.dir }}/.terraform"
 
   summary:
     needs: plan
@@ -131,7 +118,7 @@ jobs:
         uses: clubcedille/cedille-workflows/.github/actions/tofu-plan-summary@master
         with:
           plans-dir: plans
-          expected-modules: "authentik,grandmaster,outline,nodered,coder,coroot,matomo,penpot,inventree,hi-events,policy-reporter,dependency-track,dci-remboursements"
+          expected-modules: "authentik"
 
   apply:
     needs: plan
@@ -146,30 +133,6 @@ jobs:
         include:
           - name: authentik
             dir: terraform/authentik
-          - name: grandmaster
-            dir: terraform/grandmaster/authentik
-          - name: outline
-            dir: terraform/outline/authentik-vault
-          - name: nodered
-            dir: terraform/nodered/authentik-vault
-          - name: coder
-            dir: terraform/coder/authentik-vault
-          - name: coroot
-            dir: terraform/coroot/authentik-vault
-          - name: matomo
-            dir: terraform/matomo/authentik-vault
-          - name: penpot
-            dir: terraform/penpot/authentik-vault
-          - name: inventree
-            dir: terraform/inventree/authentik-vault
-          - name: hi-events
-            dir: terraform/hi-events/authentik-vault
-          - name: policy-reporter
-            dir: terraform/policy-reporter/authentik-vault
-          - name: dependency-track
-            dir: terraform/dependency-track/authentik-vault
-          - name: dci-remboursements
-            dir: terraform/dci-remboursements/authentik
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -178,14 +141,8 @@ jobs:
 
       - name: Setup OpenTofu
         uses: opentofu/setup-opentofu@v2
-
-      - name: Setup Kubeconfig
-        env:
-          KUBECONFIG_SECRET: ${{ secrets.KUBECONFIG }}
-        run: |
-          mkdir -p ~/.kube
-          echo "$KUBECONFIG_SECRET" > ~/.kube/config
-          chmod 600 ~/.kube/config
+        with:
+          tofu_wrapper: false
 
       - name: Authenticate to Vault with GitHub OIDC
         uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
@@ -196,6 +153,17 @@ jobs:
           role: k8s-shared-terraform
           jwtGithubAudience: https://vault.etsmtl.club
           exportToken: true
+          exportEnv: true
+          secrets: |
+            kv/kubernetes/terraform OMNI_ENDPOINT | OMNI_ENDPOINT ;
+            kv/kubernetes/terraform OMNI_SERVICE_ACCOUNT_KEY | OMNI_SERVICE_ACCOUNT_KEY ;
+
+      - name: Setup Kubeconfig
+        uses: clubcedille/cedille-workflows/.github/actions/setup-omni-kubeconfig@master
+        with:
+          cluster: k8s-shared
+          user: tofu-ci
+          ttl: 1h
 
       - name: Tofu Apply
         env:
@@ -205,7 +173,7 @@ jobs:
           TF_VAR_db_password: ${{ secrets.OUTLINE_DB_PASSWORD }}
         run: |
           cd "${{ matrix.dir }}"
-          tofu init -input=false
+          tofu init -input=false -backend-config="config_path=${KUBE_CONFIG_PATH}"
           tofu apply -auto-approve -lock-timeout=5m
 
       - name: Reconcile exec role permissions
@@ -214,3 +182,8 @@ jobs:
           AUTHENTIK_API_TOKEN: ${{ secrets.AUTHENTIK_TOKEN }}
         run: |
           "${{ github.workspace }}/scripts/reconcile-exec-perms.sh" --apply
+
+      - name: Clean up Terraform cache
+        if: always()
+        run: |
+          rm -rf "${{ matrix.dir }}/.terraform"

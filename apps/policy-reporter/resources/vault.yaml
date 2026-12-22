@@ -13,7 +13,7 @@ spec:
 ---
 # Cles : discoveryUrl, clientId, clientSecret (lues par le UI Policy
 # Reporter via openIDConnect.secretRef). Le secret cote Vault est ecrit par
-# terraform/policy-reporter/authentik-vault/.
+# terraform/authentik/apps/policy_reporter/.
 # Chemin Vault : kv/data/policy-reporter/default/policy-reporter-oidc-secret
 # (la policy `secret-reader` scope kv/data/<namespace>/<sa>/*).
 apiVersion: secrets.hashicorp.com/v1beta1

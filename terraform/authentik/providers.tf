@@ -9,7 +9,15 @@ terraform {
   required_providers {
     authentik = {
       source  = "goauthentik/authentik"
-      version = "2025.10.1"
+      version = "2026.5.0"
+    }
+    random = {
+      source  = "hashicorp/random"
+      version = "3.8.1"
+    }
+    vault = {
+      source  = "hashicorp/vault"
+      version = "5.9.0"
     }
   }
 }
@@ -17,4 +25,9 @@ terraform {
 provider "authentik" {
   url   = "https://auth.etsmtl.club"
   token = var.AUTHENTIK_API_TOKEN
+}
+
+provider "vault" {
+  address          = "https://vault.etsmtl.club"
+  skip_child_token = true
 }
