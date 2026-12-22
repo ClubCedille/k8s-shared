@@ -22,6 +22,9 @@ permissions:
 jobs:
   plan:
     runs-on: ubuntu-latest
+    concurrency:
+      group: tofu-plan-${{ matrix.name }}-${{ github.ref }}
+      cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:
