@@ -21,9 +21,7 @@ permissions:
 
 jobs:
   plan:
-    # The self-hosted generic runners sit on the CI/CD VLAN with direct access
-    # to Vault and the cluster. Keep fork pull requests on GitHub-hosted runners.
-    runs-on: ${{ (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository) && fromJSON('["ubuntu-latest"]') || fromJSON('["self-hosted", "generic"]') }}
+    runs-on: fromJSON('["self-hosted", "generic"]')
     strategy:
       fail-fast: false
       matrix:
@@ -36,56 +34,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Ensure unzip is available
-        run: |
-          if command -v unzip >/dev/null 2>&1; then
-            exit 0
-          fi
-          mkdir -p "$RUNNER_TEMP/bin"
-          cat > "$RUNNER_TEMP/bin/unzip" <<'PY'
-          #!/usr/bin/env python3
-          import os
-          import sys
-          import zipfile
-
-          args = sys.argv[1:]
-          dest = "."
-          archive = None
-          i = 0
-          while i < len(args):
-              arg = args[i]
-              if arg == "-d":
-                  dest = args[i + 1]
-                  i += 2
-                  continue
-              if arg.startswith("-d") and len(arg) > 2:
-                  dest = arg[2:]
-                  i += 1
-                  continue
-              if arg.startswith("-"):
-                  i += 1
-                  continue
-              if archive is None:
-                  archive = arg
-              i += 1
-          if archive is None:
-              sys.exit("unzip: missing archive")
-          os.makedirs(dest, exist_ok=True)
-          with zipfile.ZipFile(archive) as zf:
-              for info in zf.infolist():
-                  target = zf.extract(info, dest)
-                  mode = (info.external_attr >> 16) & 0o777
-                  if mode:
-                      os.chmod(target, mode)
-          PY
-          chmod +x "$RUNNER_TEMP/bin/unzip"
-          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-
       - name: Setup OpenTofu
         uses: opentofu/setup-opentofu@v2
         with:
-          # The wrapper script needs node in PATH, which is not available to
-          # shell steps on the self-hosted generic runners.
           tofu_wrapper: false
 
       - name: Authenticate to Vault with GitHub OIDC
@@ -201,56 +152,9 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Ensure unzip is available
-        run: |
-          if command -v unzip >/dev/null 2>&1; then
-            exit 0
-          fi
-          mkdir -p "$RUNNER_TEMP/bin"
-          cat > "$RUNNER_TEMP/bin/unzip" <<'PY'
-          #!/usr/bin/env python3
-          import os
-          import sys
-          import zipfile
-
-          args = sys.argv[1:]
-          dest = "."
-          archive = None
-          i = 0
-          while i < len(args):
-              arg = args[i]
-              if arg == "-d":
-                  dest = args[i + 1]
-                  i += 2
-                  continue
-              if arg.startswith("-d") and len(arg) > 2:
-                  dest = arg[2:]
-                  i += 1
-                  continue
-              if arg.startswith("-"):
-                  i += 1
-                  continue
-              if archive is None:
-                  archive = arg
-              i += 1
-          if archive is None:
-              sys.exit("unzip: missing archive")
-          os.makedirs(dest, exist_ok=True)
-          with zipfile.ZipFile(archive) as zf:
-              for info in zf.infolist():
-                  target = zf.extract(info, dest)
-                  mode = (info.external_attr >> 16) & 0o777
-                  if mode:
-                      os.chmod(target, mode)
-          PY
-          chmod +x "$RUNNER_TEMP/bin/unzip"
-          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
-
       - name: Setup OpenTofu
         uses: opentofu/setup-opentofu@v2
         with:
-          # The wrapper script needs node in PATH, which is not available to
-          # shell steps on the self-hosted generic runners.
           tofu_wrapper: false
 
       - name: Authenticate to Vault with GitHub OIDC
