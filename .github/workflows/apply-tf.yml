@@ -83,6 +83,10 @@ jobs:
 
       - name: Setup OpenTofu
         uses: opentofu/setup-opentofu@v2
+        with:
+          # The wrapper script needs node in PATH, which is not available to
+          # shell steps on the self-hosted generic runners.
+          tofu_wrapper: false
 
       - name: Authenticate to Vault with GitHub OIDC
         uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
@@ -244,6 +248,10 @@ jobs:
 
       - name: Setup OpenTofu
         uses: opentofu/setup-opentofu@v2
+        with:
+          # The wrapper script needs node in PATH, which is not available to
+          # shell steps on the self-hosted generic runners.
+          tofu_wrapper: false
 
       - name: Authenticate to Vault with GitHub OIDC
         uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
