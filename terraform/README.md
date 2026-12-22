@@ -4,12 +4,18 @@ Chaque dossier sous `terraform/` est un **root Terraform indépendant**
 (`tofu init`/`plan`/`apply` depuis son propre dossier), avec un backend
 Kubernetes partagé via `~/.kube/config`:
 
-- `authentik/` — groupes, rôles et config de marque Authentik (`state-authentik`);
-- `outline/authentik-vault/`, `nodered/authentik-vault/`, `coder/authentik-vault/`,
-  `coroot/authentik-vault/`, `matomo/authentik-vault/`, `penpot/authentik-vault/`,
-  `hi-events/authentik-vault/`, `policy-reporter/authentik-vault/` — applications OIDC + secrets Vault.
-- `grandmaster/authentik/`, `dci-remboursements/authentik/` — fournisseurs proxy
-  + outpost embarqué (application derrière Authentik, sans code OIDC dans l'app).
+- `authentik/` — root central Authentik (`state-authentik`) : groupes, rôles,
+  mappings de scopes, config de marque, ainsi que toutes les applications
+  OIDC/proxy et leurs secrets Vault. Chaque application est définie dans un
+  module enfant sous `authentik/apps/<application>/`, monté par un fichier
+  `app_<application>.tf`.
+- `grafana/access/`, `monitoring/push-auth-vault/` — autres roots
+  indépendants (non concernés par la matrice `apply-tf.yml`).
+
+Les anciens roots `terraform/<application>/authentik-vault/` et
+`terraform/{grandmaster,dci-remboursements}/authentik/` ont été fusionnés dans
+`terraform/authentik` ; leurs états Terraform ont été migrés vers
+`state-authentik`.
 
 Le workflow `.github/workflows/apply-tf.yml` détecte les changements et
 applique les modules concernés lorsqu'un changement est intégré à `main`.

@@ -1,0 +1,46 @@
+locals {
+  app_slug     = "dci-summercamp-nodered"
+  app_name     = "Node-RED DCI Summercamp"
+  access_group = "summercamp"
+  namespace    = "dci-nodered"
+  hostname     = "nodered-summercamp2026.etsmtl.club"
+  vault_secret = "kv/data/${local.namespace}/default/nodered-secrets"
+}
+
+module "oidc" {
+  source = "../../../modules/authentik-oidc-app"
+
+  app_slug     = local.app_slug
+  app_name     = local.app_name
+  redirect_uri = "https://${local.hostname}/auth/strategy/callback/"
+
+  meta_icon = "https://www.stackhero.io/images/servicesLogos/openGraphVersions/node-red.png"
+}
+
+resource "random_password" "nodered_credential_secret" {
+  length           = 48
+  special          = true
+  override_special = "!-_="
+}
+
+resource "vault_kv_secret" "nodered_secrets" {
+  path = local.vault_secret
+
+  data_json = jsonencode({
+    OIDC_CLIENT_ID             = module.oidc.client_id
+    OIDC_CLIENT_SECRET         = module.oidc.client_secret
+    NODE_RED_CREDENTIAL_SECRET = random_password.nodered_credential_secret.result
+  })
+}
+
+data "authentik_group" "summercamp" {
+  name          = local.access_group
+  include_users = false
+}
+
+resource "authentik_policy_binding" "nodered_summercamp_access" {
+  target = module.oidc.application_uuid
+  group  = data.authentik_group.summercamp.id
+  order  = 0
+}
+

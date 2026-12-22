@@ -16,7 +16,7 @@ spec:
 ---
 # Credentials PostgreSQL : memes cles que le secret basic-auth attendu par
 # CNPG (bootstrap.initdb.secret) et par le chart (database.existingSecret).
-# Ecrit par terraform/dependency-track/authentik-vault/.
+# Ecrit par terraform/authentik/apps/dependency_track/.
 apiVersion: secrets.hashicorp.com/v1beta1
 kind: VaultStaticSecret
 metadata:

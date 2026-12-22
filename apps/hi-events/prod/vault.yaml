@@ -25,7 +25,7 @@ spec:
     name: hi-events-secret
     create: true
 ---
-# Terraform : terraform/hi-events/authentik-vault
+# Terraform : terraform/authentik/apps/hi_events
 apiVersion: secrets.hashicorp.com/v1beta1
 kind: VaultStaticSecret
 metadata:

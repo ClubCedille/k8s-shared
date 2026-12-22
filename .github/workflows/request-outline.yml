@@ -80,7 +80,7 @@ jobs:
 
       - name: Update clubs.json
         run: |
-          cd terraform/outline/authentik-vault
+          cd terraform/authentik/apps/outline
           jq --arg club "$CLUB" '. += [$club] | unique' clubs.json > clubs_temp.json
           mv clubs_temp.json clubs.json
 

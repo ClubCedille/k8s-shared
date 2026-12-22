@@ -28,30 +28,6 @@ jobs:
         include:
           - name: authentik
             dir: terraform/authentik
-          - name: grandmaster
-            dir: terraform/grandmaster/authentik
-          - name: outline
-            dir: terraform/outline/authentik-vault
-          - name: nodered
-            dir: terraform/nodered/authentik-vault
-          - name: coder
-            dir: terraform/coder/authentik-vault
-          - name: coroot
-            dir: terraform/coroot/authentik-vault
-          - name: matomo
-            dir: terraform/matomo/authentik-vault
-          - name: penpot
-            dir: terraform/penpot/authentik-vault
-          - name: inventree
-            dir: terraform/inventree/authentik-vault
-          - name: hi-events
-            dir: terraform/hi-events/authentik-vault
-          - name: policy-reporter
-            dir: terraform/policy-reporter/authentik-vault
-          - name: dependency-track
-            dir: terraform/dependency-track/authentik-vault
-          - name: dci-remboursements
-            dir: terraform/dci-remboursements/authentik
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -131,7 +107,7 @@ jobs:
         uses: clubcedille/cedille-workflows/.github/actions/tofu-plan-summary@master
         with:
           plans-dir: plans
-          expected-modules: "authentik,grandmaster,outline,nodered,coder,coroot,matomo,penpot,inventree,hi-events,policy-reporter,dependency-track,dci-remboursements"
+          expected-modules: "authentik"
 
   apply:
     needs: plan
@@ -146,30 +122,6 @@ jobs:
         include:
           - name: authentik
             dir: terraform/authentik
-          - name: grandmaster
-            dir: terraform/grandmaster/authentik
-          - name: outline
-            dir: terraform/outline/authentik-vault
-          - name: nodered
-            dir: terraform/nodered/authentik-vault
-          - name: coder
-            dir: terraform/coder/authentik-vault
-          - name: coroot
-            dir: terraform/coroot/authentik-vault
-          - name: matomo
-            dir: terraform/matomo/authentik-vault
-          - name: penpot
-            dir: terraform/penpot/authentik-vault
-          - name: inventree
-            dir: terraform/inventree/authentik-vault
-          - name: hi-events
-            dir: terraform/hi-events/authentik-vault
-          - name: policy-reporter
-            dir: terraform/policy-reporter/authentik-vault
-          - name: dependency-track
-            dir: terraform/dependency-track/authentik-vault
-          - name: dci-remboursements
-            dir: terraform/dci-remboursements/authentik
     steps:
       - name: Checkout
         uses: actions/checkout@v4

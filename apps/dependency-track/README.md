@@ -55,7 +55,7 @@ références à jour.
 
 ## Ordre de déploiement
 
-1. `terraform apply` dans `terraform/dependency-track/authentik-vault/` (avec
+1. `terraform apply` dans `terraform/authentik/apps/dependency_track/` (avec
    `AUTHENTIK_API_TOKEN`) : crée l'app OIDC et écrit les 3 secrets Vault.
    Le CI `.github/workflows/apply-tf.yml` applique ce module après merge sur `main`.
 2. L'app ArgoCD `dependency-track` se synchronise ensuite (les
