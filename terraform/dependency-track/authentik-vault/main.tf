@@ -105,10 +105,9 @@ resource "authentik_group" "dependency_track_users" {
 }
 
 # Dependency-Track lit le claim `groups` pour creer les equipes (team sync).
-resource "authentik_property_mapping_provider_scope" "groups" {
-  name       = "dependency-track-scope-groups"
-  scope_name = "groups"
-  expression = "return {\"groups\": [group.name for group in user.ak_groups.all()]}"
+# Le mapping est partage et gere par le root central terraform/authentik.
+data "authentik_property_mapping_provider_scope" "groups" {
+  name = "cedille-scope-groups"
 }
 
 module "oidc" {
@@ -132,7 +131,7 @@ module "oidc" {
   meta_icon              = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/dependency-track.png"
 
   extra_property_mappings = [
-    authentik_property_mapping_provider_scope.groups.id,
+    data.authentik_property_mapping_provider_scope.groups.id,
   ]
 }
 

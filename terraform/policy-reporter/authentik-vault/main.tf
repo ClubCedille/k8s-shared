@@ -47,13 +47,11 @@ resource "authentik_group" "policy_reporter_users" {
   name = "policy-reporter-users"
 }
 
-# Les property mappings sont rattachees par-provider : Policy Reporter a
-# besoin de sa propre copie (les membres du groupe policy-reporter-users
-# sont attribues via le claim "groups", groupClaim dans le config UI).
-resource "authentik_property_mapping_provider_scope" "groups" {
-  name       = "policy-reporter-scope-groups"
-  scope_name = "groups"
-  expression = "return {\"groups\": [group.name for group in user.ak_groups.all()]}"
+# Les membres du groupe policy-reporter-users sont attribues via le claim
+# "groups" (groupClaim dans le config UI). Le mapping est partage et gere par
+# le root central terraform/authentik.
+data "authentik_property_mapping_provider_scope" "groups" {
+  name = "cedille-scope-groups"
 }
 
 module "oidc" {
@@ -71,7 +69,7 @@ module "oidc" {
   meta_icon              = "https://media.licdn.com/dms/image/v2/D4E0BAQFLkmuLbRcEQg/company-logo_200_200/company-logo_200_200/0/1720637147139/policyreporter1_logo?e=2147483647&v=beta&t=2Tdn-Kb3p4cttuq-XRcV6z8zJ-H7pRtPLBtW68qY1yc"
 
   extra_property_mappings = [
-    authentik_property_mapping_provider_scope.groups.id,
+    data.authentik_property_mapping_provider_scope.groups.id,
   ]
 }
 

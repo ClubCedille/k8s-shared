@@ -43,21 +43,21 @@ locals {
   vault_secret = "kv/data/monitoring/default/grafana-oidc-secret"
 }
 
-# Membership in either group grants the Grafana "Editor" role (dashboard
-# creation + Explore/Drilldown) on next login, via role_attribute_path in
-# apps/grafana/helm/values.yaml. Kept as two separate groups rather than
-# one, even though they currently grant the same Grafana role -- Grafana
-# OSS has no Team Sync (Enterprise-only, confirmed against Grafana's own
-# docs), so a finer-grained "Explore only, no dashboard editing" tier
-# isn't achievable without either paying for Enterprise or standing up a
-# custom sync job; splitting the groups now means membership is already
-# tracked separately if/when one of those becomes worth doing.
-resource "authentik_group" "grafana_dashboard_creators" {
-  name = "grafana-dashboard-creators"
+# grafana-dashboard-creators et grafana-metrics-explorers sont geres par le
+# root central terraform/authentik. Les blocs `removed` retirent uniquement
+# l'ancienne propriete dans ce state sans supprimer les groupes dans Authentik.
+removed {
+  from = authentik_group.grafana_dashboard_creators
+  lifecycle {
+    destroy = false
+  }
 }
 
-resource "authentik_group" "grafana_metrics_explorers" {
-  name = "grafana-metrics-explorers"
+removed {
+  from = authentik_group.grafana_metrics_explorers
+  lifecycle {
+    destroy = false
+  }
 }
 
 # Ces trois groupes ne donnent pas un rôle dans l'org par défaut (Cedille)
@@ -77,14 +77,9 @@ resource "authentik_group" "grafana_lanets_viewer" {
   name = "grafana-lanets-viewer"
 }
 
-# None of the existing apps expose the "groups" claim except Coder's own
-# provider-specific mapping (terraform/coder/authentik-vault) -- property
-# mappings are attached per-provider in Authentik, so Grafana needs its
-# own copy of the same expression rather than reusing Coder's.
-resource "authentik_property_mapping_provider_scope" "groups" {
-  name       = "grafana-scope-groups"
-  scope_name = "groups"
-  expression = "return {\"groups\": [group.name for group in user.ak_groups.all()]}"
+# Claim `groups` partage, gere par le root central terraform/authentik.
+data "authentik_property_mapping_provider_scope" "groups" {
+  name = "cedille-scope-groups"
 }
 
 module "oidc" {
@@ -99,7 +94,7 @@ module "oidc" {
   meta_icon     = "https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/grafana.png"
 
   extra_property_mappings = [
-    authentik_property_mapping_provider_scope.groups.id,
+    data.authentik_property_mapping_provider_scope.groups.id,
   ]
 }
 

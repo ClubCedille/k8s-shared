@@ -11,3 +11,13 @@ resource "authentik_property_mapping_provider_scope" "email_verified" {
   scope_name = "email"
   expression = "return {\"email\": user.email, \"email_verified\": True}"
 }
+
+# Claim `groups` utilisé par les applications qui synchronisent les groupes
+# Authentik (Coder, Dependency-Track, Grafana, Policy Reporter). Un seul
+# mapping partagé est maintenu ici et référencé par nom (data source) dans
+# les roots terraform/*/authentik-vault.
+resource "authentik_property_mapping_provider_scope" "groups" {
+  name       = "cedille-scope-groups"
+  scope_name = "groups"
+  expression = "return {\"groups\": [group.name for group in user.ak_groups.all()]}"
+}

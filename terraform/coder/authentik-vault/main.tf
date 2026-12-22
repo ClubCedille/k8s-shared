@@ -40,12 +40,10 @@ locals {
   vault_secret = "kv/data/${local.namespace}/default/coder-oidc-secret"
 }
 
-# Coder's group sync needs a `groups` claim, which the shared module does not
-# add by default.
-resource "authentik_property_mapping_provider_scope" "groups" {
-  name       = "coder-scope-groups"
-  scope_name = "groups"
-  expression = "return {\"groups\": [group.name for group in user.ak_groups.all()]}"
+# Coder's group sync needs a `groups` claim. The mapping is shared and managed
+# by the central terraform/authentik root.
+data "authentik_property_mapping_provider_scope" "groups" {
+  name = "cedille-scope-groups"
 }
 
 module "oidc" {
@@ -63,7 +61,7 @@ module "oidc" {
   meta_icon              = "https://avatars.githubusercontent.com/u/95932066?s=200&v=4"
 
   extra_property_mappings = [
-    authentik_property_mapping_provider_scope.groups.id,
+    data.authentik_property_mapping_provider_scope.groups.id,
   ]
 }
 
