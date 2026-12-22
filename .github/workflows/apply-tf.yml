@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   plan:
-    runs-on: fromJSON('["self-hosted", "generic"]')
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
@@ -123,7 +123,7 @@ jobs:
   apply:
     needs: plan
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-    runs-on: [self-hosted, generic]
+    runs-on: ubuntu-latest
     concurrency:
       group: tofu-apply-${{ matrix.name }}
       cancel-in-progress: false
