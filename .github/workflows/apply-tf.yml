@@ -54,23 +54,11 @@ jobs:
             kv/kubernetes/terraform OMNI_SERVICE_ACCOUNT_KEY | OMNI_SERVICE_ACCOUNT_KEY ;
 
       - name: Setup Kubeconfig
-        env:
-          KUBECONFIG_SECRET: ${{ secrets.KUBECONFIG }}
-        run: |
-          set -euo pipefail
-          umask 077
-          if [ -n "${OMNI_ENDPOINT:-}" ] && [ -n "${OMNI_SERVICE_ACCOUNT_KEY:-}" ]; then
-            curl -fsSL "${OMNI_ENDPOINT%/}/api/omnictl/omnictl-linux-amd64" -o "$RUNNER_TEMP/omnictl"
-            chmod +x "$RUNNER_TEMP/omnictl"
-            "$RUNNER_TEMP/omnictl" kubeconfig --cluster k8s-shared --service-account --user tofu-ci --ttl 1h --force "$RUNNER_TEMP/kubeconfig"
-          elif [ -n "${KUBECONFIG_SECRET:-}" ]; then
-            printf '%s\n' "$KUBECONFIG_SECRET" > "$RUNNER_TEMP/kubeconfig"
-          else
-            echo "::error::No Vault Omni credentials or KUBECONFIG secret available" >&2
-            exit 1
-          fi
-          echo "KUBE_CONFIG_PATH=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
-          echo "KUBECONFIG=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
+        uses: ./.github/actions/setup-omni-kubeconfig
+        with:
+          cluster: k8s-shared
+          user: tofu-ci
+          ttl: 1h
 
       - name: Tofu Plan
         id: plan
@@ -104,10 +92,9 @@ jobs:
         if: steps.plan.outcome == 'failure'
         run: exit 1
 
-      - name: Clean up credentials and plan artifacts
+      - name: Clean up plan artifacts
         if: always()
         run: |
-          rm -f "$RUNNER_TEMP/kubeconfig" "$RUNNER_TEMP/omnictl"
           rm -f "${{ matrix.dir }}/plan.tfplan" "${{ matrix.dir }}/plan.txt" "${{ matrix.dir }}/plan.json" "${{ matrix.dir }}/plan.log"
           rm -rf "${{ matrix.dir }}/.terraform"
 
@@ -172,23 +159,11 @@ jobs:
             kv/kubernetes/terraform OMNI_SERVICE_ACCOUNT_KEY | OMNI_SERVICE_ACCOUNT_KEY ;
 
       - name: Setup Kubeconfig
-        env:
-          KUBECONFIG_SECRET: ${{ secrets.KUBECONFIG }}
-        run: |
-          set -euo pipefail
-          umask 077
-          if [ -n "${OMNI_ENDPOINT:-}" ] && [ -n "${OMNI_SERVICE_ACCOUNT_KEY:-}" ]; then
-            curl -fsSL "${OMNI_ENDPOINT%/}/api/omnictl/omnictl-linux-amd64" -o "$RUNNER_TEMP/omnictl"
-            chmod +x "$RUNNER_TEMP/omnictl"
-            "$RUNNER_TEMP/omnictl" kubeconfig --cluster k8s-shared --service-account --user tofu-ci --ttl 1h --force "$RUNNER_TEMP/kubeconfig"
-          elif [ -n "${KUBECONFIG_SECRET:-}" ]; then
-            printf '%s\n' "$KUBECONFIG_SECRET" > "$RUNNER_TEMP/kubeconfig"
-          else
-            echo "::error::No Vault Omni credentials or KUBECONFIG secret available" >&2
-            exit 1
-          fi
-          echo "KUBE_CONFIG_PATH=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
-          echo "KUBECONFIG=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
+        uses: ./.github/actions/setup-omni-kubeconfig
+        with:
+          cluster: k8s-shared
+          user: tofu-ci
+          ttl: 1h
 
       - name: Tofu Apply
         env:
@@ -208,8 +183,7 @@ jobs:
         run: |
           "${{ github.workspace }}/scripts/reconcile-exec-perms.sh" --apply
 
-      - name: Clean up credentials
+      - name: Clean up Terraform cache
         if: always()
         run: |
-          rm -f "$RUNNER_TEMP/kubeconfig" "$RUNNER_TEMP/omnictl"
           rm -rf "${{ matrix.dir }}/.terraform"
