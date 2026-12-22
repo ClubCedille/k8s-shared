@@ -36,17 +36,53 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Ensure unzip is available
+        run: |
+          if command -v unzip >/dev/null 2>&1; then
+            exit 0
+          fi
+          mkdir -p "$RUNNER_TEMP/bin"
+          cat > "$RUNNER_TEMP/bin/unzip" <<'PY'
+          #!/usr/bin/env python3
+          import os
+          import sys
+          import zipfile
+
+          args = sys.argv[1:]
+          dest = "."
+          archive = None
+          i = 0
+          while i < len(args):
+              arg = args[i]
+              if arg == "-d":
+                  dest = args[i + 1]
+                  i += 2
+                  continue
+              if arg.startswith("-d") and len(arg) > 2:
+                  dest = arg[2:]
+                  i += 1
+                  continue
+              if arg.startswith("-"):
+                  i += 1
+                  continue
+              if archive is None:
+                  archive = arg
+              i += 1
+          if archive is None:
+              sys.exit("unzip: missing archive")
+          os.makedirs(dest, exist_ok=True)
+          with zipfile.ZipFile(archive) as zf:
+              for info in zf.infolist():
+                  target = zf.extract(info, dest)
+                  mode = (info.external_attr >> 16) & 0o777
+                  if mode:
+                      os.chmod(target, mode)
+          PY
+          chmod +x "$RUNNER_TEMP/bin/unzip"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
       - name: Setup OpenTofu
         uses: opentofu/setup-opentofu@v2
-
-      - name: Setup Kubeconfig
-        env:
-          KUBECONFIG_SECRET: ${{ secrets.KUBECONFIG }}
-        run: |
-          umask 077
-          printf '%s\n' "$KUBECONFIG_SECRET" > "$RUNNER_TEMP/kubeconfig"
-          echo "KUBE_CONFIG_PATH=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
-          echo "KUBECONFIG=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
 
       - name: Authenticate to Vault with GitHub OIDC
         uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
@@ -57,6 +93,29 @@ jobs:
           role: k8s-shared-terraform
           jwtGithubAudience: https://vault.etsmtl.club
           exportToken: true
+          exportEnv: true
+          secrets: |
+            kv/kubernetes/terraform OMNI_ENDPOINT | OMNI_ENDPOINT ;
+            kv/kubernetes/terraform OMNI_SERVICE_ACCOUNT_KEY | OMNI_SERVICE_ACCOUNT_KEY ;
+
+      - name: Setup Kubeconfig
+        env:
+          KUBECONFIG_SECRET: ${{ secrets.KUBECONFIG }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [ -n "${OMNI_ENDPOINT:-}" ] && [ -n "${OMNI_SERVICE_ACCOUNT_KEY:-}" ]; then
+            curl -fsSL "${OMNI_ENDPOINT%/}/api/omnictl/omnictl-linux-amd64" -o "$RUNNER_TEMP/omnictl"
+            chmod +x "$RUNNER_TEMP/omnictl"
+            "$RUNNER_TEMP/omnictl" kubeconfig --cluster k8s-shared --service-account --user tofu-ci --ttl 1h --force "$RUNNER_TEMP/kubeconfig"
+          elif [ -n "${KUBECONFIG_SECRET:-}" ]; then
+            printf '%s\n' "$KUBECONFIG_SECRET" > "$RUNNER_TEMP/kubeconfig"
+          else
+            echo "::error::No Vault Omni credentials or KUBECONFIG secret available" >&2
+            exit 1
+          fi
+          echo "KUBE_CONFIG_PATH=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
+          echo "KUBECONFIG=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
 
       - name: Tofu Plan
         id: plan
@@ -93,7 +152,7 @@ jobs:
       - name: Clean up credentials and plan artifacts
         if: always()
         run: |
-          rm -f "$RUNNER_TEMP/kubeconfig"
+          rm -f "$RUNNER_TEMP/kubeconfig" "$RUNNER_TEMP/omnictl"
           rm -f "${{ matrix.dir }}/plan.tfplan" "${{ matrix.dir }}/plan.txt" "${{ matrix.dir }}/plan.json" "${{ matrix.dir }}/plan.log"
           rm -rf "${{ matrix.dir }}/.terraform"
 
@@ -138,17 +197,53 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Ensure unzip is available
+        run: |
+          if command -v unzip >/dev/null 2>&1; then
+            exit 0
+          fi
+          mkdir -p "$RUNNER_TEMP/bin"
+          cat > "$RUNNER_TEMP/bin/unzip" <<'PY'
+          #!/usr/bin/env python3
+          import os
+          import sys
+          import zipfile
+
+          args = sys.argv[1:]
+          dest = "."
+          archive = None
+          i = 0
+          while i < len(args):
+              arg = args[i]
+              if arg == "-d":
+                  dest = args[i + 1]
+                  i += 2
+                  continue
+              if arg.startswith("-d") and len(arg) > 2:
+                  dest = arg[2:]
+                  i += 1
+                  continue
+              if arg.startswith("-"):
+                  i += 1
+                  continue
+              if archive is None:
+                  archive = arg
+              i += 1
+          if archive is None:
+              sys.exit("unzip: missing archive")
+          os.makedirs(dest, exist_ok=True)
+          with zipfile.ZipFile(archive) as zf:
+              for info in zf.infolist():
+                  target = zf.extract(info, dest)
+                  mode = (info.external_attr >> 16) & 0o777
+                  if mode:
+                      os.chmod(target, mode)
+          PY
+          chmod +x "$RUNNER_TEMP/bin/unzip"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
       - name: Setup OpenTofu
         uses: opentofu/setup-opentofu@v2
-
-      - name: Setup Kubeconfig
-        env:
-          KUBECONFIG_SECRET: ${{ secrets.KUBECONFIG }}
-        run: |
-          umask 077
-          printf '%s\n' "$KUBECONFIG_SECRET" > "$RUNNER_TEMP/kubeconfig"
-          echo "KUBE_CONFIG_PATH=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
-          echo "KUBECONFIG=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
 
       - name: Authenticate to Vault with GitHub OIDC
         uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
@@ -159,6 +254,29 @@ jobs:
           role: k8s-shared-terraform
           jwtGithubAudience: https://vault.etsmtl.club
           exportToken: true
+          exportEnv: true
+          secrets: |
+            kv/kubernetes/terraform OMNI_ENDPOINT | OMNI_ENDPOINT ;
+            kv/kubernetes/terraform OMNI_SERVICE_ACCOUNT_KEY | OMNI_SERVICE_ACCOUNT_KEY ;
+
+      - name: Setup Kubeconfig
+        env:
+          KUBECONFIG_SECRET: ${{ secrets.KUBECONFIG }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [ -n "${OMNI_ENDPOINT:-}" ] && [ -n "${OMNI_SERVICE_ACCOUNT_KEY:-}" ]; then
+            curl -fsSL "${OMNI_ENDPOINT%/}/api/omnictl/omnictl-linux-amd64" -o "$RUNNER_TEMP/omnictl"
+            chmod +x "$RUNNER_TEMP/omnictl"
+            "$RUNNER_TEMP/omnictl" kubeconfig --cluster k8s-shared --service-account --user tofu-ci --ttl 1h --force "$RUNNER_TEMP/kubeconfig"
+          elif [ -n "${KUBECONFIG_SECRET:-}" ]; then
+            printf '%s\n' "$KUBECONFIG_SECRET" > "$RUNNER_TEMP/kubeconfig"
+          else
+            echo "::error::No Vault Omni credentials or KUBECONFIG secret available" >&2
+            exit 1
+          fi
+          echo "KUBE_CONFIG_PATH=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
+          echo "KUBECONFIG=$RUNNER_TEMP/kubeconfig" >> "$GITHUB_ENV"
 
       - name: Tofu Apply
         env:
@@ -181,5 +299,5 @@ jobs:
       - name: Clean up credentials
         if: always()
         run: |
-          rm -f "$RUNNER_TEMP/kubeconfig"
+          rm -f "$RUNNER_TEMP/kubeconfig" "$RUNNER_TEMP/omnictl"
           rm -rf "${{ matrix.dir }}/.terraform"
