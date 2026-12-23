@@ -6,12 +6,22 @@ import json
 import subprocess
 import sys
 import time
-import uuid
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 NAMESPACE = "vyos-mirror"
 TOOL_DIR = ROOT / "apps/vyos-mirror" / "tooling"
+TEMPLATE_DIR = ROOT / "apps/vyos-mirror" / "runbook"
+JOB_NAME = "vyos-mirror-sync-runbook"
+POLICY_NAME = "vyos-mirror-runbook-egress"
+INPUT_CONFIGMAP = "vyos-mirror-runbook-input"
+TOOLS_CONFIGMAP = "vyos-mirror-runbook-tools"
+TEMP_RESOURCES = [
+    ("job", JOB_NAME),
+    ("networkpolicy", POLICY_NAME),
+    ("configmap", INPUT_CONFIGMAP),
+    ("configmap", TOOLS_CONFIGMAP),
+]
 
 
 def load_worker():
@@ -22,10 +32,9 @@ def load_worker():
     return worker
 
 
-def kubectl(args, *, input_text=None, capture=False, check=True):
+def kubectl(args, *, capture=False, check=True):
     return subprocess.run(
         ["kubectl", *args],
-        input=input_text,
         text=True,
         capture_output=capture,
         check=check,
@@ -41,91 +50,28 @@ def validate_target():
         kubectl(["get", resource, name, "-n", NAMESPACE], capture=True)
 
 
-def configmap(name, files):
+def ensure_no_stale_run():
+    existing = []
+    for resource, name in TEMP_RESOURCES:
+        result = kubectl(["get", resource, name, "-n", NAMESPACE], capture=True, check=False)
+        if result.returncode == 0:
+            existing.append(f"{resource}/{name}")
+    if existing:
+        raise RuntimeError(
+            "temporary runbook resources already exist; inspect and clean them before retrying: "
+            + ", ".join(existing)
+        )
+
+
+def create_configmap(name, files):
     args = ["create", "configmap", name, "-n", NAMESPACE]
     args.extend(f"--from-file={key}={path}" for key, path in files)
-    args.extend(["--labels=app.kubernetes.io/managed-by=vyos-mirror-runbook"])
+    args.append("--labels=app.kubernetes.io/managed-by=vyos-mirror-runbook")
     kubectl(args)
 
 
-def resources(suffix):
-    job_name = f"vyos-mirror-sync-{suffix}"
-    input_name = f"vyos-mirror-input-{suffix}"
-    tools_name = f"vyos-mirror-tools-{suffix}"
-    policy_name = f"vyos-mirror-egress-{suffix}"
-    pod_labels = {"app": "vyos-mirror-runbook", "runbook-id": suffix}
-
-    policy = {
-        "apiVersion": "networking.k8s.io/v1",
-        "kind": "NetworkPolicy",
-        "metadata": {
-            "name": policy_name,
-            "namespace": NAMESPACE,
-            "labels": {"app.kubernetes.io/managed-by": "vyos-mirror-runbook"},
-        },
-        "spec": {
-            "podSelector": {"matchLabels": pod_labels},
-            "policyTypes": ["Egress"],
-            "egress": [{}],
-        },
-    }
-    job = {
-        "apiVersion": "batch/v1",
-        "kind": "Job",
-        "metadata": {
-            "name": job_name,
-            "namespace": NAMESPACE,
-            "labels": {"app.kubernetes.io/managed-by": "vyos-mirror-runbook"},
-        },
-        "spec": {
-            "backoffLimit": 0,
-            "activeDeadlineSeconds": 21600,
-            "template": {
-                "metadata": {"labels": pod_labels},
-                "spec": {
-                    "restartPolicy": "Never",
-                    "securityContext": {"seccompProfile": {"type": "RuntimeDefault"}},
-                    "containers": [{
-                        "name": "sync",
-                        "image": "rclone/rclone:1.68.2",
-                        "imagePullPolicy": "Always",
-                        "command": [
-                            "sh", "-c",
-                            "apk add --no-cache curl python3 py3-yaml >/dev/null && "
-                            "exec python3 /opt/tooling/sync_from_manifest.py /input/manifest.yaml",
-                        ],
-                        "envFrom": [
-                            {"configMapRef": {"name": "vyos-mirror"}},
-                            {"secretRef": {"name": "vyos-mirror"}},
-                        ],
-                        "securityContext": {
-                            "allowPrivilegeEscalation": False,
-                            "capabilities": {"drop": ["ALL"]},
-                        },
-                        "volumeMounts": [
-                            {"name": "input", "mountPath": "/input", "readOnly": True},
-                            {"name": "tools", "mountPath": "/opt/tooling", "readOnly": True},
-                            {"name": "scratch", "mountPath": "/scratch"},
-                        ],
-                        "resources": {
-                            "requests": {"cpu": "100m", "memory": "256Mi", "ephemeral-storage": "512Mi"},
-                            "limits": {"cpu": "1", "memory": "1Gi", "ephemeral-storage": "10Gi"},
-                        },
-                    }],
-                    "volumes": [
-                        {"name": "input", "configMap": {"name": input_name}},
-                        {"name": "tools", "configMap": {"name": tools_name}},
-                        {"name": "scratch", "emptyDir": {"sizeLimit": "8Gi"}},
-                    ],
-                },
-            },
-        },
-    }
-    return job_name, input_name, tools_name, policy_name, {"apiVersion": "v1", "kind": "List", "items": [policy, job]}
-
-
-def job_state(name):
-    result = kubectl(["get", "job", name, "-n", NAMESPACE, "-o", "json"], capture=True)
+def job_state():
+    result = kubectl(["get", "job", JOB_NAME, "-n", NAMESPACE, "-o", "json"], capture=True)
     status = json.loads(result.stdout).get("status", {})
     conditions = {condition["type"]: condition.get("status") for condition in status.get("conditions", [])}
     if conditions.get("Complete") == "True":
@@ -135,12 +81,12 @@ def job_state(name):
     return "running"
 
 
-def print_job_logs(name):
-    kubectl(["logs", f"job/{name}", "-n", NAMESPACE, "--all-containers=true"], check=False)
+def print_job_logs():
+    kubectl(["logs", f"job/{JOB_NAME}", "-n", NAMESPACE, "--all-containers=true"], check=False)
 
 
-def cleanup(names):
-    for kind, name in names:
+def cleanup():
+    for kind, name in TEMP_RESOURCES:
         kubectl(["delete", kind, name, "-n", NAMESPACE, "--ignore-not-found", "--wait=true"], check=False)
 
 
@@ -171,40 +117,33 @@ def main():
             raise SystemExit("delete confirmation did not match; no Job was started")
 
     validate_target()
+    ensure_no_stale_run()
     context = kubectl(["config", "current-context"], capture=True).stdout.strip()
-    suffix = uuid.uuid4().hex[:8]
-    job_name, input_name, tools_name, policy_name, manifest = resources(suffix)
-    temp_resources = [
-        ("job", job_name),
-        ("networkpolicy", policy_name),
-        ("configmap", input_name),
-        ("configmap", tools_name),
-    ]
-
     print(f"Target context: {context}; namespace: {NAMESPACE}")
+
     try:
-        configmap(input_name, [("manifest.yaml", manifest_path)])
-        configmap(tools_name, [
+        create_configmap(INPUT_CONFIGMAP, [("manifest.yaml", manifest_path)])
+        create_configmap(TOOLS_CONFIGMAP, [
             ("sync_from_manifest.py", TOOL_DIR / "sync_from_manifest.py"),
             ("generate_index.py", TOOL_DIR / "generate_index.py"),
             ("style.css", TOOL_DIR / "style.css"),
         ])
-        kubectl(["apply", "-f", "-"], input_text=json.dumps(manifest))
+        kubectl(["apply", "-k", str(TEMPLATE_DIR)])
 
         deadline = time.monotonic() + args.timeout
         while time.monotonic() < deadline:
-            state = job_state(job_name)
+            state = job_state()
             if state != "running":
-                print_job_logs(job_name)
+                print_job_logs()
                 if state == "failed":
-                    raise RuntimeError(f"one-off Job {job_name} failed")
+                    raise RuntimeError(f"one-off Job {JOB_NAME} failed")
                 print("VyOS mirror update completed successfully")
                 return
             time.sleep(10)
-        print_job_logs(job_name)
-        raise TimeoutError(f"one-off Job {job_name} exceeded {args.timeout} seconds")
+        print_job_logs()
+        raise TimeoutError(f"one-off Job {JOB_NAME} exceeded {args.timeout} seconds")
     finally:
-        cleanup(temp_resources)
+        cleanup()
 
 
 if __name__ == "__main__":

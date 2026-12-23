@@ -60,9 +60,12 @@ Run from the repository root. The local launcher requires Python 3 and PyYAML
 python3 scripts/vyos-mirror-sync.py /tmp/vyos-images.yaml
 ```
 
-The launcher validates the YAML, creates temporary input/tool ConfigMaps, an
-egress policy, and a one-off Job in namespace `vyos-mirror`, then waits for it,
-prints its logs, and deletes those temporary resources. The Job downloads one
+The launcher validates the YAML and creates temporary input/tool ConfigMaps.
+It applies the one-off Job and egress NetworkPolicy from the Kustomize manifests
+in `apps/vyos-mirror/runbook/`, waits for completion, prints logs, then deletes
+the temporary resources. That nested Kustomization is linted independently and
+is intentionally not referenced by the app's production Kustomization, so the
+runbook Job is never deployed by ArgoCD. The Job downloads one
 file at a time, uploads it using the ObjectBucketClaim credentials, applies
 requested deletions, updates checksums, and regenerates the directory indexes.
 The manifest is rejected if it is inside the Git working tree.
