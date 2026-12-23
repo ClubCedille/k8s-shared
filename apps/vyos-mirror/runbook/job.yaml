@@ -1,0 +1,70 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: vyos-mirror-sync-runbook
+  labels:
+    app.kubernetes.io/managed-by: vyos-mirror-runbook
+  annotations:
+    # This one-off utility installs curl/Python into its disposable container.
+    # Keep the remaining kube-score checks enabled; these two exceptions are
+    # limited to the runtime bootstrap requirement.
+    kube-score/ignore: container-security-context-readonlyrootfilesystem, container-security-context-user-group-id
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 21600
+  template:
+    metadata:
+      labels:
+        app: vyos-mirror-runbook
+    spec:
+      restartPolicy: Never
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: sync
+          image: rclone/rclone:1.68.2
+          imagePullPolicy: Always
+          command:
+            - sh
+            - -c
+            - >-
+              apk add --no-cache curl python3 py3-yaml >/dev/null &&
+              exec python3 /opt/tooling/sync_from_manifest.py /input/manifest.yaml
+          envFrom:
+            - configMapRef:
+                name: vyos-mirror
+            - secretRef:
+                name: vyos-mirror
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: input
+              mountPath: /input
+              readOnly: true
+            - name: tools
+              mountPath: /opt/tooling
+              readOnly: true
+            - name: scratch
+              mountPath: /scratch
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+              ephemeral-storage: 512Mi
+            limits:
+              cpu: "1"
+              memory: 1Gi
+              ephemeral-storage: 10Gi
+      volumes:
+        - name: input
+          configMap:
+            name: vyos-mirror-runbook-input
+        - name: tools
+          configMap:
+            name: vyos-mirror-runbook-tools
+        - name: scratch
+          emptyDir:
+            sizeLimit: 8Gi

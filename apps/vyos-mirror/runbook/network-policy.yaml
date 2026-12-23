@@ -1,0 +1,17 @@
+# The one-off image sync needs egress to source URLs and the internal RGW.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vyos-mirror-runbook-egress
+  labels:
+    app.kubernetes.io/managed-by: vyos-mirror-runbook
+spec:
+  podSelector:
+    matchLabels:
+      app: vyos-mirror-runbook
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress: []
+  egress:
+    - {}
