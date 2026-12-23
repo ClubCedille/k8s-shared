@@ -22,37 +22,37 @@ useWatchList: false
 # exit 137). 512Mi comme le pod core.
 
 # CacheSyncTimeout (controller-runtime), PAR adaptateur, en minutes. Le
-# defaut chart est 2 -- insuffisant ici : ~2000 CRDs (1073 ConfigAuditReports
-# + 410 VulnerabilityReports + 194 ClusterRbacAssessment + 249 ExposedSecret
-# + 111 RbacAssessment) n'atteignent jamais HasSynced en 2 min avec le
-# client-side throttling observe (~1 req/s). Le pod sortait en erreur ->
-# CrashLoopBackOff, et la sync progressait d'une tentative a l'autre sans
-# jamais converger. 10 min laissent la marge necessaire a la premiere sync.
+# defaut chart est 2 -- insuffisant ici : ~3900 rapports CRD (1673
+# PolicyReports, 1303 ConfigAuditReports, 506 ExposedSecretReports, 249
+# VulnerabilityReports, ...) sont traites avec un client API partage limite a
+# ~5 req/s, donc la sync initiale depasse 10 minutes. Le pod sortait en erreur
+# -> CrashLoopBackOff et la sync recommencait a chaque redemarrage. 60 min
+# laissent la marge necessaire a la premiere sync.
 adapters:
   vulnerabilityReports:
     enabled: true
-    timeout: 10
+    timeout: 60
   configAuditReports:
     enabled: true
-    timeout: 10
+    timeout: 60
   rbacAssessmentReports:
     enabled: true
-    timeout: 10
+    timeout: 60
   exposedSecretReports:
     enabled: true
-    timeout: 10
+    timeout: 60
   infraAssessmentReports:
     enabled: true
-    timeout: 10
+    timeout: 60
   complianceReports:
     enabled: true
-    timeout: 10
+    timeout: 60
   clusterVulnerabilityReports:
     enabled: true
-    timeout: 10
+    timeout: 60
   clusterInfraAssessmentReports:
     enabled: true
-    timeout: 10
+    timeout: 60
 
 resources:
   # Sync initiale de ~2000 CRDs : 256Mi etait trop juste (OOMKilled).
