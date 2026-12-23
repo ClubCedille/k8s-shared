@@ -1,7 +1,8 @@
-# Weekly belt-and-suspenders re-apply of the GARAGE_COLD lifecycle transition
-# the ArgoCD PostSync hook (bucket-setup-job.yaml) applies on every sync. The
-# aws call is an idempotent put, so a weekly run is cheap and safe. No bucket
-# policy is managed here: the bucket stays private on the internal RGW.
+# Weekly belt-and-suspenders re-apply of the anonymous GetObject bucket policy
+# and GARAGE_COLD lifecycle transition configured by the ArgoCD PostSync hook
+# (bucket-setup-job.yaml). Both aws calls are idempotent puts, so a weekly run is
+# cheap and safe. Anonymous reads are accepted because the RGW endpoint is
+# internal; the public hostname remains protected by the Authentik HTTPProxy.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
@@ -53,6 +54,22 @@ spec:
                 - -c
                 - |
                   set -eu
+                  cat > /tmp/policy.json <<EOF
+                  {
+                    "Version": "2012-10-17",
+                    "Statement": [
+                      {
+                        "Effect": "Allow",
+                        "Principal": "*",
+                        "Action": "s3:GetObject",
+                        "Resource": "arn:aws:s3:::${BUCKET_NAME}/*"
+                      }
+                    ]
+                  }
+                  EOF
+                  aws --endpoint-url "http://${BUCKET_HOST}:${BUCKET_PORT}" \
+                    s3api put-bucket-policy --bucket "${BUCKET_NAME}" --policy file:///tmp/policy.json
+
                   cat > /tmp/lifecycle.json <<EOF
                   {
                     "Rules": [
