@@ -21,7 +21,7 @@ permissions:
 
 jobs:
   plan:
-    runs-on: [selfhosted,generic]
+    runs-on: [self-hosted,generic]
     concurrency:
       group: tofu-plan-${{ matrix.name }}-${{ github.ref }}
       cancel-in-progress: true
