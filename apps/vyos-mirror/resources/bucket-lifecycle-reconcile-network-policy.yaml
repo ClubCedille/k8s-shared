@@ -1,0 +1,14 @@
+# The lifecycle reconcile CronJob only makes outbound S3 API calls to the
+# internal RGW endpoint and exits -- no ingress, broad egress is fine here.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: vyos-mirror-bucket-lifecycle-reconcile
+spec:
+  podSelector:
+    matchLabels:
+      app: vyos-mirror-bucket-lifecycle-reconcile
+  policyTypes:
+    - Egress
+  egress:
+    - {}

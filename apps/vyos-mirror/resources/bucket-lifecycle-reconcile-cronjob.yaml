@@ -1,12 +1,11 @@
-# Weekly belt-and-suspenders re-apply of the same two S3-API-level settings
-# the ArgoCD PostSync hook (bucket-setup-job.yaml) applies on every sync:
-# the anonymous public-read bucket policy and the GARAGE_COLD lifecycle
-# transition. Both aws calls below are idempotent puts, so a weekly run is
-# cheap and safe.
+# Weekly belt-and-suspenders re-apply of the GARAGE_COLD lifecycle transition
+# the ArgoCD PostSync hook (bucket-setup-job.yaml) applies on every sync. The
+# aws call is an idempotent put, so a weekly run is cheap and safe. No bucket
+# policy is managed here: the bucket stays private on the internal RGW.
 apiVersion: batch/v1
 kind: CronJob
 metadata:
-  name: vyos-mirror-bucket-policy-reconcile
+  name: vyos-mirror-bucket-lifecycle-reconcile
 spec:
   schedule: "0 3 * * 1"
   concurrencyPolicy: Forbid
@@ -19,7 +18,7 @@ spec:
       template:
         metadata:
           labels:
-            app: vyos-mirror-bucket-reconcile
+            app: vyos-mirror-bucket-lifecycle-reconcile
         spec:
           restartPolicy: Never
           securityContext:
@@ -29,7 +28,7 @@ spec:
             seccompProfile:
               type: RuntimeDefault
           containers:
-            - name: bucket-policy-reconcile
+            - name: bucket-lifecycle-reconcile
               image: amazon/aws-cli:2.24.11
               imagePullPolicy: Always
               securityContext:
@@ -54,22 +53,6 @@ spec:
                 - -c
                 - |
                   set -eu
-                  cat > /tmp/policy.json <<EOF
-                  {
-                    "Version": "2012-10-17",
-                    "Statement": [
-                      {
-                        "Effect": "Allow",
-                        "Principal": "*",
-                        "Action": "s3:GetObject",
-                        "Resource": "arn:aws:s3:::${BUCKET_NAME}/*"
-                      }
-                    ]
-                  }
-                  EOF
-                  aws --endpoint-url "http://${BUCKET_HOST}:${BUCKET_PORT}" \
-                    s3api put-bucket-policy --bucket "${BUCKET_NAME}" --policy file:///tmp/policy.json
-
                   cat > /tmp/lifecycle.json <<EOF
                   {
                     "Rules": [

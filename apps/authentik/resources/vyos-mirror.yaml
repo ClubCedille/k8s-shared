@@ -8,9 +8,9 @@ spec:
   issuerRef:
     name: letsencrypt-etsmtl
     kind: ClusterIssuer
-  commonName: s3.vyos-mirror.etsmtl.club
+  commonName: vyos.mirror.etsmtl.club
   dnsNames:
-    - s3.vyos-mirror.etsmtl.club
+    - vyos.mirror.etsmtl.club
 ---
 apiVersion: projectcontour.io/v1
 kind: HTTPProxy

@@ -6,12 +6,10 @@ metadata:
 resources:
   - resources/objectbucketclaim.yaml
   - resources/bucket-setup-job.yaml
-  - resources/bucket-policy-reconcile-cronjob.yaml
+  - resources/bucket-lifecycle-reconcile-cronjob.yaml
+  - resources/bucket-lifecycle-reconcile-network-policy.yaml
   - resources/bucket-setup-network-policy.yaml
-  - resources/tooling-configmap.yaml
   - resources/frontend-configmap.yaml
   - resources/frontend-deployment.yaml
   - resources/frontend-service.yaml
   - resources/network-policy.yaml
-  - resources/httpproxy.yaml
-  - resources/certificate.yaml
