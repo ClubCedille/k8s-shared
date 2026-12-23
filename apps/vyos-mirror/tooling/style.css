@@ -1,0 +1,23 @@
+*{box-sizing:border-box}
+body{margin:0;padding:2rem 1.5rem 3rem;background:#fff;color:#1f2328;font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace;font-size:14px;line-height:1.5}
+.wrap{max-width:960px;margin:0 auto}
+h1{font-size:1.1rem;font-weight:600;margin:0 0 .25rem}
+.subtitle{margin:0 0 1rem;color:#57606a}
+.breadcrumb{margin-bottom:1.25rem;word-break:break-all}
+.breadcrumb a,table a{color:#0969da;text-decoration:none}
+.breadcrumb a:hover,table a:hover{text-decoration:underline}
+.sep{margin:0 .25rem;opacity:.5}
+.toolbar{margin-bottom:.75rem}
+.toolbar button{font:inherit;font-size:.8rem;cursor:pointer;background:none;border:1px solid #d0d7de;border-radius:4px;padding:.3rem .6rem;color:inherit}
+.table-scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;border:1px solid #d0d7de;border-radius:6px;overflow:hidden}
+th,td{padding:.5rem .75rem;text-align:left;border-bottom:1px solid #d0d7de}
+thead{background:#f6f8fa}
+tbody tr:hover{background:#f6f8fa}
+.size{text-align:right;white-space:nowrap}
+.icon-dir{color:#9a6700!important}
+.muted,footer{color:#57606a}
+.checksum{display:none;font-size:.75rem;word-break:break-all}
+.show-checksums .checksum{display:table-cell}
+footer{margin-top:1rem;font-size:.8rem}
+@media(prefers-color-scheme:dark){body{background:#0e1116;color:#c9d1d9}.subtitle,footer{color:#8b949e}.breadcrumb a,table a{color:#58a6ff}table{border-color:#30363d}th,td{border-bottom-color:#30363d}thead,tbody tr:hover{background:#161b22}.icon-dir{color:#d29922!important}.toolbar button{border-color:#30363d;color:#c9d1d9}}
