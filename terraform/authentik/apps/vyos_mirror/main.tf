@@ -31,3 +31,8 @@ resource "authentik_application" "vyos_mirror" {
   protocol_provider  = authentik_provider_proxy.vyos_mirror.id
   policy_engine_mode = "any"
 }
+
+resource "authentik_outpost_provider_attachment" "vyos_mirror" {
+  outpost           = data.authentik_outpost.vyos_mirror_embedded.id
+  protocol_provider = authentik_provider_proxy.vyos_mirror.id
+}
