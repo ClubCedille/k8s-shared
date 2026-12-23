@@ -11,6 +11,13 @@ config:
     - '[ReplicaSet,*,*]'
     - '[ReplicaSet/?*,*,*]'
 
+# The reports controller watches the full report set (including background-scan
+# EphemeralReports). With the chart's default 128Mi limit and TRACE logging it
+# was OOM-killed in a loop; 1Gi and normal verbosity keep it stable.
+features:
+  logging:
+    verbosity: 0
+
 # The GeneratingPolicies need to read the Vault-synced source Secret and
 # create/update its copies, and they need to create the generic `vault-auth`
 # VaultAuth in every namespace.
@@ -54,6 +61,12 @@ backgroundController:
 # PolicyReports ; sinon leur statut RBACPermissionsGranted reste False et
 # ArgoCD les considère non prêtes.
 reportsController:
+  resources:
+    limits:
+      memory: 1Gi
+    requests:
+      cpu: 100m
+      memory: 128Mi
   rbac:
     clusterRole:
       extraResources:

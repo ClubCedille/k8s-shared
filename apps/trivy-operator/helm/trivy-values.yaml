@@ -460,7 +460,10 @@ trivy:
   # -- ignoreUnfixed is the flag to show only fixed vulnerabilities in
   # vulnerabilities reported by Trivy. Set to true to enable it.
   #
-  ignoreUnfixed: false
+  # The nextcloud:35.0.3-apache image produces a VulnerabilityReport larger
+  # than etcd's max request size with unfixed findings included, which makes
+  # trivy-operator rescan it forever. Keep fixed findings only.
+  ignoreUnfixed: true
   # -- a comma separated list of file paths for Trivy to skip
   skipFiles:
   # -- a comma separated list of directories for Trivy to skip
