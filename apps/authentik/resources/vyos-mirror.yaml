@@ -40,7 +40,7 @@ spec:
           - X-authentik-username
           - X-authentik-groups
       services:
-        - name: vyos-mirror-frontend
+        - name: authentik-server
           port: 80
   timeoutPolicy:
     response: 4h
