@@ -1,0 +1,47 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: vyos-mirror-tls
+  namespace: authentik
+spec:
+  secretName: vyos-mirror-tls
+  issuerRef:
+    name: letsencrypt-etsmtl
+    kind: ClusterIssuer
+  commonName: vyos.mirror.etsmtl.club
+  dnsNames:
+    - vyos.mirror.etsmtl.club
+---
+apiVersion: projectcontour.io/v1
+kind: HTTPProxy
+metadata:
+  name: vyos-mirror
+  namespace: authentik
+spec:
+  virtualhost:
+    fqdn: vyos.mirror.etsmtl.club
+    tls:
+      secretName: vyos-mirror-tls
+      minimumProtocolVersion: "1.3"
+  routes:
+    - conditions:
+        - prefix: /
+      enableWebsockets: true
+      requestHeadersPolicy:
+        set:
+          - name: X-Forwarded-Host
+            value: "%REQ(:authority)%"
+          - name: X-Forwarded-Proto
+            value: "%REQ(:scheme)%"
+        remove:
+          - X-authentik-uid
+          - X-authentik-name
+          - X-authentik-email
+          - X-authentik-username
+          - X-authentik-groups
+      services:
+        - name: vyos-mirror-frontend
+          port: 80
+  timeoutPolicy:
+    response: 4h
+    idle: 4h

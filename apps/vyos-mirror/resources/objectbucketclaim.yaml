@@ -1,0 +1,10 @@
+# Bucket dédié aux images VyOS pour le miroir vyos.mirror.etsmtl.club.
+# Séparé du bucket distro-mirror : aucune politique anonyme, l'accès passe par
+# le HTTPProxy protégé par Authentik dans le namespace authentik.
+apiVersion: objectbucket.io/v1alpha1
+kind: ObjectBucketClaim
+metadata:
+  name: vyos-mirror
+spec:
+  generateBucketName: vyos-mirror
+  storageClassName: ceph-bucket

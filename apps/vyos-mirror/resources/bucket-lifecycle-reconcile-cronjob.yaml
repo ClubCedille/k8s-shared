@@ -1,0 +1,79 @@
+# Weekly belt-and-suspenders re-apply of the GARAGE_COLD lifecycle transition
+# the ArgoCD PostSync hook (bucket-setup-job.yaml) applies on every sync. The
+# aws call is an idempotent put, so a weekly run is cheap and safe. No bucket
+# policy is managed here: the bucket stays private on the internal RGW.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: vyos-mirror-bucket-lifecycle-reconcile
+spec:
+  schedule: "0 3 * * 1"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 1
+  failedJobsHistoryLimit: 3
+  startingDeadlineSeconds: 3600
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      template:
+        metadata:
+          labels:
+            app: vyos-mirror-bucket-lifecycle-reconcile
+        spec:
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            runAsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: bucket-lifecycle-reconcile
+              image: amazon/aws-cli:2.24.11
+              imagePullPolicy: Always
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+                  ephemeral-storage: 64Mi
+                limits:
+                  cpu: 500m
+                  memory: 256Mi
+                  ephemeral-storage: 128Mi
+              volumeMounts:
+                - name: tmp
+                  mountPath: /tmp
+              command:
+                - sh
+                - -c
+                - |
+                  set -eu
+                  cat > /tmp/lifecycle.json <<EOF
+                  {
+                    "Rules": [
+                      {
+                        "ID": "cold-tier-after-7d",
+                        "Status": "Enabled",
+                        "Filter": {"Prefix": ""},
+                        "Transitions": [
+                          {"Days": 7, "StorageClass": "GARAGE_COLD"}
+                        ]
+                      }
+                    ]
+                  }
+                  EOF
+                  aws --endpoint-url "http://${BUCKET_HOST}:${BUCKET_PORT}" \
+                    s3api put-bucket-lifecycle-configuration --bucket "${BUCKET_NAME}" --lifecycle-configuration file:///tmp/lifecycle.json
+              envFrom:
+                - configMapRef:
+                    name: vyos-mirror
+                - secretRef:
+                    name: vyos-mirror
+          volumes:
+            - name: tmp
+              emptyDir: {}
