@@ -21,7 +21,10 @@ permissions:
 
 jobs:
   plan:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted,generic]
+    concurrency:
+      group: tofu-plan-${{ matrix.name }}-${{ github.ref }}
+      cancel-in-progress: true
     strategy:
       fail-fast: false
       matrix:
@@ -101,7 +104,7 @@ jobs:
   summary:
     needs: plan
     if: always() && github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted,generic]
     permissions:
       contents: read
       pull-requests: write
