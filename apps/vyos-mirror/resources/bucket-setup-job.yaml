@@ -1,10 +1,11 @@
-# Applies (idempotently) the S3-API-level setting the ObjectBucketClaim itself
-# can't express: a lifecycle policy that transitions objects to the GARAGE_COLD
-# cloud-tier after 7 days (a coarse safety net; images are pushed manually, with
-# no automated sync/prune). No bucket policy is set: the bucket lives on the
-# internal RGW and stays private, served through the Authentik-protected
-# HTTPProxy. Runs after every ArgoCD sync since the call is idempotent and the
-# OBC-generated bucket name only exists once the claim has bound.
+# Applies (idempotently) two S3-API-level settings the ObjectBucketClaim itself
+# can't express: anonymous GetObject access and a lifecycle policy that
+# transitions objects to the GARAGE_COLD cloud-tier after 7 days (a coarse safety
+# net; images are pushed manually, with no automated sync/prune). Anonymous
+# reads are accepted because the RGW endpoint is internal; the public hostname
+# remains protected by the Authentik HTTPProxy. Runs after every ArgoCD sync since
+# the calls are idempotent and the OBC-generated bucket name only exists once the
+# claim has bound.
 #
 # GARAGE_COLD is a pre-existing RGW zone placement target (cloud-s3 tier to
 # GarageHQ at 10.0.21.50:3900) confirmed via `radosgw-admin zone placement
@@ -56,6 +57,22 @@ spec:
             - -c
             - |
               set -eu
+              cat > /tmp/policy.json <<EOF
+              {
+                "Version": "2012-10-17",
+                "Statement": [
+                  {
+                    "Effect": "Allow",
+                    "Principal": "*",
+                    "Action": "s3:GetObject",
+                    "Resource": "arn:aws:s3:::${BUCKET_NAME}/*"
+                  }
+                ]
+              }
+              EOF
+              aws --endpoint-url "http://${BUCKET_HOST}:${BUCKET_PORT}" \
+                s3api put-bucket-policy --bucket "${BUCKET_NAME}" --policy file:///tmp/policy.json
+
               cat > /tmp/lifecycle.json <<EOF
               {
                 "Rules": [
@@ -77,6 +94,6 @@ spec:
                 name: vyos-mirror
             - secretRef:
                 name: vyos-mirror
-          volumes:
-            - name: tmp
-              emptyDir: {}
+      volumes:
+        - name: tmp
+          emptyDir: {}
