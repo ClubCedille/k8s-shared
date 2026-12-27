@@ -14,41 +14,57 @@ chasing mTLS support per package manager's TLS stack).
 | pkg     | `freebsd-cache.pkg.etsmtl.club`   | `freebsd-cache-htpasswd`   |
 | Nix     | `nix-cache.pkg.etsmtl.club`       | `nix-cache-htpasswd`       |
 
-None of these Secrets are in this kustomization -- like Forgejo's
-admin/OAuth secrets, they're applied manually and never committed with
-real values. Each is independent (rotating one doesn't affect the others).
+The `htpasswd` Kubernetes Secrets are synchronized from Vault by the
+`VaultStaticSecret` resources in `resources/vault.yaml`; no credentials or
+hashes belong in Git. Each flavor has its own independent password and Vault
+entry. The readable client credential is kept separately from the verifier
+mounted into Nginx:
 
-## Generating the htpasswd hash
+| Flavor | Vault verifier (KV path) | Client credential (KV path) |
+|--------|---------------------------|------------------------------|
+| apt | `kv/pkg-cache/default/apt-cache-htpasswd` | `kv/pkg-cache/credentials/apt` |
+| dnf | `kv/pkg-cache/default/dnf-cache-htpasswd` | `kv/pkg-cache/credentials/dnf` |
+| pacman | `kv/pkg-cache/default/pacman-cache-htpasswd` | `kv/pkg-cache/credentials/pacman` |
+| FreeBSD pkg | `kv/pkg-cache/default/freebsd-cache-htpasswd` | `kv/pkg-cache/credentials/freebsd-pkg` |
+| Nix | `kv/pkg-cache/default/nix-cache-htpasswd` | `kv/pkg-cache/credentials/nix` |
 
-nginx's `ngx_http_auth_basic_module` accepts the `apr1` crypt format,
-generatable with `openssl` alone (no `htpasswd` binary needed):
+The verifier entries each contain one field, `htpasswd`, with a value such as
+`fleet:$apr1$...`. The client entries contain `username` and `password` and
+are deliberately outside `pkg-cache/default/`, so the Kubernetes
+`secret-reader` role cannot read plaintext passwords. Grant only the machine
+provisioning identity the minimum read access it needs to the client paths.
+
+## Creating or rotating credentials
+
+Generate a different password for each flavor. This example keeps the
+plaintext out of shell history and process arguments, stores it only in
+Vault, and writes only the APR1 verifier into the path synchronized to
+Kubernetes. Run it once per flavor, substituting the paths from the table:
 
 ```bash
-PASSWORD=$(openssl rand -base64 18 | tr -d '/+=' | head -c 24)
-HASH=$(openssl passwd -apr1 "$PASSWORD")
-echo "fleet:$HASH"
+export VAULT_ADDR=https://vault.etsmtl.club
+vault login -method=oidc -path=oidc/authentik role=exec
+
+set -eu
+umask 077
+PASSWORD=$(openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | head -c 24)
+HASH=$(printf '%s' "$PASSWORD" | openssl passwd -apr1 -stdin)
+TMP=$(mktemp)
+trap 'rm -f "$TMP"; unset PASSWORD HASH' EXIT
+printf '%s' "$PASSWORD" | jq -Rs --arg username fleet \
+  '{username:$username,password:.}' > "$TMP"
+vault kv put kv/pkg-cache/credentials/<flavor> @"$TMP"
+vault kv put kv/pkg-cache/default/<secret-name> htpasswd="fleet:$HASH"
 ```
 
-Save `$PASSWORD` out-of-band (distribute via Ansible/CloudInit, see issue:
-Mirror: intégration Ansible) -- only the hash goes into the cluster. Each
-flavor should get its own independently-generated password, not a shared
-one, even though the `fleet` username is reused everywhere.
-
-## Applying the Secret
-
-Replace `$NAME` with the flavor's Secret name from the table above
-(`apt-cache-htpasswd`, `dnf-cache-htpasswd`, `pacman-cache-htpasswd`,
-`freebsd-cache-htpasswd`, or `nix-cache-htpasswd`):
-
-```bash
-kubectl --context cedille-k8s-shared -n pkg-cache create secret generic $NAME \
-  --from-literal=htpasswd="fleet:$HASH"
-```
-
-Rotate by re-running both commands and re-creating the Secret
-(`kubectl delete secret $NAME` first, then `create` again) -- kubelet
-propagates the updated mounted file to the running pod within a minute or
-so, no pod restart needed.
+For example, `<flavor>` is `apt` and `<secret-name>` is
+`apt-cache-htpasswd`. VaultStaticSecret reconciles the Kubernetes Secret
+from the verifier path; do not create or edit that Kubernetes Secret by hand.
+To retrieve a client credential for controlled provisioning, read only its
+client path from Vault (for example,
+`vault kv get kv/pkg-cache/credentials/apt`). Rotation updates both Vault
+entries; the synced htpasswd file is projected into the existing Nginx
+mount, so no password is committed to this repository.
 
 ## Fleet-side sources.list, not Acquire::http::Proxy
 
