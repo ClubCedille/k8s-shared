@@ -7,6 +7,6 @@ spec:
   issuerRef:
     name: letsencrypt-etsmtl
     kind: ClusterIssuer
-  commonName: vyos.mirror.etsmtl.club
+  commonName: vyos-pull.mirror.etsmtl.club
   dnsNames:
-    - vyos.mirror.etsmtl.club
+    - vyos-pull.mirror.etsmtl.club

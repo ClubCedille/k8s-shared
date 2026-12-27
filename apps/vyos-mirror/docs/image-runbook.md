@@ -78,8 +78,11 @@ the same manifest is safe, and indexes are refreshed when the run succeeds.
 
 ## Download credentials
 
-The client credential is stored at `kv/vyos-mirror/credentials/download`
-(fields `username` and `password`). Its APR1 verifier is stored separately at
+Browser users continue to access the SSO-protected
+`https://vyos.mirror.etsmtl.club/`. Automation uses
+`https://vyos-pull.mirror.etsmtl.club/` with Basic Auth. Its client credential
+is stored at `kv/vyos-mirror/credentials/download` (fields `username` and
+`password`). The APR1 verifier is stored separately at
 `kv/vyos-mirror/default/vyos-mirror-htpasswd`; the `VaultStaticSecret` in this
 app syncs only that verifier into Kubernetes. To create or rotate the
 credential, run this from an authorized Vault CLI session:
@@ -111,23 +114,24 @@ credential. Store the client credential from Vault at
 `kv/vyos-mirror/credentials/download` in a mode-`0600` `.netrc` file:
 
 ```text
-machine vyos.mirror.etsmtl.club
+machine vyos-pull.mirror.etsmtl.club
 login fleet
 password <password-from-vault>
 ```
 
-Then use a browser (which will prompt for the same Basic Auth credential), or
-check a known image with:
+The browser hostname remains SSO-protected; browser auth is unchanged. For a
+non-interactive download from the pull hostname, check a known image with:
 
 ```bash
-URL="https://vyos.mirror.etsmtl.club/<version>/<install-or-update>/<platform>/<image>"
+URL="https://vyos-pull.mirror.etsmtl.club/<version>/<install-or-update>/<platform>/<image>"
 curl --netrc --fail --location --output /tmp/vyos-image "$URL"
 wget --netrc --output-document=/tmp/vyos-image "$URL"
 ```
 
-The Nginx frontend enforces Basic Auth; Contour terminates HTTPS with TLS 1.3.
-The RGW bucket policy allows anonymous `GetObject` only on the internal storage
-endpoint, so do not expose that endpoint directly or bypass the frontend.
+The pull hostname enforces Basic Auth; Contour terminates HTTPS with TLS 1.3.
+The existing browser hostname continues to require Authentik SSO. The RGW bucket
+policy allows anonymous `GetObject` only on the internal storage endpoint, so
+do not expose that endpoint directly or bypass either frontend.
 
 The Job logs report each uploaded/deleted object and the number of generated
 indexes. If the launcher is interrupted abruptly and cannot clean up, find and

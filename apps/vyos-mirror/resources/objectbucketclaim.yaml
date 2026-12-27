@@ -1,7 +1,7 @@
-# Bucket dédié aux images VyOS pour le miroir vyos.mirror.etsmtl.club.
+# Bucket dédié aux images VyOS pour le miroir.
 # Séparé du bucket distro-mirror. Le bucket autorise GetObject anonyme sur
-# l'endpoint RGW interne; les téléchargements publics passent par le frontend
-# Nginx protégé par Basic Auth et exposé en HTTPS via Contour.
+# l'endpoint RGW interne; les hôtes publics sont protégés par Authentik
+# (vyos.mirror) ou Basic Auth Nginx (vyos-pull.mirror), tous deux via HTTPS.
 apiVersion: objectbucket.io/v1alpha1
 kind: ObjectBucketClaim
 metadata:

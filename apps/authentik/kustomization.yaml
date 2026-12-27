@@ -8,6 +8,7 @@ resources:
   - resources/httpproxy.yaml
   - resources/grandmaster.yaml
   - resources/dci-remboursements.yaml
+  - resources/vyos-mirror.yaml
   - resources/pvc.yaml
   - resources/postgresql.yaml
 helmCharts:

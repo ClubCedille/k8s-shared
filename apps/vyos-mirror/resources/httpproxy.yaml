@@ -1,10 +1,10 @@
 apiVersion: projectcontour.io/v1
 kind: HTTPProxy
 metadata:
-  name: vyos-mirror
+  name: vyos-mirror-pull
 spec:
   virtualhost:
-    fqdn: vyos.mirror.etsmtl.club
+    fqdn: vyos-pull.mirror.etsmtl.club
     tls:
       secretName: vyos-mirror-tls
       minimumProtocolVersion: "1.3"
