@@ -1,0 +1,12 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: vyos-mirror-tls
+spec:
+  secretName: vyos-mirror-tls
+  issuerRef:
+    name: letsencrypt-etsmtl
+    kind: ClusterIssuer
+  commonName: vyos.mirror.etsmtl.club
+  dnsNames:
+    - vyos.mirror.etsmtl.club

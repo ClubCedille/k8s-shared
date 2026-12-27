@@ -25,6 +25,9 @@ data:
       }
 
       location / {
+        auth_basic "VyOS mirror";
+        auth_basic_user_file /etc/nginx/auth/htpasswd;
+
         # nginx can't compose a proxy_pass URI with a rewritten $uri (the
         # "part to replace cannot be determined" case per the nginx docs),
         # so the bucket prefix is folded into the rewrite instead and

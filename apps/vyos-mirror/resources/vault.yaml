@@ -1,0 +1,32 @@
+# The plaintext download credential is kept separately in Vault at
+# kv/vyos-mirror/credentials/download. Only its APR1 verifier is synced into
+# this namespace and mounted by Nginx.
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultAuth
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  name: vyos-mirror-auth
+spec:
+  method: kubernetes
+  mount: kubernetes
+  kubernetes:
+    audiences:
+      - vault
+    role: secret-reader
+    serviceAccount: default
+---
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultStaticSecret
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  name: vyos-mirror-htpasswd
+spec:
+  vaultAuthRef: vyos-mirror-auth
+  type: kv-v1
+  mount: kv
+  path: data/vyos-mirror/default/vyos-mirror-htpasswd
+  destination:
+    name: vyos-mirror-htpasswd
+    create: true

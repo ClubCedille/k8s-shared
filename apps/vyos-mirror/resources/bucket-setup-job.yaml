@@ -3,7 +3,7 @@
 # transitions objects to the GARAGE_COLD cloud-tier after 7 days (a coarse safety
 # net; images are pushed manually, with no automated sync/prune). Anonymous
 # reads are accepted because the RGW endpoint is internal; the public hostname
-# remains protected by the Authentik HTTPProxy. Runs after every ArgoCD sync since
+# remains protected by the Nginx Basic Auth frontend behind Contour. Runs after every ArgoCD sync since
 # the calls are idempotent and the OBC-generated bucket name only exists once the
 # claim has bound.
 #

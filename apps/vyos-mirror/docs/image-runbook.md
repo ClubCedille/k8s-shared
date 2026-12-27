@@ -76,12 +76,58 @@ time. Increase `emptyDir.sizeLimit` and the Job's ephemeral-storage limit in
 that. A failed run can leave already uploaded objects in the bucket; rerunning
 the same manifest is safe, and indexes are refreshed when the run succeeds.
 
+## Download credentials
+
+The client credential is stored at `kv/vyos-mirror/credentials/download`
+(fields `username` and `password`). Its APR1 verifier is stored separately at
+`kv/vyos-mirror/default/vyos-mirror-htpasswd`; the `VaultStaticSecret` in this
+app syncs only that verifier into Kubernetes. To create or rotate the
+credential, run this from an authorized Vault CLI session:
+
+```bash
+export VAULT_ADDR=https://vault.etsmtl.club
+vault login -method=oidc -path=oidc/authentik role=exec
+
+set -eu
+umask 077
+PASSWORD=$(openssl rand -base64 24 | tr -dc 'A-Za-z0-9' | head -c 24)
+HASH=$(printf '%s' "$PASSWORD" | openssl passwd -apr1 -stdin)
+TMP=$(mktemp)
+trap 'rm -f "$TMP"; unset PASSWORD HASH' EXIT
+printf '%s' "$PASSWORD" | jq -Rs --arg username fleet \
+  '{username:$username,password:.}' > "$TMP"
+vault kv put kv/vyos-mirror/credentials/download @"$TMP"
+vault kv put kv/vyos-mirror/default/vyos-mirror-htpasswd \
+  htpasswd="fleet:$HASH"
+```
+
+Keep the client path available only to authorized provisioning identities;
+never put the password or verifier in Git.
+
 ## Verify
 
-After a successful run, use an authenticated browser session to visit
-`https://vyos.mirror.etsmtl.club/`. The public URL redirects unauthenticated
-requests to Authentik. Browse the version, `install`/`update`, and platform
-folders; individual pages include file sizes and SHA256/SHA1/MD5 checksums.
+After a successful run, verify the HTTPS endpoint with the mirror's Basic Auth
+credential. Store the client credential from Vault at
+`kv/vyos-mirror/credentials/download` in a mode-`0600` `.netrc` file:
+
+```text
+machine vyos.mirror.etsmtl.club
+login fleet
+password <password-from-vault>
+```
+
+Then use a browser (which will prompt for the same Basic Auth credential), or
+check a known image with:
+
+```bash
+URL="https://vyos.mirror.etsmtl.club/<version>/<install-or-update>/<platform>/<image>"
+curl --netrc --fail --location --output /tmp/vyos-image "$URL"
+wget --netrc --output-document=/tmp/vyos-image "$URL"
+```
+
+The Nginx frontend enforces Basic Auth; Contour terminates HTTPS with TLS 1.3.
+The RGW bucket policy allows anonymous `GetObject` only on the internal storage
+endpoint, so do not expose that endpoint directly or bypass the frontend.
 
 The Job logs report each uploaded/deleted object and the number of generated
 indexes. If the launcher is interrupted abruptly and cannot clean up, find and
