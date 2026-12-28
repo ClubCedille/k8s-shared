@@ -8,6 +8,13 @@ metadata:
   name: vyos-mirror-frontend
 data:
   default.conf.template: |
+    # Authentik's browser SSO remains on vyos.mirror.etsmtl.club. Only the
+    # automation hostname receives an HTTP Basic challenge.
+    map $host $mirror_auth_realm {
+      default "off";
+      vyos-pull.mirror.etsmtl.club "VyOS mirror pull";
+    }
+
     server {
       listen 8080;
 
@@ -25,6 +32,9 @@ data:
       }
 
       location / {
+        auth_basic $mirror_auth_realm;
+        auth_basic_user_file /etc/nginx/auth/htpasswd;
+
         # nginx can't compose a proxy_pass URI with a rewritten $uri (the
         # "part to replace cannot be determined" case per the nginx docs),
         # so the bucket prefix is folded into the rewrite instead and

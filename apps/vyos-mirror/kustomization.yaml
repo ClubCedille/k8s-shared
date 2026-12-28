@@ -4,6 +4,9 @@ metadata:
   name: vyos-mirror
   namespace: vyos-mirror
 resources:
+  - resources/vault.yaml
+  - resources/certificate.yaml
+  - resources/httpproxy.yaml
   - resources/objectbucketclaim.yaml
   - resources/bucket-setup-job.yaml
   - resources/bucket-lifecycle-reconcile-cronjob.yaml

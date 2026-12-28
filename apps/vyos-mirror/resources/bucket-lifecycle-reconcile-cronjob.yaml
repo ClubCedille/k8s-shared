@@ -2,7 +2,8 @@
 # and GARAGE_COLD lifecycle transition configured by the ArgoCD PostSync hook
 # (bucket-setup-job.yaml). Both aws calls are idempotent puts, so a weekly run is
 # cheap and safe. Anonymous reads are accepted because the RGW endpoint is
-# internal; the public hostname remains protected by the Authentik HTTPProxy.
+# internal; public browser access uses Authentik SSO and automation uses
+# Basic Auth at the Nginx frontend.
 apiVersion: batch/v1
 kind: CronJob
 metadata:

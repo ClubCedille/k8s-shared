@@ -35,6 +35,9 @@ spec:
           volumeMounts:
             - name: template
               mountPath: /etc/nginx/templates
+            - name: nginx-auth
+              mountPath: /etc/nginx/auth
+              readOnly: true
             - name: conf-d
               mountPath: /etc/nginx/conf.d
             - name: cache

@@ -39,9 +39,9 @@ spec:
           - X-authentik-email
           - X-authentik-username
           - X-authentik-groups
+      timeoutPolicy:
+        response: 4h
+        idle: 4h
       services:
         - name: authentik-server
           port: 80
-  timeoutPolicy:
-    response: 4h
-    idle: 4h
