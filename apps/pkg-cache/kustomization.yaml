@@ -4,6 +4,7 @@ metadata:
   name: pkg-cache
   namespace: pkg-cache
 resources:
+  - resources/vault.yaml
   - resources/apt/pvc.yaml
   - resources/apt/deployment.yaml
   - resources/apt/service.yaml

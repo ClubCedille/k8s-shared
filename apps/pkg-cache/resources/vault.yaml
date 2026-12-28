@@ -1,0 +1,92 @@
+# The human/client credentials live at kv/pkg-cache/credentials/<flavor>.
+# Only their APR1 htpasswd verifiers are synced into this namespace, so the
+# BasicAuth pods never receive plaintext client passwords.
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultAuth
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  name: pkg-cache-auth
+spec:
+  method: kubernetes
+  mount: kubernetes
+  kubernetes:
+    audiences:
+      - vault
+    role: secret-reader
+    serviceAccount: default
+---
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultStaticSecret
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  name: apt-cache-htpasswd
+spec:
+  vaultAuthRef: pkg-cache-auth
+  type: kv-v1
+  mount: kv
+  path: data/pkg-cache/default/apt-cache-htpasswd
+  destination:
+    name: apt-cache-htpasswd
+    create: true
+---
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultStaticSecret
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  name: dnf-cache-htpasswd
+spec:
+  vaultAuthRef: pkg-cache-auth
+  type: kv-v1
+  mount: kv
+  path: data/pkg-cache/default/dnf-cache-htpasswd
+  destination:
+    name: dnf-cache-htpasswd
+    create: true
+---
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultStaticSecret
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  name: pacman-cache-htpasswd
+spec:
+  vaultAuthRef: pkg-cache-auth
+  type: kv-v1
+  mount: kv
+  path: data/pkg-cache/default/pacman-cache-htpasswd
+  destination:
+    name: pacman-cache-htpasswd
+    create: true
+---
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultStaticSecret
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  name: freebsd-cache-htpasswd
+spec:
+  vaultAuthRef: pkg-cache-auth
+  type: kv-v1
+  mount: kv
+  path: data/pkg-cache/default/freebsd-cache-htpasswd
+  destination:
+    name: freebsd-cache-htpasswd
+    create: true
+---
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultStaticSecret
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  name: nix-cache-htpasswd
+spec:
+  vaultAuthRef: pkg-cache-auth
+  type: kv-v1
+  mount: kv
+  path: data/pkg-cache/default/nix-cache-htpasswd
+  destination:
+    name: nix-cache-htpasswd
+    create: true
