@@ -17,11 +17,13 @@ Les anciens roots `terraform/<application>/authentik-vault/` et
 `terraform/authentik` ; leurs états Terraform ont été migrés vers
 `state-authentik`.
 
-Le workflow `.github/workflows/apply-tf.yml` détecte les changements et
-applique les modules concernés lorsqu'un changement est intégré à `main`.
-Sur `pull_request`, il ne fait que planifier.
+Le workflow `.github/workflows/apply-tf.yml` planifie le root
+`terraform/authentik` sur les pull requests et l'applique lorsqu'un changement
+est intégré à `main` (ou manuellement via `workflow_dispatch` sur `main`). Un
+nouveau plan sur la même PR ou la même branche annule automatiquement le plan
+précédent encore en cours.
 
-## Authentification à Vault
+## Authentification à Vault et Kubernetes
 
 Le workflow utilise GitHub Actions OIDC pour s'authentifier à
 `https://vault.etsmtl.club`. Il n'utilise aucun `VAULT_TOKEN` stocké.
@@ -39,5 +41,7 @@ changement du workflow. Le Token Vault créé :
 - est limité à ce dépôt, à `main` et à ce workflow;
 - ne peut gérer que les chemins Vault utilisés par les modules.
 
-`workflow_dispatch` permet de choisir manuellement un ou tous les modules
-(`auth-only` ne fait que vérifier l'authentification).
+Le workflow lit aussi `kv/kubernetes/terraform` (`OMNI_ENDPOINT` et
+`OMNI_SERVICE_ACCOUNT_KEY`) pour générer un kubeconfig Omni à courte durée avec
+l'action partagée `cedille-workflows/.github/actions/setup-omni-kubeconfig`.
+Ce kubeconfig temporaire est supprimé à la fin du job.
