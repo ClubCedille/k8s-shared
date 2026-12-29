@@ -8,13 +8,13 @@ RAGFlow joue deux rôles :
 
 1. il ingère les documents (PDF, DOCX, HTML, …) avec DeepDoc et construit un
    index vectoriel dans **Infinity** ;
-2. il utilise **Qwen3.8 27B** servi localement par hipfire comme LLM, et expose
-   un endpoint **MCP** permettant aux outils IA des membres de récupérer du
-   contexte avant d'envoyer leur requête à OmniRoute.
+2. il utilise **Qwen4 35B A3B** servi localement par hipfire comme LLM, et
+   expose un endpoint **MCP** permettant aux outils IA des membres de récupérer
+   du contexte avant d'envoyer leur requête à OmniRoute.
 
 ```
 Outils IA (Claude Code / OpenCode / Codex / Cline)
-   ├── LLM  ──► https://omniroute.etsmtl.club/v1 ──► hipfire / Qwen3.8 (namespace omniroute)
+   ├── LLM  ──► https://omniroute.etsmtl.club/v1 ──► hipfire / Qwen4 (namespace omniroute)
    └── RAG  ──► https://rag.etsmtl.club/api/v1/mcp ──► RAGFlow ──► Infinity + MySQL + MinIO
                                                           ├── TEI CPU (Qwen3-Embedding-0.6B)
                                                           └── hipfire (LLM local, pour l'ingestion)
@@ -159,7 +159,7 @@ l'UI pour le typage. L'id d'un modèle est `<model>@<instance>@<provider>`.
 - Provider `tei` (embedding) → instance `http://ragflow-tei:80`.
 - Typage via `PATCH …/providers/OpenAI-API-Compatible/instances/<name>/models/<model>`
   (ModelType est un **bitmask** : `1`=chat, `2`=embedding) :
-  - `qwen3.8:27b-mq4-xts` @hipfire → `model_type=1` ;
+  - `qwen4:35b-a3b-mq4-xts` @hipfire → `model_type=1` ;
   - `Qwen/Qwen3-Embedding-0.6B` @tei → `model_type=2`, **et** `extra.max_dimension=1024`
     (sinon la validation échoue : « input embedding max dimension is nil »).
 
@@ -169,8 +169,13 @@ l'UI pour le typage. L'id d'un modèle est `<model>@<instance>@<provider>`.
 
 ### 4. Défauts tenant
 
-`PATCH /api/v1/models` avec `llm_id=qwen3.8:27b-mq4-xts@hipfire@OpenAI-API-Compatible`
+`PATCH /api/v1/models` avec `llm_id=qwen4:35b-a3b-mq4-xts@hipfire@OpenAI-API-Compatible`
 et `embd_id=Qwen/Qwen3-Embedding-0.6B@tei@OpenAI-API-Compatible`.
+
+Lors du passage de Qwen3.8 27B à Qwen4 35B A3B, mettre à jour l'instance
+`hipfire` pour typer `qwen4:35b-a3b-mq4-xts` (`model_type=1`), puis changer le
+défaut tenant ci-dessus. En cas de rollback, revenir à
+`qwen3.8:27b-mq4-xts@hipfire@OpenAI-API-Compatible`.
 
 ### 5. Dataset + clé API
 
@@ -179,9 +184,10 @@ importer les documents. Le rerank est volontairement différé. Puis
 **Avatar → API** : générer une clé API par membre, qui sert à la fois à
 l'API HTTP et au serveur MCP.
 
-> Qwen3.8 raisonne par défaut (`medium`). Pour une sortie JSON fiable lors de
-> l'ingestion, prévoir `chat_template_kwargs: {"enable_thinking": false}` ou un
-> `max_tokens` plus large (le budget inclut le span `<think>`).
+> Les modèles de la famille Qwen peuvent raisonner par défaut. Pour une sortie
+> JSON fiable lors de l'ingestion, prévoir
+> `chat_template_kwargs: {"enable_thinking": false}` ou un `max_tokens` plus
+> large (le budget inclut le span ` thinking`).
 
 ## Configuration des agents
 

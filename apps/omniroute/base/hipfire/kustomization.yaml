@@ -7,4 +7,5 @@ resources:
 
 images:
   - name: ghcr.io/warpfront/hipfire
-    newTag: 0.4.8
+    newName: ghcr.io/clubcedille/hipfire
+    newTag: beta-c2d2e14
