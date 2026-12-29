@@ -10,3 +10,16 @@ spec:
   commonName: etshub.prodv2.cedille.club
   dnsNames:
     - etshub.prodv2.cedille.club
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: etshub-ca-tls
+spec:
+  secretName: etshub-ca-tls
+  issuerRef:
+    name: letsencrypt-http
+    kind: ClusterIssuer
+  commonName: etshub.ca
+  dnsNames:
+    - etshub.ca
