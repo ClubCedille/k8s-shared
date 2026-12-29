@@ -187,7 +187,7 @@ l'API HTTP et au serveur MCP.
 > Les modèles de la famille Qwen peuvent raisonner par défaut. Pour une sortie
 > JSON fiable lors de l'ingestion, prévoir
 > `chat_template_kwargs: {"enable_thinking": false}` ou un `max_tokens` plus
-> large (le budget inclut le span ` thinking`).
+> large (le budget inclut le span `<think>`).
 
 ## Configuration des agents
 

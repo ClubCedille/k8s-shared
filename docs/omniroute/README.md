@@ -113,7 +113,7 @@ servent de fallback. Le modèle exposé aux clients est
 ⚠️ Les modèles de la famille Qwen peuvent raisonner par défaut. Pour une
 sortie JSON fiable, le client doit envoyer
 `chat_template_kwargs: {"enable_thinking": false}` ou prévoir un `max_tokens`
-plus large : le budget inclut le span ` thinking`.
+plus large : le budget inclut le span `<think>`.
 
 ## Contexte RAG (RAGFlow)
 
