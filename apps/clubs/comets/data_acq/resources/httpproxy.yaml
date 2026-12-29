@@ -30,7 +30,7 @@ metadata:
     k8s.cedille.club/club: comets
 spec:
   virtualhost:
-    fqdn: influxdb.prodv2.cedille.club
+    fqdn: influxdb.comets-ets.com
     tls:
       secretName: influxdb2-tls
       minimumProtocolVersion: "1.3"
