@@ -45,6 +45,12 @@ externalDatabase:
 valkey:
   enabled: true
   architecture: standalone
+  image:
+    # Bitnami only publishes the mutable :latest tag, so pin the digest of
+    # Valkey 9.2.2 (the chart's appVersion). Without this, a node with an older
+    # cached :latest (IfNotPresent) runs 9.1.x, which cannot read the RDB v81
+    # AOF base file written by 9.2.2 and crash-loops.
+    digest: "sha256:67111b663b484d6bc540890084215bc970ac0e7a9aa8f1c80cc6c26dd63df859"
   auth:
     enabled: true
     existingSecret: valkey-secret
