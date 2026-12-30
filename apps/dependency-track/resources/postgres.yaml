@@ -53,7 +53,7 @@ spec:
     parameters:
       # Un slot de replication inactif ne doit jamais retenir plus de 2Gi
       # de WAL (cause du remplissage du PVC en dec. 2026).
-      max_slot_wal_keep_size: 2Gi
+      max_slot_wal_keep_size: 2GB
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       isWALArchiver: true
