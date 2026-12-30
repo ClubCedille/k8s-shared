@@ -26,12 +26,14 @@ spec:
     # failovers en cascade. Le bloc bootstrap n'est applique qu'a la
     # creation du cluster ; il est conserve ici pour garder Git et le
     # cluster en sync (CNPG interdit de modifier bootstrap in-place).
+    # Pour le plugin barman-cloud, la source doit etre un externalCluster
+    # (et non `backup.name`, qui declenche la restoration native).
     recovery:
-      backup:
-        name: cnpg-dependency-track-backup-20261229062000
+      source: origin
       recoveryTarget:
         backupID: "20261229T062005"
-        targetImmediate: true
+        targetLSN: "32/58000000"
+        targetTLI: "17"
       database: dtrack
       owner: dtrack
       secret:
@@ -57,6 +59,13 @@ spec:
       isWALArchiver: true
       parameters:
         barmanObjectName: cnpg-dependency-track-b2
+  externalClusters:
+    - name: origin
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters:
+          barmanObjectName: cnpg-dependency-track-b2
+          serverName: postgresql-dependency-track
 ---
 # Sauvegardes : "Mettre en place les sauvegardes de la base et tester une
 # restauration" (issue #606). Quotidiennes a 06h20, retention 30j sur B2.
