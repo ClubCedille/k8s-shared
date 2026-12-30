@@ -118,7 +118,7 @@ spec:
               value: "0"
             # Keep the model resident: an idle unload forces a full reload.
             - name: HIPFIRE_SERVE_ARGS
-              value: --idle-timeout 0
+              value: --idle-timeout 0 --max-seq 200000
           ports:
             - name: http
               containerPort: 11435
