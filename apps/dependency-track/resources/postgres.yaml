@@ -27,7 +27,10 @@ spec:
     # l'API restait sans base (alerte deployment-unavailable). Le
     # storageClass ceph-rbd autorise l'extension en place ; CNPG
     # redimensionne les 3 PVC via resizeInUseVolumes: true.
-    size: 30Gi
+    # Dec. 2026 : meme symptome a 30Gi, cette fois cause par un slot de
+    # replication orphelin (_cnpg_postgresql_dependency_track_6, inactif,
+    # sans max_slot_wal_keep_size) retenant ~21Gi de WAL sur le replica 4.
+    size: 120Gi
     storageClass: ceph-rbd
   plugins:
     - name: barman-cloud.cloudnative-pg.io
