@@ -94,3 +94,6 @@ persistence:
   storageClass: cephfs
   accessModes:
     - ReadWriteMany
+
+image:
+  tag: 15.0.15-rootless
