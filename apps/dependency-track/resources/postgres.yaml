@@ -30,6 +30,7 @@ spec:
       backup:
         name: cnpg-dependency-track-backup-20261229062000
       recoveryTarget:
+        backupID: "20261229T062005"
         targetImmediate: true
       database: dtrack
       owner: dtrack
