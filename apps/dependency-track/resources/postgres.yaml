@@ -6,6 +6,9 @@ apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
   name: postgresql-dependency-track
+  annotations:
+    # Restauration dans le meme serveur B2 : l'archive WAL n'est pas vide.
+    cnpg.io/skipEmptyWalArchiveCheck: enabled
 spec:
   imageName: ghcr.io/cloudnative-pg/postgresql:17.2
   instances: 3
@@ -14,9 +17,21 @@ spec:
       cpu: 100m
       memory: 256Mi
     limits:
-      memory: 512Mi
+      # 512Mi etait trop juste au redemarrage du primaire apres l'incident
+      # du 28 dec. (OOMKilled pendant la recuperation WAL).
+      memory: 4Gi
   bootstrap:
-    initdb:
+    # Restauration le 30/12/2026 depuis la derniere backup B2 (timeline 17,
+    # LSN 32/58000000) apres divergence des timelines 18/19 lors des
+    # failovers en cascade. Le bloc bootstrap n'est applique qu'a la
+    # creation du cluster ; il est conserve ici pour garder Git et le
+    # cluster en sync (CNPG interdit de modifier bootstrap in-place).
+    recovery:
+      backup:
+        name: cnpg-dependency-track-backup-20261229062000
+      recoveryTarget:
+        backupID: "20261229T062005"
+        targetImmediate: true
       database: dtrack
       owner: dtrack
       secret:
@@ -32,6 +47,11 @@ spec:
     # sans max_slot_wal_keep_size) retenant ~21Gi de WAL sur le replica 4.
     size: 120Gi
     storageClass: ceph-rbd
+  postgresql:
+    parameters:
+      # Un slot de replication inactif ne doit jamais retenir plus de 2Gi
+      # de WAL (cause du remplissage du PVC en dec. 2026).
+      max_slot_wal_keep_size: 2Gi
   plugins:
     - name: barman-cloud.cloudnative-pg.io
       isWALArchiver: true
