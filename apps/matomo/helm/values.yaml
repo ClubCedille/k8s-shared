@@ -25,7 +25,13 @@ matomo:
   # -- Which image to use for Matomo deployment.
   image: digitalist/matomo:5.14.4
   # -- run container as user id.
-  runAsUser: 82
+  # digitalist/matomo is Wolfi-based since 5.14.4: /usr/src/matomo is owned by
+  # its "nonroot" user (uid 65532) with mode 0700, so the old Debian image's
+  # uid 82 can no longer read it. The matomo-init init container then fails its
+  # rsync with "change_dir \"/usr/src/matomo\" failed: Permission denied (13)"
+  # and every pod crashloops in Init:Error, leaving the rollouts stuck in
+  # ProgressDeadlineExceeded (same class of issue as the nginx one below).
+  runAsUser: 65532
   # -- Install command. If already installed, it just creates the needed config.
   # LoginOIDC is not bundled in the digitalist image and /var/www/html is an
   # emptyDir that is re-synced on every pod start, so fetch the pinned plugin
