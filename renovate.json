@@ -9,6 +9,12 @@
     "kustomize"
   ],
   "ignorePaths": ["**/charts/**"],
+  "argocd": {
+    "managerFilePatterns": ["/\\.argoapp\\.ya?ml$/"]
+  },
+  "kubernetes": {
+    "managerFilePatterns": ["/^apps/.+\\.ya?ml$/", "/^system/.+\\.ya?ml$/"]
+  },
   "packageRules": [
     {
       "description": "Club app images stay on Argo CD Image Updater",
@@ -33,6 +39,12 @@
       "description": "Major updates need explicit approval from the dependency dashboard",
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true
+    },
+    {
+      "description": "dependency-track images are digest-pinned via the chart-native 'tag: sha256:...' convention; helm-values misreads it as a floating tag and logs lookup failures",
+      "matchFileNames": ["apps/dependency-track/helm/values.yaml"],
+      "matchManagers": ["helm-values"],
+      "enabled": false
     }
   ]
 }
