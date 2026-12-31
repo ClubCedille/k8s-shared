@@ -2,7 +2,6 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: saveursdegenie-service
-  namespace: saveursdegenie
   annotations:
     kube-score/ignore: pod-networkpolicy,container-image-tag
 spec:
