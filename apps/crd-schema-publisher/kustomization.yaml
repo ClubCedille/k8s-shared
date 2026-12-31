@@ -8,9 +8,13 @@ resources:
   - resources/httpproxy.yaml
 
 helmCharts:
-  - name: crd-schema
-    # version: "v2026.609.12656"
-    repo: "oci://ghcr.io/sholdee/charts/crd-schema-publisher"
+  # The chart is published at the OCI repo root (ghcr.io/sholdee/charts/crd-schema-publisher),
+  # NOT under a crd-schema/ subpath. Kustomize resolves the chart as <repo>/<name>, so the
+  # repo must be the parent path and name the chart name for the lookup to resolve (and for
+  # `kustomize build --enable-helm` to succeed). Version pinned to the latest available.
+  - name: crd-schema-publisher
+    version: "2026.1217.223239"
+    repo: "oci://ghcr.io/sholdee/charts"
     releaseName: "crd-schema"
     namespace: crd-schema
     valuesFile: "helm/values.yaml"
