@@ -1,0 +1,28 @@
+# L'UI du operator n'est exposée qu'à travers le front door Authentik
+# (apps/authentik/resources/renovate.yaml) : seul le composant server
+# Authentik (outpost embarqué) peut l'atteindre. Les accès directs
+# (port-forward, autres namespaces) sont refusés ; les accès sortants
+# (GitHub, etc.) ne sont pas restreints par cette politique.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: renovate-operator
+spec:
+  podSelector:
+    matchLabels:
+      app: renovate-operator
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: authentik
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: authentik
+              app.kubernetes.io/instance: authentik
+              app.kubernetes.io/component: server
+      ports:
+        - protocol: TCP
+          port: 8081
