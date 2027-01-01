@@ -33,6 +33,12 @@
       "description": "Major updates need explicit approval from the dependency dashboard",
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true
+    },
+    {
+      "description": "Forgejo chart is vendored locally; ignore OCI registry lookups that timeout",
+      "matchFileNames": ["apps/forgejo/base/kustomization.yaml"],
+      "matchDepNames": ["forgejo"],
+      "enabled": false
     }
   ]
 }
