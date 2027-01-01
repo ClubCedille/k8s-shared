@@ -9,6 +9,7 @@ resources:
   - resources/grandmaster.yaml
   - resources/dci-remboursements.yaml
   - resources/vyos-mirror.yaml
+  - resources/renovate.yaml
   - resources/pvc.yaml
   - resources/postgresql.yaml
 helmCharts:
