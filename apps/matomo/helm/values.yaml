@@ -23,7 +23,7 @@ matomo:
   # -- Image pull secrets for Matomo.
   imagePullSecrets: []
   # -- Which image to use for Matomo deployment.
-  image: digitalist/matomo:5.14.4
+  image: digitalist/matomo:13.6.2
   # -- run container as user id.
   # digitalist/matomo is Wolfi-based since 5.14.4: /usr/src/matomo is owned by
   # its "nonroot" user (uid 65532) with mode 0700, so the old Debian image's
