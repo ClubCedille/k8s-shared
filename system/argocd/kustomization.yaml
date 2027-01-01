@@ -30,7 +30,7 @@ helmCharts:
   - name: argo-cd
     repo: https://argoproj.github.io/argo-helm
     releaseName: argocd
-    version: 10.20.15
+    version: 10.21.2
     valuesFile: helm/values.yaml
 
 patches:
